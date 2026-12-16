@@ -248,3 +248,15 @@ export const InterfaceLanguageContext = createContext({
 export function useInterfaceLanguage() {
   return useContext(InterfaceLanguageContext);
 }
+
+type LabTestNames = {
+  test_name_original?: string | null;
+  test_name_canonical?: string | null;
+};
+
+// Canonical lab names are English: in Italian show the report's own wording.
+export function labTestNames(language: InterfaceLanguage, row: LabTestNames) {
+  const names = [row.test_name_canonical, row.test_name_original];
+  const [first, second] = language === "it" ? names.reverse() : names;
+  return { primary: first || second || "", secondary: first && second };
+}

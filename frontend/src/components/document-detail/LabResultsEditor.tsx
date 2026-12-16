@@ -1,4 +1,7 @@
-import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
+import {
+  labTestNames,
+  useInterfaceLanguage,
+} from "@/contexts/interfaceLanguage";
 import { useEffect, useMemo, useRef, useState } from "react";
 import api from "@/api/client";
 import { getErrorMessage } from "@/lib/errors";
@@ -377,7 +380,7 @@ export default function LabResultsEditor({
   labResults: LabRow[];
   onChange: () => void;
 }) {
-  const { t } = useInterfaceLanguage();
+  const { language, t } = useInterfaceLanguage();
   const { toast } = useToast();
   const confirm = useConfirm();
   const { isMobile } = useBreakpoint();
@@ -462,13 +465,12 @@ export default function LabResultsEditor({
                 >
                   <td className="py-1 pr-2">
                     <div className="font-medium">
-                      {lr.test_name_canonical || lr.test_name_original || ""}
+                      {labTestNames(language, lr).primary}
                     </div>
-                    {lr.test_name_canonical &&
-                      lr.test_name_original &&
+                    {labTestNames(language, lr).secondary &&
                       lr.test_name_canonical !== lr.test_name_original && (
                         <div className="text-[11px] text-muted-foreground">
-                          {lr.test_name_original}
+                          {labTestNames(language, lr).secondary}
                         </div>
                       )}
                   </td>
@@ -551,7 +553,7 @@ export default function LabResultsEditor({
             >
               <div className="flex items-center gap-2">
                 <span className="min-w-0 flex-1 truncate font-medium">
-                  {lr.test_name_canonical || lr.test_name_original || ""}
+                  {labTestNames(language, lr).primary}
                 </span>
                 {lr.is_abnormal && (
                   <Badge variant="destructive" size="sm">
@@ -559,11 +561,10 @@ export default function LabResultsEditor({
                   </Badge>
                 )}
               </div>
-              {lr.test_name_canonical &&
-                lr.test_name_original &&
+              {labTestNames(language, lr).secondary &&
                 lr.test_name_canonical !== lr.test_name_original && (
                   <div className="text-[11px] text-muted-foreground">
-                    {lr.test_name_original}
+                    {labTestNames(language, lr).secondary}
                   </div>
                 )}
               <div className="text-sm">

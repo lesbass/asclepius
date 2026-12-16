@@ -1,4 +1,8 @@
 import {
+  labTestNames,
+  useInterfaceLanguage,
+} from "@/contexts/interfaceLanguage";
+import {
   CartesianGrid,
   Legend,
   Line,
@@ -49,6 +53,7 @@ interface Props {
  * bands).
  */
 export default function LabTrendChart({ rows, selectedCodes }: Props) {
+  const { language } = useInterfaceLanguage();
   if (selectedCodes.length === 0) return null;
 
   // Filter to the selected codes + rows with a numeric value + a date.
@@ -91,7 +96,7 @@ export default function LabTrendChart({ rows, selectedCodes }: Props) {
   for (const r of usable) {
     if (r.canonical_code && !labelByCode[r.canonical_code]) {
       labelByCode[r.canonical_code] =
-        r.test_name_canonical || r.canonical_code || r.test_name_original || "";
+        labTestNames(language, r).primary || r.canonical_code;
     }
   }
 

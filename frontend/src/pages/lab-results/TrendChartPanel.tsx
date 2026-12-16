@@ -1,4 +1,7 @@
-import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
+import {
+  labTestNames,
+  useInterfaceLanguage,
+} from "@/contexts/interfaceLanguage";
 import { useMemo, useState } from "react";
 import {
   Check,
@@ -21,7 +24,7 @@ import type { LabRow } from "./types";
  * matching the original ``canonicalOptions.length > 0`` render gate.
  */
 export function TrendChartPanel({ rows }: { rows: LabRow[] }) {
-  const { t } = useInterfaceLanguage();
+  const { language, t } = useInterfaceLanguage();
   const [selectedCodes, setSelectedCodes] = useState<string[]>([]);
   const [chartOpen, setChartOpen] = useState(false);
   const [chartSearch, setChartSearch] = useState("");
@@ -41,14 +44,14 @@ export function TrendChartPanel({ rows }: { rows: LabRow[] }) {
       if (!r.test_date || r.value == null) continue;
       const e = byCode.get(r.canonical_code) || {
         code: r.canonical_code,
-        label: r.test_name_canonical || r.canonical_code,
+        label: labTestNames(language, r).primary || r.canonical_code,
         count: 0,
       };
       e.count += 1;
       byCode.set(r.canonical_code, e);
     }
     return [...byCode.values()].sort((a, b) => b.count - a.count);
-  }, [rows]);
+  }, [rows, language]);
 
   // Subsequence fuzzy match: every char of the query must appear in order in
   // the candidate. Lightweight, no extra dep — and good enough to find
