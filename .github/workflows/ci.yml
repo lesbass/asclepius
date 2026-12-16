@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, italian-interface]
   pull_request:
     branches: [main]
 
@@ -143,7 +143,7 @@ jobs:
           # this step CI's freshly-exported files differ from the
           # prettier'd copies the contributor committed, causing a
           # drift failure on every PR.
-          npx --prefix frontend prettier --write \
+          npx --prefix frontend --yes --package=prettier@4.0.0-alpha.8 -- prettier --write \
             frontend/src/openapi.json frontend/src/api/schema.ts
       - name: Fail on drift
         run: |
