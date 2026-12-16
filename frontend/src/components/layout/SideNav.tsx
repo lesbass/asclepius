@@ -107,8 +107,8 @@ export default function SideNav({ collapsed, className }: SideNavProps) {
             <IconButton
               label={
                 theme === "dark"
-                  ? "Switch to light mode"
-                  : "Switch to dark mode"
+                  ? t("Switch to light mode")
+                  : t("Switch to dark mode")
               }
               size="sm"
               onClick={toggleTheme}

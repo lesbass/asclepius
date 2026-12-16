@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { useState } from "react";
 import { usePatient } from "@/contexts/PatientContext";
 import { Check, ChevronsUpDown, User, Users as UsersIcon } from "lucide-react";
@@ -23,6 +24,7 @@ export interface PatientSelectorProps {
 export default function PatientSelector({
   variant = "block",
 }: PatientSelectorProps) {
+  const { t } = useInterfaceLanguage();
   const { selectedPatient, setSelectedPatient } = usePatient();
   const { data, reload } = usePatients();
   const patients: Patient[] = Array.isArray(data) ? data : [];
@@ -58,7 +60,7 @@ export default function PatientSelector({
         aria-label={
           selectedPatient
             ? `Patient: ${selectedPatient.display_name}`
-            : "All patients"
+            : t("All patients")
         }
         className="flex h-9 max-w-[40vw] items-center gap-1.5 rounded-full border bg-background px-3 text-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:h-10"
       >
@@ -94,7 +96,7 @@ export default function PatientSelector({
           <>
             <UsersIcon className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1 truncate text-left text-muted-foreground">
-              All patients
+              {t("All patients")}
             </span>
           </>
         )}
@@ -115,7 +117,7 @@ export default function PatientSelector({
     >
       <PickerOption selected={!selectedPatient} onClick={() => pick(null)}>
         <UsersIcon className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground" />
-        <span className="flex-1">All patients</span>
+        <span className="flex-1">{t("All patients")}</span>
         {!selectedPatient && <Check className="h-3.5 w-3.5 text-primary" />}
       </PickerOption>
 

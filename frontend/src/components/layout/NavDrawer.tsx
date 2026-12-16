@@ -89,8 +89,8 @@ export default function NavDrawer({ open, onOpenChange }: NavDrawerProps) {
             <IconButton
               label={
                 theme === "dark"
-                  ? "Switch to light mode"
-                  : "Switch to dark mode"
+                  ? t("Switch to light mode")
+                  : t("Switch to dark mode")
               }
               onClick={toggleTheme}
             >

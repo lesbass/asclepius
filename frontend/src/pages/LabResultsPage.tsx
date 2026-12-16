@@ -202,7 +202,7 @@ export default function LabResultsPage() {
     return (
       <div className="flex flex-col items-center gap-2 py-12 text-muted-foreground">
         <TestTube className="h-8 w-8" />
-        <p>Select a patient to view lab results</p>
+        <p>{t("Select a patient to view lab results")}</p>
       </div>
     );
   }

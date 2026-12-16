@@ -7,6 +7,11 @@ export const INTERFACE_LANGUAGE_KEY = "asclepius.interfaceLanguage";
 // The English source strings are the default catalog and fallback.
 export const italian: Readonly<Record<string, string>> = {
   Dashboard: "Panoramica",
+  "All patients": "Tutti i pazienti",
+  "Select a patient to view lab results":
+    "Seleziona un paziente per vedere i risultati di laboratorio",
+  "Switch to light mode": "Passa al tema chiaro",
+  "Switch to dark mode": "Passa al tema scuro",
   Patients: "Pazienti",
   Documents: "Documenti",
   Timeline: "Cronologia",
