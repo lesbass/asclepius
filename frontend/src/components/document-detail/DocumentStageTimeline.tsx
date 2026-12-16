@@ -42,7 +42,6 @@ type StatusVisual = {
 };
 
 function statusVisuals(status: DocumentStageEvent["status"]): StatusVisual {
-  const { t } = useInterfaceLanguage();
   switch (status) {
     case "completed":
       return {
@@ -54,7 +53,7 @@ function statusVisuals(status: DocumentStageEvent["status"]): StatusVisual {
       };
     case "failed":
       return {
-        label: t("Failed"),
+        label: "Failed",
         Icon: X,
         iconClass: "bg-destructive text-white",
         rowAccentClass: "border-l-destructive",
