@@ -118,6 +118,10 @@ export const italian: Readonly<Record<string, string>> = {
   "No documents yet": "Nessun documento",
   "Drop files into the inbox or upload to get started":
     "Aggiungi i primi file nella cartella di arrivo o caricali qui",
+  "Pick the languages doctors can choose from. At least one must be allowed; the current default cannot be removed without first picking a different default.":
+    "Scegli le lingue disponibili per i medici. Deve essercene almeno una. Per rimuovere la lingua predefinita, scegline prima un'altra.",
+  "Pick at least one allowed language and a valid default.":
+    "Scegli almeno una lingua consentita e una lingua predefinita valida.",
 };
 
 export const InterfaceLanguageContext = createContext({

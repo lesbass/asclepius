@@ -170,9 +170,9 @@ function DocumentTranslationSettings() {
             })}
           </div>
           <p className="text-xs text-muted-foreground">
-            Pick the languages doctors can choose from. At least one must be
-            allowed; the current default cannot be removed without first picking
-            a different default.
+            {t(
+              "Pick the languages doctors can choose from. At least one must be allowed; the current default cannot be removed without first picking a different default.",
+            )}
           </p>
         </div>
 
@@ -191,7 +191,7 @@ function DocumentTranslationSettings() {
           </button>
           {!canSave && (
             <span className="text-xs text-muted-foreground">
-              Pick at least one allowed language and a valid default.
+              {t("Pick at least one allowed language and a valid default.")}
             </span>
           )}
         </div>

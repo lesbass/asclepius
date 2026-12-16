@@ -142,7 +142,9 @@ export default function DocumentTable({
       selectedIds={selectedIds}
       onToggleSelect={(id) => onToggleSelect(id as number)}
       onToggleSelectAll={onToggleSelectAll}
-      rowSelectLabel={(doc) => `Select ${doc.original_filename || doc.id}`}
+      rowSelectLabel={(doc) =>
+        `${t("Select")} ${doc.original_filename || doc.id}`
+      }
       loading={loading}
       empty={
         <EmptyState
@@ -152,7 +154,7 @@ export default function DocumentTable({
           action={
             <Button onClick={onUploadClick}>
               <Upload className="h-4 w-4" aria-hidden />
-              Upload
+              {t("Upload")}
             </Button>
           }
         />
