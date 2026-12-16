@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { useMemo, useRef, useState } from "react";
 import {
   ChevronDown,
@@ -90,6 +91,7 @@ export default function DocumentFilters({
   onVisibleColsChange,
   onUploadClick,
 }: DocumentFiltersProps) {
+  const { t } = useInterfaceLanguage();
   const { data: specialtiesData } = useSpecialties();
   const { data: doctorsData } = useDoctors();
   const { data: facilitiesData } = useFacilities();
@@ -218,7 +220,7 @@ export default function DocumentFilters({
   const renderFilterSelects = () => (
     <>
       <MultiSelect
-        label="Type"
+        label={t("Type")}
         options={[
           { value: "__blank__", label: "(blank)" },
           ...DOC_TYPES.map((t) => ({
@@ -231,7 +233,7 @@ export default function DocumentFilters({
       />
 
       <MultiSelect
-        label="Status"
+        label={t("Status")}
         options={STATUS_OPTIONS}
         selected={statusFilter}
         onChange={(v: string[]) => onChange({ statusFilter: v })}
@@ -239,7 +241,7 @@ export default function DocumentFilters({
       />
 
       <MultiSelect
-        label="Specialty"
+        label={t("Specialty")}
         options={[
           { value: "__blank__", label: "(blank)" },
           ...specialties.map((s: any) => ({
@@ -252,7 +254,7 @@ export default function DocumentFilters({
       />
 
       <MultiSelect
-        label="Doctor"
+        label={t("Doctor")}
         options={[
           { value: "__blank__", label: "(blank)" },
           ...doctors.map((d: any) => ({
@@ -265,7 +267,7 @@ export default function DocumentFilters({
       />
 
       <MultiSelect
-        label="Facility"
+        label={t("Facility")}
         options={[
           { value: "__blank__", label: "(blank)" },
           ...facilities.map((f: any) => ({
@@ -284,7 +286,7 @@ export default function DocumentFilters({
       <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         type="text"
-        placeholder="Search documents..."
+        placeholder={t("Search documents...")}
         value={search}
         onChange={(e) => onChange({ search: e.target.value })}
         className="pl-9"
@@ -305,7 +307,7 @@ export default function DocumentFilters({
             className="shrink-0 gap-1.5"
           >
             <SlidersHorizontal className="h-4 w-4" aria-hidden />
-            Filters
+            {t("Filters")}
             {chips.length > 0 && (
               <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
                 {chips.length}
@@ -325,20 +327,20 @@ export default function DocumentFilters({
       <Sheet
         open={filtersOpen}
         onOpenChange={setFiltersOpen}
-        title="Filters"
+        title={t("Filters")}
         footer={
           <>
             <Button variant="secondary" onClick={onClearAll}>
               Clear all
             </Button>
-            <Button onClick={() => setFiltersOpen(false)}>Done</Button>
+            <Button onClick={() => setFiltersOpen(false)}>{t("Done")}</Button>
           </>
         }
       >
         <div className="flex flex-col items-start gap-3">
           {renderFilterSelects()}
           <label className="flex w-full flex-col gap-1 text-sm">
-            <span className="text-muted-foreground">Date from</span>
+            <span className="text-muted-foreground">{t("Date from")}</span>
             <Input
               type="date"
               value={dateFrom}
@@ -346,7 +348,7 @@ export default function DocumentFilters({
             />
           </label>
           <label className="flex w-full flex-col gap-1 text-sm">
-            <span className="text-muted-foreground">Date to</span>
+            <span className="text-muted-foreground">{t("Date to")}</span>
             <Input
               type="date"
               value={dateTo}
@@ -417,13 +419,13 @@ export default function DocumentFilters({
 
         <Button variant="primary" size="md" onClick={onUploadClick}>
           <Upload className="h-4 w-4" aria-hidden />
-          Upload
+          {t("Upload")}
         </Button>
       </div>
 
       <div className="hidden md:flex flex-wrap gap-3 items-center">
         <label className="flex items-center gap-2 text-sm">
-          <span className="text-muted-foreground">Date from:</span>
+          <span className="text-muted-foreground">{t("Date from:")}</span>
           <Input
             type="date"
             value={dateFrom}

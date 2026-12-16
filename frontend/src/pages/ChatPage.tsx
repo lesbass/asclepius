@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "@/api/client";
@@ -59,6 +60,7 @@ interface Message {
 }
 
 export default function ChatPage() {
+  const { t } = useInterfaceLanguage();
   const { selectedPatient } = usePatient();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -142,7 +144,7 @@ export default function ChatPage() {
     return (
       <div className="flex flex-col items-center gap-2 py-12 text-muted-foreground">
         <MessageCircle className="h-8 w-8" />
-        <p>Select a patient to start a conversation</p>
+        <p>{t("Select a patient to start a conversation")}</p>
       </div>
     );
   }
@@ -251,7 +253,10 @@ export default function ChatPage() {
           {loading && (
             <div className="mb-4">
               <div className="inline-flex items-center gap-2 rounded-lg bg-muted px-4 py-2 text-sm text-muted-foreground">
-                <AiOrb state="composing" aria-label="Assistant is thinking" />
+                <AiOrb
+                  state="composing"
+                  aria-label={t("Assistant is thinking")}
+                />
                 Thinking...
               </div>
             </div>
@@ -278,15 +283,15 @@ export default function ChatPage() {
                 send();
               }
             }}
-            placeholder="Ask about medical history..."
+            placeholder={t("Ask about medical history...")}
             className="flex-1 resize-none rounded-md border bg-background px-4 py-2 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary"
             disabled={loading}
           />
           <button
             onClick={send}
             disabled={loading || !input.trim()}
-            aria-label="Send"
-            title="Send"
+            aria-label={t("Send")}
+            title={t("Send")}
             className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 coarse:h-11 coarse:w-11"
           >
             <Send className="h-4 w-4" />
@@ -298,7 +303,7 @@ export default function ChatPage() {
       <aside className="hidden lg:flex w-72 flex-col rounded-lg border bg-card">
         <div className="flex items-center gap-2 border-b px-3 py-2">
           <FileText className="h-4 w-4 text-primary" />
-          <span className="text-sm font-medium">Source documents</span>
+          <span className="text-sm font-medium">{t("Source documents")}</span>
           {allSources.length > 0 && (
             <span className="ml-auto text-xs text-muted-foreground">
               {allSources.length}

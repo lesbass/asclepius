@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { useCallback, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "@/api/client";
@@ -45,6 +46,7 @@ interface DuplicateInfo {
 }
 
 export default function FileUpload({ onUploadComplete }: FileUploadProps) {
+  const { t } = useInterfaceLanguage();
   const { selectedPatient } = usePatient();
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -275,8 +277,8 @@ export default function FileUpload({ onUploadComplete }: FileUploadProps) {
               value: String(p.id),
               label: p.display_name,
             }))}
-            placeholder="No patient (process unassigned)"
-            title="Select patient"
+            placeholder={t("No patient (process unassigned)")}
+            title={t("Select patient")}
           />
           <Combobox
             value={chosenEventId || null}
@@ -286,8 +288,8 @@ export default function FileUpload({ onUploadComplete }: FileUploadProps) {
               label: ev.title,
               hint: ev.event_type?.replace(/_/g, " "),
             }))}
-            placeholder="No medical event"
-            title="Select medical event"
+            placeholder={t("No medical event")}
+            title={t("Select medical event")}
           />
           <div className="flex gap-2">
             <button
@@ -311,7 +313,7 @@ export default function FileUpload({ onUploadComplete }: FileUploadProps) {
               disabled={uploading}
               className="rounded-md border px-4 py-2 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              Cancel
+              {t("Cancel")}
             </button>
           </div>
         </div>
@@ -336,7 +338,7 @@ export default function FileUpload({ onUploadComplete }: FileUploadProps) {
               onClick={() => scheduleBatch(null)}
               className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground"
             >
-              Process Now
+              {t("Process Now")}
             </button>
             <button
               onClick={() => {
@@ -348,7 +350,7 @@ export default function FileUpload({ onUploadComplete }: FileUploadProps) {
               }}
               className="rounded-md border px-4 py-2 text-sm hover:bg-accent"
             >
-              Schedule for Tonight (22:00)
+              {t("Schedule for Tonight (22:00)")}
             </button>
             <button
               onClick={() => {
@@ -359,7 +361,7 @@ export default function FileUpload({ onUploadComplete }: FileUploadProps) {
               }}
               className="rounded-md border px-4 py-2 text-sm hover:bg-accent"
             >
-              Schedule for Tomorrow (06:00)
+              {t("Schedule for Tomorrow (06:00)")}
             </button>
             <button
               onClick={() => {
@@ -368,7 +370,7 @@ export default function FileUpload({ onUploadComplete }: FileUploadProps) {
               }}
               className="rounded-md border px-4 py-2 text-sm text-muted-foreground hover:bg-accent"
             >
-              Dismiss
+              {t("Dismiss")}
             </button>
           </div>
         </div>
@@ -407,11 +409,13 @@ export default function FileUpload({ onUploadComplete }: FileUploadProps) {
               <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
               <p className="text-sm text-muted-foreground mb-1">
                 <span className="coarse:hidden">
-                  Drag & drop files here, or{" "}
-                  <span className="text-primary hover:underline">browse</span>
+                  {t("Drag & drop files here, or")}{" "}
+                  <span className="text-primary hover:underline">
+                    {t("browse")}
+                  </span>
                 </span>
                 <span className="hidden coarse:inline">
-                  Tap to choose files
+                  {t("Tap to choose files")}
                 </span>
               </p>
               <input
@@ -436,7 +440,7 @@ export default function FileUpload({ onUploadComplete }: FileUploadProps) {
                 picker on Android). */}
             <label className="mt-3 hidden coarse:inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md border px-3 py-2 text-sm hover:bg-accent active:bg-accent">
               <Camera className="h-4 w-4" />
-              Take photo
+              {t("Take photo")}
               <input
                 type="file"
                 accept="image/*"
@@ -455,8 +459,8 @@ export default function FileUpload({ onUploadComplete }: FileUploadProps) {
                     label: ev.title,
                     hint: ev.event_type?.replace(/_/g, " "),
                   }))}
-                  placeholder="No medical event"
-                  title="Select medical event"
+                  placeholder={t("No medical event")}
+                  title={t("Select medical event")}
                 />
               </div>
             )}
@@ -487,7 +491,7 @@ export default function FileUpload({ onUploadComplete }: FileUploadProps) {
               <button
                 onClick={() => setResult(null)}
                 className="ml-1 inline-flex items-center justify-center rounded coarse:min-h-11 coarse:min-w-11"
-                aria-label="Dismiss result"
+                aria-label={t("Dismiss result")}
               >
                 <X className="h-3 w-3" />
               </button>
@@ -510,7 +514,7 @@ export default function FileUpload({ onUploadComplete }: FileUploadProps) {
                     <div className="flex-1 min-w-0">
                       <div className="font-medium truncate">{d.file}</div>
                       <div className="text-muted-foreground">
-                        Already in system as{" "}
+                        {t("Already in system as")}{" "}
                         <Link
                           to={`/documents/${d.existingId}`}
                           className="text-primary underline hover:no-underline"

@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown, Upload } from "lucide-react";
 import api from "@/api/client";
@@ -40,6 +41,7 @@ const SORT_FIELDS: { key: SortKey; label: string }[] = [
 ];
 
 export default function DocumentsPage() {
+  const { t } = useInterfaceLanguage();
   const { selectedPatient } = usePatient();
   const { toast } = useToast();
   const confirm = useConfirm();
@@ -325,7 +327,9 @@ export default function DocumentsPage() {
           className="gap-1.5"
         >
           <ArrowUpDown className="h-4 w-4" aria-hidden />
-          {activeSortField ? `Sort: ${activeSortField.label}` : "Sort"}
+          {activeSortField
+            ? `${t("Sort")}: ${t(activeSortField.label)}`
+            : t("Sort")}
           {activeSortField &&
             (sort.sortOrder === "asc" ? (
               <ArrowUp className="h-3.5 w-3.5" aria-hidden />
@@ -344,14 +348,14 @@ export default function DocumentsPage() {
             }
           }}
         >
-          {selectionMode ? `Cancel (${selectedIds.size})` : "Select"}
+          {selectionMode ? `${t("Cancel")} (${selectedIds.size})` : t("Select")}
         </Button>
       </div>
 
       <Sheet
         open={sortSheetOpen}
         onOpenChange={setSortSheetOpen}
-        title="Sort by"
+        title={t("Sort by")}
       >
         <div className="flex flex-col">
           {SORT_FIELDS.map((f) => {
@@ -364,7 +368,7 @@ export default function DocumentsPage() {
                 className="flex w-full items-center justify-between rounded-md px-3 py-2.5 text-sm hover:bg-accent coarse:min-h-11"
               >
                 <span className={active ? "font-medium text-primary" : ""}>
-                  {f.label}
+                  {t(f.label)}
                 </span>
                 {active &&
                   (sort.sortOrder === "asc" ? (
@@ -446,14 +450,14 @@ export default function DocumentsPage() {
               disabled={page === 0}
               className="rounded-md border px-3 py-1 text-sm disabled:opacity-50"
             >
-              Previous
+              {t("Previous")}
             </button>
             <button
               onClick={() => setPage(page + 1)}
               disabled={(page + 1) * limit >= total}
               className="rounded-md border px-3 py-1 text-sm disabled:opacity-50"
             >
-              Next
+              {t("Next")}
             </button>
           </div>
         </div>
@@ -465,7 +469,7 @@ export default function DocumentsPage() {
         <button
           type="button"
           onClick={() => setShowUpload(!showUpload)}
-          aria-label="Upload documents"
+          aria-label={t("Upload documents")}
           className="fixed bottom-5 right-4 z-fab flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-floating transition-colors duration-fast hover:bg-primary-hover active:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background md:hidden"
         >
           <Upload className="h-6 w-6" aria-hidden />

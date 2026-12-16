@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { Link, useLocation } from "react-router-dom";
 import { LogOut, Moon, Sun } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -24,6 +25,7 @@ export interface NavDrawerProps {
  * destinations, not corner furniture.
  */
 export default function NavDrawer({ open, onOpenChange }: NavDrawerProps) {
+  const { t } = useInterfaceLanguage();
   const { user, logout } = useAuth();
   const location = useLocation();
   const { theme, toggleTheme } = useTheme();
@@ -43,7 +45,7 @@ export default function NavDrawer({ open, onOpenChange }: NavDrawerProps) {
         )}
       >
         <Icon className="h-4 w-4 flex-shrink-0" />
-        <span>{item.label}</span>
+        <span>{t(item.label)}</span>
       </Link>
     );
   };
@@ -52,7 +54,7 @@ export default function NavDrawer({ open, onOpenChange }: NavDrawerProps) {
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
-      title="Navigation"
+      title={t("Navigation")}
       hideTitle
       hideCloseButton
       side="left"
@@ -99,7 +101,7 @@ export default function NavDrawer({ open, onOpenChange }: NavDrawerProps) {
               )}
             </IconButton>
             <IconButton
-              label={`Logout (${user?.display_name || user?.username || ""})`}
+              label={`${t("Logout")} (${user?.display_name || user?.username || ""})`}
               onClick={logout}
             >
               <LogOut className="h-4 w-4" />

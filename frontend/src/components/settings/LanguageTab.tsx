@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Languages, Save, Check } from "lucide-react";
 import api from "@/api/client";
 import { useSettings } from "@/hooks/data";
+import { useAuth } from "@/contexts/AuthContext";
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { useToast } from "@/contexts/ToastContext";
 
 // Languages the doctor share view can pick from. Kept in sync with
@@ -18,7 +20,8 @@ const SUPPORTED_LANGUAGES = [
 
 type Language = (typeof SUPPORTED_LANGUAGES)[number];
 
-export default function LanguageTab() {
+function DocumentTranslationSettings() {
+  const { t } = useInterfaceLanguage();
   const { toast } = useToast();
   const { data: settingsData, refetch } = useSettings();
 
@@ -89,7 +92,7 @@ export default function LanguageTab() {
         (e as Error)?.message ||
         "";
       toast({
-        title: "Failed to save translation language settings",
+        title: t("Failed to save translation language settings"),
         description: message,
         variant: "error",
       });
@@ -102,36 +105,46 @@ export default function LanguageTab() {
       <div className="rounded-md border p-4 space-y-4">
         <div className="flex items-center gap-2">
           <Languages className="h-4 w-4 text-primary" />
-          <span className="text-sm font-medium">Translation languages</span>
+          <span className="text-sm font-medium">
+            {t("Translation languages")}
+          </span>
         </div>
         <p className="text-xs text-muted-foreground">
-          Controls the on-demand translation feature on shared documents.
-          Doctors viewing a share link see a dropdown listing the allowed
-          languages with the default pre-selected. Changing these settings does
-          not retranslate documents that have already been translated.
+          {t(
+            "Controls the on-demand translation feature on shared documents. Doctors viewing a share link see a dropdown listing the allowed languages with the default pre-selected. Changing these settings does not retranslate documents that have already been translated.",
+          )}
         </p>
 
         <div className="space-y-2">
-          <label className="block text-xs font-medium">Default language</label>
+          <label
+            htmlFor="document-translation-language"
+            className="block text-xs font-medium"
+          >
+            {t("Default language")}
+          </label>
           <select
+            id="document-translation-language"
             value={defaultLanguage}
             onChange={(e) => setDefaultLanguage(e.target.value as Language)}
             className="w-full max-w-sm rounded-md border bg-background px-3 py-1.5 text-base sm:text-sm coarse:min-h-11"
           >
             {allowed.map((lang) => (
               <option key={lang} value={lang}>
-                {lang}
+                {t(lang)}
               </option>
             ))}
           </select>
           <p className="text-xs text-muted-foreground">
-            The starting selection for the doctor's translation picker. Must be
-            one of the allowed languages below.
+            {t(
+              "The starting selection for the doctor's translation picker. Must be one of the allowed languages below.",
+            )}
           </p>
         </div>
 
         <div className="space-y-2">
-          <label className="block text-xs font-medium">Allowed languages</label>
+          <label className="block text-xs font-medium">
+            {t("Allowed languages")}
+          </label>
           <div className="grid gap-2 sm:grid-cols-2">
             {SUPPORTED_LANGUAGES.map((lang) => {
               const checked = isAllowed.has(lang);
@@ -151,7 +164,7 @@ export default function LanguageTab() {
                     onChange={() => toggleLanguage(lang)}
                     className="h-4 w-4 rounded border-muted-foreground coarse:h-5 coarse:w-5"
                   />
-                  <span>{lang}</span>
+                  <span>{t(lang)}</span>
                 </label>
               );
             })}
@@ -174,7 +187,7 @@ export default function LanguageTab() {
             ) : (
               <Save className="h-3.5 w-3.5" />
             )}
-            {saved ? "Saved" : saving ? "Saving..." : "Save"}
+            {saved ? t("Saved") : saving ? t("Saving...") : t("Save")}
           </button>
           {!canSave && (
             <span className="text-xs text-muted-foreground">
@@ -183,6 +196,41 @@ export default function LanguageTab() {
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+export default function LanguageTab() {
+  const { language, setLanguage, t } = useInterfaceLanguage();
+  const { user } = useAuth();
+
+  return (
+    <div className="space-y-4">
+      <section className="space-y-2 rounded-md border p-4">
+        <label
+          htmlFor="interface-language"
+          className="flex items-center gap-2 text-sm font-medium"
+        >
+          <Languages aria-hidden className="h-4 w-4 text-primary" />
+          {t("Interface language")}
+        </label>
+        <select
+          id="interface-language"
+          value={language}
+          onChange={(event) =>
+            setLanguage(event.target.value === "it" ? "it" : "en")
+          }
+          className="w-full max-w-sm rounded-md border bg-background px-3 py-1.5 text-base sm:text-sm coarse:min-h-11"
+        >
+          <option value="en" lang="en">
+            English
+          </option>
+          <option value="it" lang="it">
+            Italiano
+          </option>
+        </select>
+      </section>
+      {user?.role === "admin" && <DocumentTranslationSettings />}
     </div>
   );
 }

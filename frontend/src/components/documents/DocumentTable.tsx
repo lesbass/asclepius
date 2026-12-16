@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { FileText, Upload } from "lucide-react";
@@ -48,6 +49,7 @@ export default function DocumentTable({
   onUploadClick,
 }: DocumentTableProps) {
   const navigate = useNavigate();
+  const { t } = useInterfaceLanguage();
 
   const columns = useMemo<ColumnSpec<any>[]>(() => {
     const cellFor = (c: ColumnDef) => {
@@ -100,7 +102,7 @@ export default function DocumentTable({
     return [
       {
         key: "file",
-        header: "File",
+        header: t("File"),
         sortable: true,
         // The cell stops propagation so the inline rename pencil + input
         // don't bubble to the row's navigate handler — but the filename
@@ -112,18 +114,16 @@ export default function DocumentTable({
           </div>
         ),
       },
-      ...orderedVisibleColumns.map(
-        (c): ColumnSpec<any> => ({
-          key: c.key,
-          header: c.label,
-          width: c.width,
-          sortable: true,
-          cellClassName: c.key === "status" ? undefined : "text-muted-foreground",
-          cell: cellFor(c),
-        }),
-      ),
+      ...orderedVisibleColumns.map((c): ColumnSpec<any> => ({
+        key: c.key,
+        header: t(c.label),
+        width: c.width,
+        sortable: true,
+        cellClassName: c.key === "status" ? undefined : "text-muted-foreground",
+        cell: cellFor(c),
+      })),
     ];
-  }, [orderedVisibleColumns, onRenamed, pipeline]);
+  }, [orderedVisibleColumns, onRenamed, pipeline, t]);
 
   return (
     <ResponsiveTable
@@ -131,7 +131,9 @@ export default function DocumentTable({
       rows={documents}
       getRowId={(doc) => doc.id}
       onRowClick={(doc) =>
-        selectionMode ? onToggleSelect(doc.id) : navigate(`/documents/${doc.id}`)
+        selectionMode
+          ? onToggleSelect(doc.id)
+          : navigate(`/documents/${doc.id}`)
       }
       sort={sortBy ? { key: sortBy, dir: sortOrder } : null}
       onSortChange={(key) => onSortToggle(key as SortKey)}
@@ -145,8 +147,8 @@ export default function DocumentTable({
       empty={
         <EmptyState
           icon={FileText}
-          title="No documents yet"
-          description="Drop files into the inbox or upload to get started"
+          title={t("No documents yet")}
+          description={t("Drop files into the inbox or upload to get started")}
           action={
             <Button onClick={onUploadClick}>
               <Upload className="h-4 w-4" aria-hidden />

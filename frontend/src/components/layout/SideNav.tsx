@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { Link, useLocation } from "react-router-dom";
 import { LogOut, Moon, Sun } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -24,6 +25,7 @@ export interface SideNavProps {
  * layer to separate chrome from content.
  */
 export default function SideNav({ collapsed, className }: SideNavProps) {
+  const { t } = useInterfaceLanguage();
   const { user, logout } = useAuth();
   const location = useLocation();
   const { theme, toggleTheme } = useTheme();
@@ -55,7 +57,7 @@ export default function SideNav({ collapsed, className }: SideNavProps) {
             <Link
               key={item.path}
               to={item.path}
-              title={collapsed ? item.label : undefined}
+              title={collapsed ? t(item.label) : undefined}
               className={cn(
                 "flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors",
                 collapsed && "justify-center px-0",
@@ -65,7 +67,7 @@ export default function SideNav({ collapsed, className }: SideNavProps) {
               )}
             >
               <Icon className="h-4 w-4 flex-shrink-0" />
-              {!collapsed && <span>{item.label}</span>}
+              {!collapsed && <span>{t(item.label)}</span>}
             </Link>
           );
         })}
@@ -89,8 +91,8 @@ export default function SideNav({ collapsed, className }: SideNavProps) {
                 <Link
                   key={item.path}
                   to={item.path}
-                  title={item.label}
-                  aria-label={item.label}
+                  title={t(item.label)}
+                  aria-label={t(item.label)}
                   className={cn(
                     "rounded-md p-2 transition-colors",
                     isActive
@@ -118,7 +120,7 @@ export default function SideNav({ collapsed, className }: SideNavProps) {
               )}
             </IconButton>
             <IconButton
-              label={`Logout (${user?.display_name || user?.username || ""})`}
+              label={`${t("Logout")} (${user?.display_name || user?.username || ""})`}
               size="sm"
               onClick={logout}
             >

@@ -1,4 +1,5 @@
 import App from "./App";
+import { InterfaceLanguageProvider } from "./contexts/InterfaceLanguageProvider";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { ToastProvider } from "./contexts/ToastContext";
 import { ConfirmProvider } from "./contexts/ConfirmContext";
@@ -15,7 +16,9 @@ export default function Root() {
     <ThemeProvider>
       <ToastProvider>
         <ConfirmProvider>
-          <App />
+          <InterfaceLanguageProvider>
+            <App />
+          </InterfaceLanguageProvider>
         </ConfirmProvider>
       </ToastProvider>
     </ThemeProvider>

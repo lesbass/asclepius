@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
@@ -37,7 +38,7 @@ const TABS = [
   },
   { key: "pipeline", label: "Pipeline", icon: Workflow, adminOnly: true },
   { key: "columns", label: "Table columns", icon: Columns3, adminOnly: false },
-  { key: "language", label: "Language", icon: Languages, adminOnly: true },
+  { key: "language", label: "Language", icon: Languages, adminOnly: false },
   { key: "access", label: "Access & Identity", icon: Shield, adminOnly: true },
   { key: "email", label: "Email", icon: Mail, adminOnly: true },
   { key: "backup", label: "Backup", icon: Download, adminOnly: true },
@@ -86,6 +87,7 @@ function TabPane({ tab }: { tab: TabKey }) {
 }
 
 export default function SettingsPage() {
+  const { t } = useInterfaceLanguage();
   // URL-driven active tab so refresh / copy-paste / back-nav all land on the
   // correct page. Nested panes (Document Analysis sub-tabs, Access sub-tabs,
   // Normalization entity type) parse their own slot further down the pathname.
@@ -146,12 +148,12 @@ export default function SettingsPage() {
         <div className="sticky top-0 z-sticky -mx-4 bg-background/95 px-4 py-2 backdrop-blur-sm">
           <div className="flex items-center gap-2">
             <IconButton
-              label="Back to settings"
+              label={t("Back to settings")}
               onClick={() => navigate("/settings")}
             >
               <ArrowLeft className="h-5 w-5" />
             </IconButton>
-            <h1 className="text-lg font-semibold">{activeMeta.label}</h1>
+            <h1 className="text-lg font-semibold">{t(activeMeta.label)}</h1>
           </div>
         </div>
         <div className="pt-2">
@@ -173,12 +175,12 @@ export default function SettingsPage() {
           horizontally instead of squeezing (the old flex-1 crushed all
           eight labels at narrow widths). */}
       <TabsList>
-        {visibleTabs.map((t) => {
-          const Icon = t.icon;
+        {visibleTabs.map((tab) => {
+          const Icon = tab.icon;
           return (
-            <TabsTrigger key={t.key} value={t.key}>
+            <TabsTrigger key={tab.key} value={tab.key}>
               <Icon className="h-4 w-4" />
-              {t.label}
+              {t(tab.label)}
             </TabsTrigger>
           );
         })}

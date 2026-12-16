@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -7,6 +8,7 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 
 export default function LoginPage() {
+  const { t } = useInterfaceLanguage();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -39,7 +41,7 @@ export default function LoginPage() {
       await login(username, password);
       navigate("/");
     } catch {
-      setError("Invalid username or password");
+      setError(t("Invalid username or password"));
     } finally {
       setLoading(false);
     }
@@ -60,7 +62,7 @@ export default function LoginPage() {
           />
           <h1 className="text-2xl font-semibold">Asclepius</h1>
           <p className="text-sm text-muted-foreground">
-            Sign in to your medical records
+            {t("Sign in to your medical records")}
           </p>
         </div>
 
@@ -73,7 +75,7 @@ export default function LoginPage() {
               onClick={handleOidcLogin}
             >
               <Shield className="h-4 w-4" />
-              Sign in with SSO
+              {t("Sign in with SSO")}
             </Button>
             {!hidePasswordLogin && (
               <div className="relative mb-4">
@@ -82,7 +84,7 @@ export default function LoginPage() {
                 </div>
                 <div className="relative flex justify-center">
                   <span className="bg-card px-2 text-xs text-muted-foreground">
-                    or
+                    {t("or")}
                   </span>
                 </div>
               </div>
@@ -100,7 +102,7 @@ export default function LoginPage() {
 
             <div>
               <label className="mb-1.5 block text-sm font-medium">
-                Username
+                {t("Username")}
               </label>
               <Input
                 type="text"
@@ -131,7 +133,7 @@ export default function LoginPage() {
               className="w-full"
               loading={loading}
             >
-              {loading ? "Signing in..." : "Sign in"}
+              {loading ? t("Signing in...") : t("Sign in")}
             </Button>
           </form>
         )}

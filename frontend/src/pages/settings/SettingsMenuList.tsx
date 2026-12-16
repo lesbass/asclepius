@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { ChevronRight } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -18,10 +19,11 @@ export default function SettingsMenuList({
 }: {
   entries: readonly SettingsMenuEntry[];
 }) {
+  const { t } = useInterfaceLanguage();
   const navigate = useNavigate();
   return (
     <nav
-      aria-label="Settings sections"
+      aria-label={t("Settings sections")}
       className="overflow-hidden rounded-lg border bg-card"
     >
       <ul className="divide-y">
@@ -39,7 +41,7 @@ export default function SettingsMenuList({
                   aria-hidden
                 />
                 <span className="min-w-0 flex-1 truncate font-medium">
-                  {entry.label}
+                  {t(entry.label)}
                 </span>
                 <ChevronRight
                   className="h-4 w-4 shrink-0 text-muted-foreground"
