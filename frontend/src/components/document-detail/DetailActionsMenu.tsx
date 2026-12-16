@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -23,8 +24,8 @@ import { useBreakpoint } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
 
 export interface DetailActionsMenuProps {
-  /** When set, the doc is linked to an imaging study: show "Imaging view"
-   * and "Unlink imaging". */
+  /** When set, the doc is linked to an imaging study: show t("Imaging view")
+   * and t("Unlink imaging"). */
   imagingStudyId: number | null;
   onUnlinkImaging: () => void;
   /** Reprocess / Translate are hidden while the doc is in the pipeline
@@ -76,6 +77,7 @@ export default function DetailActionsMenu({
   onReplace,
   onDelete,
 }: DetailActionsMenuProps) {
+  const { t } = useInterfaceLanguage();
   const navigate = useNavigate();
   const { isMobile } = useBreakpoint();
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -85,17 +87,18 @@ export default function DetailActionsMenu({
       ? [
           {
             key: "imaging-view",
-            label: "Imaging view",
+            label: t("Imaging view"),
             icon: ImageIcon,
-            title: "Open the DICOM viewer for this report's imaging study",
+            title: t("Open the DICOM viewer for this report's imaging study"),
             onSelect: () => navigate(`/imaging/${imagingStudyId}`),
           },
           {
             key: "unlink-imaging",
-            label: "Unlink imaging",
+            label: t("Unlink imaging"),
             icon: Unlink,
-            title:
+            title: t(
               "Detach this PDF from its imaging study (the PDF stays in documents)",
+            ),
             onSelect: onUnlinkImaging,
           },
         ]
@@ -104,13 +107,13 @@ export default function DetailActionsMenu({
       ? [
           {
             key: "reprocess",
-            label: "Reprocess...",
+            label: t("Reprocess..."),
             icon: RefreshCw,
             onSelect: onReprocess,
           },
           {
             key: "translate",
-            label: "Translate...",
+            label: t("Translate..."),
             icon: Languages,
             disabled: translateDisabled,
             title: translateDisabled ? translateDisabledReason : undefined,
@@ -120,7 +123,7 @@ export default function DetailActionsMenu({
       : []),
     {
       key: "share",
-      label: "Share with doctor...",
+      label: t("Share with doctor..."),
       icon: Share2,
       disabled: shareDisabled,
       title: shareDisabled ? shareDisabledReason : undefined,
@@ -128,7 +131,7 @@ export default function DetailActionsMenu({
     },
     {
       key: "replace-file",
-      label: "Replace file...",
+      label: t("Replace file..."),
       icon: Upload,
       title:
         "Swap the stored file for a new one (e.g. a scan for the original PDF) — keeps the extracted data, no reprocessing",
@@ -136,7 +139,7 @@ export default function DetailActionsMenu({
     },
     {
       key: "delete",
-      label: "Delete",
+      label: t("Delete"),
       icon: Trash2,
       destructive: true,
       separated: true,
@@ -148,7 +151,7 @@ export default function DetailActionsMenu({
     return (
       <>
         <IconButton
-          label="More actions"
+          label={t("More actions")}
           variant="secondary"
           onClick={() => setSheetOpen(true)}
         >
@@ -157,11 +160,14 @@ export default function DetailActionsMenu({
         <Sheet
           open={sheetOpen}
           onOpenChange={setSheetOpen}
-          title="Document actions"
+          title={t("Document actions")}
         >
           <div className="space-y-0.5 pb-1">
             {items.map((item) => (
-              <div key={item.key} className={item.separated ? "mt-1 border-t pt-1" : undefined}>
+              <div
+                key={item.key}
+                className={item.separated ? "mt-1 border-t pt-1" : undefined}
+              >
                 <button
                   type="button"
                   disabled={item.disabled}
@@ -191,7 +197,7 @@ export default function DetailActionsMenu({
   return (
     <Menu>
       <MenuTrigger asChild>
-        <IconButton label="More actions" variant="secondary">
+        <IconButton label={t("More actions")} variant="secondary">
           <MoreVertical className="h-4 w-4" />
         </IconButton>
       </MenuTrigger>

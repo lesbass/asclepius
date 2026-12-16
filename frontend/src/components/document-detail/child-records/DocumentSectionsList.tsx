@@ -1,4 +1,8 @@
-import { Section, getSectionTypeStyle } from "@/components/document-detail/DocumentDetailHelpers";
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
+import {
+  Section,
+  getSectionTypeStyle,
+} from "@/components/document-detail/DocumentDetailHelpers";
 
 /** Vision-LLM emits structured DOM-like text ("<div data-bbox=...>") to
  * preserve layout. When the LLM-summarisation step is skipped (>10 sections)
@@ -29,10 +33,11 @@ export function DocumentSectionsList({
   /** Extra classes on the card root (e.g. CSS `order-*` utilities). */
   className?: string;
 }) {
+  const { t } = useInterfaceLanguage();
   if (!sections?.length) return null;
   return (
     <Section
-      title={`Document Sections (${sections.length})`}
+      title={`${t("Document Sections")} (${sections.length})`}
       sectionId="document-sections"
       defaultOpen={false}
       className={className}

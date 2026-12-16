@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { useEffect, useMemo, useState } from "react";
 import {
   Check,
@@ -41,6 +42,7 @@ type StatusVisual = {
 };
 
 function statusVisuals(status: DocumentStageEvent["status"]): StatusVisual {
+  const { t } = useInterfaceLanguage();
   switch (status) {
     case "completed":
       return {
@@ -52,7 +54,7 @@ function statusVisuals(status: DocumentStageEvent["status"]): StatusVisual {
       };
     case "failed":
       return {
-        label: "Failed",
+        label: t("Failed"),
         Icon: X,
         iconClass: "bg-destructive text-white",
         rowAccentClass: "border-l-destructive",
@@ -277,6 +279,7 @@ export default function DocumentStageTimeline({
   documentId,
   className,
 }: Props) {
+  const { t } = useInterfaceLanguage();
   const [data, setData] = useState<DocumentStagesResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const { status: pipeline } = usePipelineStatus();
@@ -345,7 +348,7 @@ export default function DocumentStageTimeline({
         className="flex w-full items-center justify-between gap-3 px-5 py-3 hover:bg-accent/30 rounded-xl"
       >
         <div className="flex items-center gap-3">
-          <h2 className="text-base font-semibold">Pipeline stages</h2>
+          <h2 className="text-base font-semibold">{t("Pipeline stages")}</h2>
           <p className="text-xs text-muted-foreground">
             {groups.length} run{groups.length === 1 ? "" : "s"}
             {data.events.length > 0 &&

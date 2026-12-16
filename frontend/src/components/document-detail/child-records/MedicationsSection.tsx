@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { useRef, useState } from "react";
 import api from "@/api/client";
 import { Pill, Trash2, Plus } from "lucide-react";
@@ -120,6 +121,7 @@ export function MedicationsSection({
   medications: any[];
   onUpdated?: () => void;
 }) {
+  const { t } = useInterfaceLanguage();
   const confirm = useConfirm();
   const { toast } = useToast();
   const { isMobile } = useBreakpoint();
@@ -131,7 +133,7 @@ export function MedicationsSection({
       description:
         "The medication row will be removed. The parent document is left untouched.",
       variant: "destructive",
-      confirmText: "Delete",
+      confirmText: t("Delete"),
     });
     if (!ok) return;
     try {
@@ -144,7 +146,7 @@ export function MedicationsSection({
 
   return (
     <Section
-      title="Medications"
+      title={t("Medications")}
       icon={Pill}
       sectionId="medications"
       defaultOpen={!isMobile}

@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { useMemo, useState } from "react";
 import api from "@/api/client";
 import {
@@ -102,8 +103,8 @@ export function ReprocessOptionsPanel({
           </p>
           {visionProviders.length === 0 ? (
             <p className="text-xs text-warning">
-              No Vision-LLM providers enabled. Add one under Settings →
-              Document Analysis → Vision-LLM Providers.
+              No Vision-LLM providers enabled. Add one under Settings → Document
+              Analysis → Vision-LLM Providers.
             </p>
           ) : (
             <ProviderSelect
@@ -175,11 +176,12 @@ export default function ReprocessSheet({
   onBeforeReprocess,
   onReprocessed,
 }: ReprocessSheetProps) {
+  const { t } = useInterfaceLanguage();
   return (
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
-      title="Reprocess document"
+      title={t("Reprocess document")}
       contentClassName="sm:max-w-md"
     >
       <ReprocessOptionsPanel

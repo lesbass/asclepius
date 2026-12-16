@@ -1,14 +1,16 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { Syringe } from "lucide-react";
 import { Section } from "@/components/document-detail/DocumentDetailHelpers";
 import Badge from "@/components/ui/Badge";
 import { useBreakpoint } from "@/hooks/useMediaQuery";
 
 export function VaccinationsSection({ vaccinations }: { vaccinations: any[] }) {
+  const { t } = useInterfaceLanguage();
   const { isMobile } = useBreakpoint();
   if (!vaccinations?.length) return null;
   return (
     <Section
-      title="Vaccinations"
+      title={t("Vaccinations")}
       icon={Syringe}
       sectionId="vaccinations"
       defaultOpen={!isMobile}

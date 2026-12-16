@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { useMemo, useRef, useState } from "react";
 import api from "@/api/client";
 import { Stethoscope, Pencil, X, Trash2, Search } from "lucide-react";
@@ -27,6 +28,7 @@ function DiagnosisHeading({
   encounterId: number;
   onSaved: () => void;
 }) {
+  const { t } = useInterfaceLanguage();
   const { toast } = useToast();
   const [editing, setEditing] = useState(false);
   const [val, setVal] = useState(value || "");
@@ -83,7 +85,7 @@ function DiagnosisHeading({
           disabled={saving}
         />
         <ActionButton onClick={handleSave} disabled={saving} variant="primary">
-          {saving ? "..." : "Save"}
+          {saving ? "..." : t("Save")}
         </ActionButton>
         {value && (
           <ActionButton
@@ -92,7 +94,7 @@ function DiagnosisHeading({
             variant="danger"
             title="Delete the saved diagnosis"
           >
-            Delete
+            {t("Delete")}
           </ActionButton>
         )}
         <IconButton
@@ -142,6 +144,7 @@ function IcdCodeSelect({
   encounterId: number;
   onSaved: () => void;
 }) {
+  const { t } = useInterfaceLanguage();
   const { toast } = useToast();
   const diagnoses = useDiagnoses();
   const [editing, setEditing] = useState(false);
@@ -229,7 +232,7 @@ function IcdCodeSelect({
               variant="danger"
               title="Delete the saved ICD-10 code"
             >
-              Delete
+              {t("Delete")}
             </ActionButton>
           )}
           <IconButton
@@ -306,6 +309,7 @@ export function EncountersSection({
   encounters: any[];
   onUpdated?: () => void;
 }) {
+  const { t } = useInterfaceLanguage();
   const confirm = useConfirm();
   const { toast } = useToast();
   const { isMobile } = useBreakpoint();
@@ -317,7 +321,7 @@ export function EncountersSection({
       description:
         "The encounter row will be removed. The parent document is left untouched.",
       variant: "destructive",
-      confirmText: "Delete",
+      confirmText: t("Delete"),
     });
     if (!ok) return;
     try {
@@ -330,7 +334,7 @@ export function EncountersSection({
 
   return (
     <Section
-      title="Encounters"
+      title={t("Encounters")}
       icon={Stethoscope}
       sectionId="encounters"
       defaultOpen={!isMobile}

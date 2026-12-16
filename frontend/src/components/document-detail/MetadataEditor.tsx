@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { useState } from "react";
 import api from "@/api/client";
 import { getErrorMessage } from "@/lib/errors";
@@ -41,6 +42,7 @@ const DOC_TYPE_OPTIONS = [
  * ``imaging_dicom`` because that pipeline does not produce them.
  */
 export default function MetadataEditor({ doc, onSave }: MetadataEditorProps) {
+  const { t } = useInterfaceLanguage();
   const { toast } = useToast();
   const [markingReviewed, setMarkingReviewed] = useState(false);
   // Both ``imaging_dicom`` and ``imaging_report`` are imaging documents —
@@ -73,8 +75,8 @@ export default function MetadataEditor({ doc, onSave }: MetadataEditorProps) {
   };
 
   return (
-    <Section title="Document Info" sectionId="document-info">
-      <InfoRow label="Status" value={doc.status} />
+    <Section title={t("Document Info")} sectionId="document-info">
+      <InfoRow label={t("Status")} value={doc.status} />
       {(doc.status === "failed" || doc.status === "needs_review") &&
         doc.error_message && (
           <div className="rounded-md bg-destructive-soft border border-destructive/25 p-3 space-y-2">
@@ -110,16 +112,16 @@ export default function MetadataEditor({ doc, onSave }: MetadataEditorProps) {
           </div>
         )}
       <EditableSearchableSelect
-        label="Type"
+        label={t("Type")}
         value={doc.doc_type}
         field="doc_type"
         docId={doc.id}
         onSave={onSave}
         options={DOC_TYPE_OPTIONS}
-        placeholder="Search type..."
+        placeholder={t("Search type...")}
       />
       <EditableField
-        label="Event Date"
+        label={t("Event Date")}
         value={doc.event_date}
         field="event_date"
         type="date"
@@ -128,7 +130,7 @@ export default function MetadataEditor({ doc, onSave }: MetadataEditorProps) {
       />
       {!isImaging && (
         <EditableField
-          label="Issued Date"
+          label={t("Issued Date")}
           value={doc.issued_date}
           field="issued_date"
           type="date"
@@ -137,7 +139,7 @@ export default function MetadataEditor({ doc, onSave }: MetadataEditorProps) {
         />
       )}
       <EditableCombobox
-        label="Doctor"
+        label={t("Doctor")}
         value={doc.doctor_name}
         field="doctor_name"
         docId={doc.id}
@@ -146,7 +148,7 @@ export default function MetadataEditor({ doc, onSave }: MetadataEditorProps) {
         currentEntityId={doc.doctor_id}
       />
       <EditableCombobox
-        label="Facility"
+        label={t("Facility")}
         value={doc.facility_name}
         field="facility_name"
         docId={doc.id}
@@ -156,7 +158,7 @@ export default function MetadataEditor({ doc, onSave }: MetadataEditorProps) {
       />
       {!isImaging && (
         <EditableCombobox
-          label="Specialty"
+          label={t("Specialty")}
           value={doc.specialty_display || doc.specialty_original}
           field="specialty_original"
           docId={doc.id}

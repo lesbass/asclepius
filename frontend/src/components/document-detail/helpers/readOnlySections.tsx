@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { useState } from "react";
 import { ChevronRight, Eye, EyeOff, Pill, Syringe } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -17,6 +18,7 @@ export function TechnicalDetails({
    * fields the user is actually likely to edit. */
   language?: string | null;
 }) {
+  const { t } = useInterfaceLanguage();
   const [open, setOpen] = useState(false);
   return (
     <div className="pt-1">
@@ -33,7 +35,7 @@ export function TechnicalDetails({
         <div className="mt-1.5 ml-4 space-y-1 text-xs text-muted-foreground">
           {language && (
             <div className="flex justify-between">
-              <span>Language</span>
+              <span>{t("Language")}</span>
               <span className="font-medium text-foreground/70">{language}</span>
             </div>
           )}
@@ -77,6 +79,7 @@ export function OcrSection({
   /** Extra classes on the card root (e.g. CSS `order-*` utilities). */
   className?: string;
 }) {
+  const { t } = useInterfaceLanguage();
   const [open, setOpen] = useCollapseState("ocr-text", false);
   if (!text) return null;
   return (
@@ -87,10 +90,10 @@ export function OcrSection({
       >
         <h3 className="flex items-center gap-2 font-medium">
           {open ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-          OCR Text
+          {t("OCR Text")}
         </h3>
         <span className="text-xs text-muted-foreground">
-          {open ? "Hide" : "Show"} ({text.length} chars)
+          {open ? t("Hide") : t("Show")} ({text.length} chars)
         </span>
       </button>
       {open && (
@@ -113,6 +116,7 @@ export function TranslatedTextSection({
   model: string | null;
   translatedAt: string | null;
 }) {
+  const { t } = useInterfaceLanguage();
   const [open, setOpen] = useCollapseState("translated-text", true);
   if (!text) return null;
   // Old rows persisted the verbose provider_label ("Display · model_id");
@@ -145,7 +149,7 @@ export function TranslatedTextSection({
           )}
         </div>
         <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">
-          {open ? "Hide" : "Show"} · {text.length.toLocaleString()} chars
+          {open ? t("Hide") : t("Show")} · {text.length.toLocaleString()} chars
           {ts
             ? ` · ${ts.toLocaleDateString()} ${ts.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
             : ""}

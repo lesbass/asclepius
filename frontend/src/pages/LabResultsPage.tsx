@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "@/api/client";
@@ -24,6 +25,7 @@ import { OrphanReviewModal } from "@/pages/lab-results/OrphanReviewModal";
 import { RowsTable } from "@/pages/lab-results/RowsTable";
 
 export default function LabResultsPage() {
+  const { t } = useInterfaceLanguage();
   const { selectedPatient } = usePatient();
   const confirm = useConfirm();
   const { toast } = useToast();
@@ -171,7 +173,7 @@ export default function LabResultsPage() {
       description:
         "These results reference documents that no longer exist. Removing them keeps the list clean — the non-existent source documents are already gone.",
       variant: "destructive",
-      confirmText: "Delete all",
+      confirmText: t("Delete all"),
     });
     if (!ok) return;
     setOrphanBusy("all");
@@ -222,14 +224,14 @@ export default function LabResultsPage() {
               onClick={() => setShowOrphans(true)}
               className="rounded-md border px-2.5 py-1 text-xs hover:bg-accent"
             >
-              Review
+              {t("Review")}
             </button>
             <button
               onClick={deleteAllOrphans}
               disabled={orphanBusy === "all"}
               className="rounded-md bg-destructive px-2.5 py-1 text-xs text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50"
             >
-              {orphanBusy === "all" ? "Deleting..." : "Delete all"}
+              {orphanBusy === "all" ? t("Deleting...") : t("Delete all")}
             </button>
           </div>
         </div>
@@ -241,7 +243,7 @@ export default function LabResultsPage() {
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <input
             type="text"
-            placeholder="Search by test name..."
+            placeholder={t("Search by test name...")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full rounded-md border bg-background pl-9 pr-3 py-2 text-sm"
@@ -253,10 +255,10 @@ export default function LabResultsPage() {
             checked={groupByDate}
             onChange={(e) => setGroupByDate(e.target.checked)}
           />
-          Group by test date
+          {t("Group by test date")}
         </label>
         <span className="ml-auto text-xs text-muted-foreground">
-          {results.length} results
+          {results.length} {t("results")}
         </span>
       </div>
 
@@ -270,11 +272,13 @@ export default function LabResultsPage() {
         <div className="rounded-lg border">
           <EmptyState
             icon={TestTube}
-            title="No lab results"
+            title={t("No lab results")}
             description={
               search.trim()
                 ? `No tests match "${search.trim()}". Try a different search.`
-                : "Lab values extracted from uploaded documents show up here. Upload a lab report and run extraction to populate this list."
+                : t(
+                    "Lab values extracted from uploaded documents show up here. Upload a lab report and run extraction to populate this list.",
+                  )
             }
           />
         </div>
@@ -306,14 +310,15 @@ export default function LabResultsPage() {
                     </Link>
                   ) : (
                     <span className="text-xs italic text-muted-foreground">
-                      no document
+                      {t("no document")}
                     </span>
                   )}
                   <span className="ml-auto text-xs text-muted-foreground">
-                    {g.rows.length} test{g.rows.length === 1 ? "" : "s"}
+                    {g.rows.length} {t("test")}
+                    {g.rows.length === 1 ? "" : "s"}
                     {g.abnormal > 0 && (
                       <span className="ml-2 text-destructive">
-                        {g.abnormal} abnormal
+                        {g.abnormal} {t("abnormal")}
                       </span>
                     )}
                     {ogtt && (

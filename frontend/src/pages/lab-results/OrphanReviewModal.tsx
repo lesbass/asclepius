@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { Trash2 } from "lucide-react";
 import Sheet from "@/components/ui/Sheet";
 import Button from "@/components/ui/Button";
@@ -20,6 +21,7 @@ export function OrphanReviewModal({
   deleteOrphan,
   deleteAllOrphans,
 }: OrphanReviewModalProps) {
+  const { t } = useInterfaceLanguage();
   return (
     <Sheet
       open={open}
@@ -35,10 +37,7 @@ export function OrphanReviewModal({
       </p>
       <div className="divide-y rounded-md border">
         {orphans.map((o) => (
-          <div
-            key={o.id}
-            className="flex items-center gap-3 px-3 py-2 text-sm"
-          >
+          <div key={o.id} className="flex items-center gap-3 px-3 py-2 text-sm">
             <div className="flex-1 min-w-0">
               <div className="font-medium truncate">
                 {o.test_name_canonical || o.test_name_original}
@@ -68,7 +67,7 @@ export function OrphanReviewModal({
           onClick={deleteAllOrphans}
           disabled={orphanBusy === "all"}
         >
-          {orphanBusy === "all" ? "Deleting..." : "Delete all"}
+          {orphanBusy === "all" ? t("Deleting...") : t("Delete all")}
         </Button>
       </div>
     </Sheet>

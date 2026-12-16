@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { useEffect, useMemo, useRef, useState } from "react";
 import api from "@/api/client";
 import { getErrorMessage } from "@/lib/errors";
@@ -59,6 +60,7 @@ function TestPicker({
   canonicalId: number | null | undefined;
   onPick: (v: { name: string; normId: number | null }) => void;
 }) {
+  const { t } = useInterfaceLanguage();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState(value || "");
   const { data: labTests, loading } = useLabTests();
@@ -102,7 +104,7 @@ function TestPicker({
             onPick({ name: e.target.value, normId: null });
           }}
           onFocus={() => setOpen(true)}
-          placeholder="Search or create test..."
+          placeholder={t("Search or create test...")}
           className="w-full rounded border bg-background pl-7 pr-2 py-1 text-sm"
         />
       </div>
@@ -174,6 +176,7 @@ interface EditorProps {
  * between the md+ table (wrapped in a colSpan row) and the <md stacked
  * card list, which renders it directly. */
 function EditorForm({ docId, row, onCancel, onSaved }: EditorProps) {
+  const { t } = useInterfaceLanguage();
   const { toast } = useToast();
   const [draft, setDraft] = useState<LabRow>(row);
   const [saving, setSaving] = useState(false);
@@ -220,140 +223,132 @@ function EditorForm({ docId, row, onCancel, onSaved }: EditorProps) {
 
   return (
     <div className="rounded border bg-muted/30 p-3 space-y-2">
-          <div className="grid gap-2 sm:grid-cols-2">
-            <label className="text-xs">
-              <span className="text-muted-foreground block mb-1">Test</span>
-              <TestPicker
-                value={draft.test_name_original || ""}
-                canonicalId={draft.norm_lab_test_id}
-                onPick={({ name, normId }) =>
-                  set({ test_name_original: name, norm_lab_test_id: normId })
-                }
-              />
-            </label>
-            <label className="text-xs">
-              <span className="text-muted-foreground block mb-1">Date</span>
-              <input
-                type="date"
-                value={draft.test_date || ""}
-                onChange={(e) => set({ test_date: e.target.value || null })}
-                className="w-full rounded border bg-background px-2 py-1 text-sm"
-              />
-            </label>
-            <label className="text-xs">
-              <span className="text-muted-foreground block mb-1">
-                Value (numeric)
-              </span>
-              <input
-                type="number"
-                step="any"
-                value={draft.value ?? ""}
-                onChange={(e) => set({ value: numOrNull(e.target.value) })}
-                className="w-full rounded border bg-background px-2 py-1 text-sm"
-              />
-            </label>
-            <label className="text-xs">
-              <span className="text-muted-foreground block mb-1">
-                Value (text)
-              </span>
-              <input
-                type="text"
-                value={draft.value_text || ""}
-                onChange={(e) => set({ value_text: e.target.value })}
-                placeholder="e.g. Positive, Negative"
-                className="w-full rounded border bg-background px-2 py-1 text-sm"
-              />
-            </label>
-            <label className="text-xs">
-              <span className="text-muted-foreground block mb-1">Unit</span>
-              <input
-                type="text"
-                value={draft.unit || ""}
-                onChange={(e) => set({ unit: e.target.value })}
-                className="w-full rounded border bg-background px-2 py-1 text-sm"
-              />
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              <label className="text-xs">
-                <span className="text-muted-foreground block mb-1">
-                  Ref low
-                </span>
-                <input
-                  type="number"
-                  step="any"
-                  value={draft.reference_range_low ?? ""}
-                  onChange={(e) =>
-                    set({ reference_range_low: numOrNull(e.target.value) })
-                  }
-                  className="w-full rounded border bg-background px-2 py-1 text-sm"
-                />
-              </label>
-              <label className="text-xs">
-                <span className="text-muted-foreground block mb-1">
-                  Ref high
-                </span>
-                <input
-                  type="number"
-                  step="any"
-                  value={draft.reference_range_high ?? ""}
-                  onChange={(e) =>
-                    set({ reference_range_high: numOrNull(e.target.value) })
-                  }
-                  className="w-full rounded border bg-background px-2 py-1 text-sm"
-                />
-              </label>
-            </div>
-            <label className="text-xs">
-              <span className="text-muted-foreground block mb-1">
-                Sample type
-              </span>
-              <input
-                type="text"
-                value={draft.sample_type || ""}
-                onChange={(e) => set({ sample_type: e.target.value })}
-                placeholder="e.g. serum, urine"
-                className="w-full rounded border bg-background px-2 py-1 text-sm"
-              />
-            </label>
-            <label className="text-xs">
-              <span className="text-muted-foreground block mb-1">Panel</span>
-              <input
-                type="text"
-                value={draft.panel_name || ""}
-                onChange={(e) => set({ panel_name: e.target.value })}
-                placeholder="e.g. CBC, Lipid"
-                className="w-full rounded border bg-background px-2 py-1 text-sm"
-              />
-            </label>
-          </div>
-          <div className="flex items-center justify-between">
-            <label className="flex items-center gap-2 text-xs">
-              <input
-                type="checkbox"
-                checked={!!draft.is_abnormal}
-                onChange={(e) => set({ is_abnormal: e.target.checked })}
-              />
-              <span>Abnormal</span>
-            </label>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={onCancel}
-                disabled={saving}
-                className="rounded border px-3 py-1 text-xs coarse:min-h-11"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={save}
-                disabled={saving}
-                className="rounded bg-primary px-3 py-1 text-xs text-primary-foreground disabled:opacity-50 coarse:min-h-11"
-              >
-                {saving ? "Saving..." : draft.id ? "Save" : "Add"}
-              </button>
-            </div>
-          </div>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <label className="text-xs">
+          <span className="text-muted-foreground block mb-1">{t("Test")}</span>
+          <TestPicker
+            value={draft.test_name_original || ""}
+            canonicalId={draft.norm_lab_test_id}
+            onPick={({ name, normId }) =>
+              set({ test_name_original: name, norm_lab_test_id: normId })
+            }
+          />
+        </label>
+        <label className="text-xs">
+          <span className="text-muted-foreground block mb-1">{t("Date")}</span>
+          <input
+            type="date"
+            value={draft.test_date || ""}
+            onChange={(e) => set({ test_date: e.target.value || null })}
+            className="w-full rounded border bg-background px-2 py-1 text-sm"
+          />
+        </label>
+        <label className="text-xs">
+          <span className="text-muted-foreground block mb-1">
+            Value (numeric)
+          </span>
+          <input
+            type="number"
+            step="any"
+            value={draft.value ?? ""}
+            onChange={(e) => set({ value: numOrNull(e.target.value) })}
+            className="w-full rounded border bg-background px-2 py-1 text-sm"
+          />
+        </label>
+        <label className="text-xs">
+          <span className="text-muted-foreground block mb-1">Value (text)</span>
+          <input
+            type="text"
+            value={draft.value_text || ""}
+            onChange={(e) => set({ value_text: e.target.value })}
+            placeholder={t("e.g. Positive, Negative")}
+            className="w-full rounded border bg-background px-2 py-1 text-sm"
+          />
+        </label>
+        <label className="text-xs">
+          <span className="text-muted-foreground block mb-1">{t("Unit")}</span>
+          <input
+            type="text"
+            value={draft.unit || ""}
+            onChange={(e) => set({ unit: e.target.value })}
+            className="w-full rounded border bg-background px-2 py-1 text-sm"
+          />
+        </label>
+        <div className="grid grid-cols-2 gap-2">
+          <label className="text-xs">
+            <span className="text-muted-foreground block mb-1">Ref low</span>
+            <input
+              type="number"
+              step="any"
+              value={draft.reference_range_low ?? ""}
+              onChange={(e) =>
+                set({ reference_range_low: numOrNull(e.target.value) })
+              }
+              className="w-full rounded border bg-background px-2 py-1 text-sm"
+            />
+          </label>
+          <label className="text-xs">
+            <span className="text-muted-foreground block mb-1">Ref high</span>
+            <input
+              type="number"
+              step="any"
+              value={draft.reference_range_high ?? ""}
+              onChange={(e) =>
+                set({ reference_range_high: numOrNull(e.target.value) })
+              }
+              className="w-full rounded border bg-background px-2 py-1 text-sm"
+            />
+          </label>
+        </div>
+        <label className="text-xs">
+          <span className="text-muted-foreground block mb-1">Sample type</span>
+          <input
+            type="text"
+            value={draft.sample_type || ""}
+            onChange={(e) => set({ sample_type: e.target.value })}
+            placeholder={t("e.g. serum, urine")}
+            className="w-full rounded border bg-background px-2 py-1 text-sm"
+          />
+        </label>
+        <label className="text-xs">
+          <span className="text-muted-foreground block mb-1">Panel</span>
+          <input
+            type="text"
+            value={draft.panel_name || ""}
+            onChange={(e) => set({ panel_name: e.target.value })}
+            placeholder={t("e.g. CBC, Lipid")}
+            className="w-full rounded border bg-background px-2 py-1 text-sm"
+          />
+        </label>
+      </div>
+      <div className="flex items-center justify-between">
+        <label className="flex items-center gap-2 text-xs">
+          <input
+            type="checkbox"
+            checked={!!draft.is_abnormal}
+            onChange={(e) => set({ is_abnormal: e.target.checked })}
+          />
+          <span>{t("Abnormal")}</span>
+        </label>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={saving}
+            className="rounded border px-3 py-1 text-xs coarse:min-h-11"
+          >
+            {t("Cancel")}
+          </button>
+          <button
+            type="button"
+            onClick={save}
+            disabled={saving}
+            className="rounded bg-primary px-3 py-1 text-xs text-primary-foreground disabled:opacity-50 coarse:min-h-11"
+          >
+            {saving ? t("Saving...") : draft.id ? "Save" : "Add"}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -382,6 +377,7 @@ export default function LabResultsEditor({
   labResults: LabRow[];
   onChange: () => void;
 }) {
+  const { t } = useInterfaceLanguage();
   const { toast } = useToast();
   const confirm = useConfirm();
   const { isMobile } = useBreakpoint();
@@ -429,7 +425,7 @@ export default function LabResultsEditor({
 
   return (
     <Section
-      title="Lab Results"
+      title={t("Lab Results")}
       icon={TestTube}
       sectionId="lab-results"
       defaultOpen={!isMobile && (labResults?.length ?? 0) > 0}
@@ -441,11 +437,11 @@ export default function LabResultsEditor({
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b">
-              <th className="py-1 text-left font-medium">Test</th>
-              <th className="py-1 text-left font-medium">Value</th>
-              <th className="py-1 text-left font-medium">Unit</th>
-              <th className="py-1 text-left font-medium">Ref</th>
-              <th className="py-1 text-left font-medium">Date</th>
+              <th className="py-1 text-left font-medium">{t("Test")}</th>
+              <th className="py-1 text-left font-medium">{t("Value")}</th>
+              <th className="py-1 text-left font-medium">{t("Unit")}</th>
+              <th className="py-1 text-left font-medium">{t("Ref")}</th>
+              <th className="py-1 text-left font-medium">{t("Date")}</th>
               <th className="py-1 w-16"></th>
             </tr>
           </thead>
@@ -495,8 +491,8 @@ export default function LabResultsEditor({
                         type="button"
                         onClick={() => setEditingId(lr.id!)}
                         className="flex items-center justify-center rounded border p-1 hover:bg-accent coarse:min-h-11 coarse:min-w-11"
-                        title="Edit"
-                        aria-label="Edit lab result"
+                        title={t("Edit")}
+                        aria-label={t("Edit lab result")}
                       >
                         <Pencil className="h-3 w-3" />
                       </button>
@@ -504,8 +500,8 @@ export default function LabResultsEditor({
                         type="button"
                         onClick={() => del(lr.id!)}
                         className="flex items-center justify-center rounded border p-1 hover:bg-accent text-destructive coarse:min-h-11 coarse:min-w-11"
-                        title="Delete"
-                        aria-label="Delete lab result"
+                        title={t("Delete")}
+                        aria-label={t("Delete lab result")}
                       >
                         <Trash2 className="h-3 w-3" />
                       </button>
@@ -528,7 +524,7 @@ export default function LabResultsEditor({
                   colSpan={6}
                   className="py-3 text-center text-xs text-muted-foreground"
                 >
-                  No lab results yet.
+                  {t("No lab results yet.")}
                 </td>
               </tr>
             )}
@@ -559,7 +555,7 @@ export default function LabResultsEditor({
                 </span>
                 {lr.is_abnormal && (
                   <Badge variant="destructive" size="sm">
-                    Abnormal
+                    {t("Abnormal")}
                   </Badge>
                 )}
               </div>
@@ -594,8 +590,8 @@ export default function LabResultsEditor({
                     type="button"
                     onClick={() => setEditingId(lr.id!)}
                     className="inline-flex h-9 w-9 items-center justify-center rounded-md border hover:bg-accent coarse:h-11 coarse:w-11"
-                    title="Edit"
-                    aria-label="Edit lab result"
+                    title={t("Edit")}
+                    aria-label={t("Edit lab result")}
                   >
                     <Pencil className="h-4 w-4" />
                   </button>
@@ -603,8 +599,8 @@ export default function LabResultsEditor({
                     type="button"
                     onClick={() => del(lr.id!)}
                     className="inline-flex h-9 w-9 items-center justify-center rounded-md border text-destructive hover:bg-destructive-soft coarse:h-11 coarse:w-11"
-                    title="Delete"
-                    aria-label="Delete lab result"
+                    title={t("Delete")}
+                    aria-label={t("Delete lab result")}
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -625,7 +621,7 @@ export default function LabResultsEditor({
         )}
         {rows.length === 0 && editingId !== "new" && (
           <p className="py-3 text-center text-xs text-muted-foreground">
-            No lab results yet.
+            {t("No lab results yet.")}
           </p>
         )}
       </div>

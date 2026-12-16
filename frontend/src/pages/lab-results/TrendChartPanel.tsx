@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { useMemo, useState } from "react";
 import {
   Check,
@@ -20,6 +21,7 @@ import type { LabRow } from "./types";
  * matching the original ``canonicalOptions.length > 0`` render gate.
  */
 export function TrendChartPanel({ rows }: { rows: LabRow[] }) {
+  const { t } = useInterfaceLanguage();
   const [selectedCodes, setSelectedCodes] = useState<string[]>([]);
   const [chartOpen, setChartOpen] = useState(false);
   const [chartSearch, setChartSearch] = useState("");
@@ -97,15 +99,15 @@ export function TrendChartPanel({ rows }: { rows: LabRow[] }) {
           <ChevronRight className="h-4 w-4 text-muted-foreground" />
         )}
         <LineChartIcon className="h-4 w-4 text-primary" />
-        <span>Trend chart</span>
+        <span>{t("Trend chart")}</span>
         {selectedCodes.length > 0 && (
           <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
-            {selectedCodes.length} selected
+            {selectedCodes.length} {t("selected")}
           </span>
         )}
         <span className="ml-auto text-xs text-muted-foreground">
-          {canonicalOptions.length} test
-          {canonicalOptions.length === 1 ? "" : "s"} available
+          {canonicalOptions.length} {t("test")}
+          {canonicalOptions.length === 1 ? "" : "s"} {t("available")}
         </span>
       </button>
       {chartOpen && (
@@ -122,7 +124,7 @@ export function TrendChartPanel({ rows }: { rows: LabRow[] }) {
                   <button
                     onClick={() => toggleCode(opt.code)}
                     className="rounded-full hover:bg-primary/20"
-                    title="Remove"
+                    title={t("Remove")}
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -132,7 +134,7 @@ export function TrendChartPanel({ rows }: { rows: LabRow[] }) {
                 onClick={() => setSelectedCodes([])}
                 className="rounded-full px-2 py-0.5 text-xs text-muted-foreground hover:text-foreground"
               >
-                clear all
+                {t("clear all")}
               </button>
             </div>
           )}
@@ -145,7 +147,7 @@ export function TrendChartPanel({ rows }: { rows: LabRow[] }) {
                 type="text"
                 value={chartSearch}
                 onChange={(e) => setChartSearch(e.target.value)}
-                placeholder="Search lab tests..."
+                placeholder={t("Search lab tests...")}
                 className="w-full rounded-md border bg-background py-1.5 pl-7 pr-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
@@ -153,7 +155,7 @@ export function TrendChartPanel({ rows }: { rows: LabRow[] }) {
               onClick={() => setShowAllTests((v) => !v)}
               className="whitespace-nowrap rounded-md border px-2.5 py-1.5 text-xs hover:bg-accent"
             >
-              {showAllTests ? "Hide list" : "Show all"}
+              {showAllTests ? t("Hide list") : t("Show all")}
             </button>
           </div>
 

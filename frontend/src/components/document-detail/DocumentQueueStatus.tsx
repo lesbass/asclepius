@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { type ReactNode } from "react";
 import {
   Tooltip,
@@ -27,6 +28,7 @@ interface Props {
  * to a generic "Queued" pill until pipeline-status arrives from the server.
  */
 export default function DocumentQueueStatus({ docId }: Props) {
+  const { t } = useInterfaceLanguage();
   const { status } = usePipelineStatus();
 
   const current = status?.current_job;
@@ -60,7 +62,7 @@ export default function DocumentQueueStatus({ docId }: Props) {
             state={stageOrbState(current.stage)}
             aria-label={`Processing${stage ? `: ${stage}` : ""}`}
           />
-          <span className="font-medium">Processing</span>
+          <span className="font-medium">{t("Processing")}</span>
           {detail && (
             <span className="text-xs opacity-80 tabular-nums">{detail}</span>
           )}
@@ -96,7 +98,7 @@ export default function DocumentQueueStatus({ docId }: Props) {
       >
         <div className="flex items-center gap-1.5 rounded-md border border-warning/25 bg-warning-soft px-3 py-1.5 text-sm text-warning cursor-help">
           <Hourglass className="h-4 w-4" />
-          <span className="font-medium">Queued</span>
+          <span className="font-medium">{t("Queued")}</span>
           <span className="text-xs opacity-80 tabular-nums">{aheadText}</span>
         </div>
       </PillTooltip>
@@ -106,10 +108,10 @@ export default function DocumentQueueStatus({ docId }: Props) {
   return (
     <div
       className="flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm text-muted-foreground"
-      title="Queued for processing"
+      title={t("Queued for processing")}
     >
       <Hourglass className="h-4 w-4" />
-      <span className="font-medium">Queued</span>
+      <span className="font-medium">{t("Queued")}</span>
     </div>
   );
 }
@@ -155,31 +157,32 @@ function ProcessingTooltipBody({
   providerNames: PipelineProviders | null;
   stageProvider: string | null;
 }) {
+  const { t } = useInterfaceLanguage();
   const now = useNow(true);
   const startedMs = parseBackendTs(startedAt);
   const elapsed = startedMs ? Math.max(0, now - startedMs) : null;
   return (
     <div className="space-y-2">
       <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-        Processing
+        {t("Processing")}
       </p>
       <div className="space-y-1 text-xs">
         {stage && (
-          <Row label="Stage">
+          <Row label={t("Stage")}>
             <span className="font-medium text-foreground">
               {stageLabel(stage)}
             </span>
           </Row>
         )}
         {pageTotal && pageCurrent != null && (
-          <Row label="Page">
+          <Row label={t("Page")}>
             <span className="tabular-nums">
               {pageCurrent} of {pageTotal}
             </span>
           </Row>
         )}
         {elapsed != null && (
-          <Row label="Elapsed">
+          <Row label={t("Elapsed")}>
             <span className="tabular-nums">{formatElapsed(elapsed)}</span>
           </Row>
         )}
@@ -206,13 +209,14 @@ function QueuedTooltipBody({
   providers: PipelineProviders | null;
   providerNames: PipelineProviders | null;
 }) {
+  const { t } = useInterfaceLanguage();
   return (
     <div className="space-y-2">
       <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
         Waiting in queue
       </p>
       <div className="space-y-1 text-xs">
-        <Row label="Position">
+        <Row label={t("Position")}>
           <span className="tabular-nums">
             {ahead === 0 ? "next up" : `${ahead} ahead`}
           </span>

@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { useMemo, useState } from "react";
 import { Crop, FileText } from "lucide-react";
 import api from "@/api/client";
@@ -229,11 +230,12 @@ export default function TranslateSheet({
   onTranslated,
   onStartRegionSelection,
 }: TranslateSheetProps) {
+  const { t } = useInterfaceLanguage();
   return (
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
-      title="Translate document"
+      title={t("Translate document")}
       contentClassName="sm:max-w-md"
     >
       <TranslateOptionsPanel

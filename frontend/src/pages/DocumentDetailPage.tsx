@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { useEffect, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import api from "@/api/client";
@@ -73,6 +74,7 @@ function DetailSkeleton() {
 }
 
 export default function DocumentDetailPage() {
+  const { t } = useInterfaceLanguage();
   const { id } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -160,8 +162,8 @@ export default function DocumentDetailPage() {
       const ok = await confirm({
         title: `Reprocess ${pageCount}-page document?`,
         description: `This document has ${pageCount} pages. Reprocessing will run OCR and the LLM on every page, which can take a while and consume tokens if you're on a paid provider. Continue?`,
-        confirmText: "Reprocess",
-        cancelText: "Cancel",
+        confirmText: t("Reprocess"),
+        cancelText: t("Cancel"),
       });
       if (!ok) return false;
     }
@@ -302,7 +304,8 @@ export default function DocumentDetailPage() {
   };
 
   if (loading) return <DetailSkeleton />;
-  if (!doc) return <div className="text-destructive">Document not found</div>;
+  if (!doc)
+    return <div className="text-destructive">{t("Document not found")}</div>;
 
   const docBusy =
     doc.status === "processing" || doc.status === "pending" || inPipeline;
@@ -326,8 +329,8 @@ export default function DocumentDetailPage() {
             onSave={updateDocFields}
           />
           <p className="text-sm text-muted-foreground">
-            {formatDocType(doc.doc_type)} | {getBestDate(doc) || "No date"} |{" "}
-            {doc.patient_name || "Unclassified"}
+            {formatDocType(doc.doc_type)} | {getBestDate(doc) || t("No date")} |{" "}
+            {doc.patient_name || t("Unclassified")}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -336,8 +339,8 @@ export default function DocumentDetailPage() {
               href={`/api/documents/${id}/file`}
               target="_blank"
               rel="noreferrer"
-              aria-label="View file"
-              title="View file"
+              aria-label={t("View file")}
+              title={t("View file")}
               className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border transition-colors duration-fast hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background coarse:h-11 coarse:w-11"
             >
               <FileText className="h-4 w-4" />
@@ -349,7 +352,7 @@ export default function DocumentDetailPage() {
                 onClick={handleCancel}
                 className="flex items-center gap-1 rounded-md border border-warning/40 px-3 py-1.5 text-sm text-warning hover:bg-warning-soft coarse:min-h-11"
               >
-                <X className="h-4 w-4" /> Cancel
+                <X className="h-4 w-4" /> {t("Cancel")}
               </button>
               <DocumentQueueStatus docId={Number(id)} />
             </>
@@ -361,10 +364,14 @@ export default function DocumentDetailPage() {
             onReprocess={() => setReprocessOpen(true)}
             onTranslate={() => setTranslateOpen(true)}
             translateDisabled={!hasOcrText && !canSelectRegion}
-            translateDisabledReason="No OCR text and no PDF file to translate."
+            translateDisabledReason={t(
+              "No OCR text and no PDF file to translate.",
+            )}
             onShare={() => setShareOpen(true)}
             shareDisabled={!doc.patient_id}
-            shareDisabledReason="Assign this document to a patient before sharing"
+            shareDisabledReason={t(
+              "Assign this document to a patient before sharing",
+            )}
             onReplace={handleReplaceFile}
             onDelete={handleDelete}
           />

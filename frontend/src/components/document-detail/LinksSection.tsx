@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { useEffect, useState } from "react";
 import {
   FileText,
@@ -36,6 +37,7 @@ export default function LinksSection({
   links,
   onLinksChange,
 }: LinksSectionProps) {
+  const { t } = useInterfaceLanguage();
   const { toast } = useToast();
   const navigate = useNavigate();
   const { isMobile } = useBreakpoint();
@@ -182,7 +184,7 @@ export default function LinksSection({
 
   return (
     <Section
-      title="Linked Documents"
+      title={t("Linked Documents")}
       icon={Link2}
       sectionId="linked-documents"
       defaultOpen={!isMobile && (links.length > 0 || relevantDocs.length > 0)}
@@ -225,7 +227,8 @@ export default function LinksSection({
                 {isImaging && (
                   <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-info-soft px-2 py-0.5 text-[10px] font-medium text-info">
                     <ImageIcon className="h-3 w-3" />
-                    Imaging{modality ? ` · ${modality}` : ""}
+                    {t("Imaging")}
+                    {modality ? ` · ${modality}` : ""}
                   </span>
                 )}
                 <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
@@ -235,8 +238,8 @@ export default function LinksSection({
                   <button
                     onClick={() => unlink(link.id)}
                     className="ml-2 flex items-center justify-center rounded p-1 text-muted-foreground hover:text-destructive coarse:min-h-11 coarse:min-w-11"
-                    title="Remove link"
-                    aria-label="Remove link"
+                    title={t("Remove link")}
+                    aria-label={t("Remove link")}
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -246,7 +249,9 @@ export default function LinksSection({
           })}
         </div>
       ) : (
-        <p className="text-sm text-muted-foreground">No linked documents</p>
+        <p className="text-sm text-muted-foreground">
+          {t("No linked documents")}
+        </p>
       )}
 
       {(relevantDocs.length > 0 || loadingRelevant) && (
@@ -256,7 +261,10 @@ export default function LinksSection({
           </h4>
           {loadingRelevant ? (
             <p className="flex items-center gap-2 text-xs text-muted-foreground">
-              <AiOrb state="connecting" aria-label="Finding related documents" />
+              <AiOrb
+                state="connecting"
+                aria-label={t("Finding related documents")}
+              />
               Analyzing document relationships...
             </p>
           ) : (
@@ -296,7 +304,7 @@ export default function LinksSection({
                       )
                     }
                     className="flex items-center justify-center rounded p-1 text-muted-foreground hover:text-destructive coarse:min-h-11 coarse:min-w-11"
-                    aria-label="Dismiss suggestion"
+                    aria-label={t("Dismiss suggestion")}
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -336,7 +344,7 @@ export default function LinksSection({
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && runSearch()}
-                placeholder="Search documents..."
+                placeholder={t("Search documents...")}
                 className="w-full rounded-md border bg-background pl-7 pr-2 py-1.5 text-xs"
                 autoFocus
               />
@@ -346,17 +354,17 @@ export default function LinksSection({
               onChange={(e) => setLinkType(e.target.value)}
               className="rounded-md border bg-background px-2 py-1.5 text-xs"
             >
-              <option value="related">Related</option>
-              <option value="invoice_for">Invoice for</option>
-              <option value="report_for">Report for</option>
-              <option value="imaging_for">Imaging for</option>
-              <option value="follow_up">Follow-up</option>
+              <option value="related">{t("Related")}</option>
+              <option value="invoice_for">{t("Invoice for")}</option>
+              <option value="report_for">{t("Report for")}</option>
+              <option value="imaging_for">{t("Imaging for")}</option>
+              <option value="follow_up">{t("Follow-up")}</option>
             </select>
             <button
               onClick={runSearch}
               className="rounded-md bg-primary px-3 py-1.5 text-xs text-primary-foreground"
             >
-              Search
+              {t("Search")}
             </button>
             <button
               onClick={() => {

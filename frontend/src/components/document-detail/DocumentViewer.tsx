@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -51,6 +52,7 @@ export default function DocumentViewer({
   onSelectionConfirm,
   onSelectionCancel,
 }: DocumentViewerProps) {
+  const { t } = useInterfaceLanguage();
   const fp = (filePath || "").toLowerCase();
   const fn = (originalFilename || "").toLowerCase();
   const { toast } = useToast();
@@ -198,7 +200,9 @@ export default function DocumentViewer({
       <div className="rounded-lg border p-6 space-y-3">
         <div className="text-center text-muted-foreground space-y-1">
           <FileX2 className="h-12 w-12 mx-auto mb-2 text-warning" />
-          <p className="text-foreground font-medium">File not available</p>
+          <p className="text-foreground font-medium">
+            {t("File not available")}
+          </p>
           <p className="text-sm">
             The document record exists but the file is missing on disk
             {filePath ? (
@@ -212,7 +216,9 @@ export default function DocumentViewer({
             .
           </p>
           {scanning && (
-            <p className="text-xs">Scanning the vault for a matching file...</p>
+            <p className="text-xs">
+              {t("Scanning the vault for a matching file...")}
+            </p>
           )}
         </div>
 
@@ -306,7 +312,9 @@ export default function DocumentViewer({
               </button>
             </div>
             {filteredPicker.length === 0 ? (
-              <p className="text-xs text-muted-foreground">No files match.</p>
+              <p className="text-xs text-muted-foreground">
+                {t("No files match.")}
+              </p>
             ) : (
               <div className="max-h-60 overflow-y-auto divide-y rounded-md border">
                 {filteredPicker.slice(0, 200).map((p) => (
@@ -379,7 +387,7 @@ export default function DocumentViewer({
   return (
     <div className="rounded-lg border p-8 text-center text-muted-foreground">
       <FileText className="h-12 w-12 mx-auto mb-2" />
-      <p>Preview not available for this file type</p>
+      <p>{t("Preview not available for this file type")}</p>
       <a
         href={`/api/documents/${id}/file`}
         target="_blank"

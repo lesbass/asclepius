@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { useState } from "react";
 import api from "@/api/client";
 import { Stethoscope } from "lucide-react";
@@ -17,6 +18,7 @@ export default function EventSelector({
   currentEventId: number | null;
   onUpdate: (eventId: number) => void;
 }) {
+  const { t } = useInterfaceLanguage();
   const { toast } = useToast();
   const { data: eventsData, refetch: refetchEvents } = useEvents({
     patientId,
@@ -64,7 +66,7 @@ export default function EventSelector({
 
   return (
     <Section
-      title="Medical Event"
+      title={t("Medical Event")}
       icon={Stethoscope}
       sectionId="medical-event"
       defaultOpen={!!currentEventId}
@@ -91,7 +93,7 @@ export default function EventSelector({
           className="rounded-md border bg-background px-2 py-1.5 text-xs max-w-full truncate"
           style={{ maxWidth: "min(100%, 20rem)" }}
         >
-          <option value="">Assign to event...</option>
+          <option value="">{t("Assign to event...")}</option>
           {events.map((ev) => {
             const label = `${ev.title} (${ev.event_type?.replace(/_/g, " ")})`;
             const short =
@@ -111,7 +113,7 @@ export default function EventSelector({
         >
           {suggesting ? (
             <>
-              <AiOrb state="searching" aria-label="Matching events" />
+              <AiOrb state="searching" aria-label={t("Matching events")} />
               Analyzing...
             </>
           ) : (
@@ -153,7 +155,9 @@ export default function EventSelector({
               </button>
             </div>
           ) : (
-            <p className="text-muted-foreground">No matching event found.</p>
+            <p className="text-muted-foreground">
+              {t("No matching event found.")}
+            </p>
           )}
         </div>
       )}

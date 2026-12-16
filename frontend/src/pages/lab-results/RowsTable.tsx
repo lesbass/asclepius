@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { Link } from "react-router-dom";
 import { AlertTriangle, Check, Edit3, FileText, Trash2, X } from "lucide-react";
 import type { LabRow } from "./types";
@@ -29,6 +30,7 @@ export function RowsTable({
   saving,
   showDocument = true,
 }: RowsTableProps) {
+  const { t } = useInterfaceLanguage();
   return (
     <>
       {/* Stacked rows below md — the 7-column table has no room on phones. */}
@@ -51,7 +53,7 @@ export function RowsTable({
                         test_name_original: e.target.value,
                       })
                     }
-                    placeholder="Test name"
+                    placeholder={t("Test name")}
                     className="w-full rounded border bg-background px-2 py-1.5 text-base sm:text-sm"
                   />
                   <div className="grid grid-cols-2 gap-2">
@@ -68,7 +70,7 @@ export function RowsTable({
                               : Number(e.target.value),
                         })
                       }
-                      placeholder="Value"
+                      placeholder={t("Value")}
                       className="w-full rounded border bg-background px-2 py-1.5 text-base sm:text-sm"
                     />
                     <input
@@ -77,7 +79,7 @@ export function RowsTable({
                       onChange={(e) =>
                         setEditVals({ ...editVals, unit: e.target.value })
                       }
-                      placeholder="Unit"
+                      placeholder={t("Unit")}
                       className="w-full rounded border bg-background px-2 py-1.5 text-base sm:text-sm"
                     />
                   </div>
@@ -95,7 +97,7 @@ export function RowsTable({
                               : Number(e.target.value),
                         })
                       }
-                      placeholder="Ref. low"
+                      placeholder={t("Ref. low")}
                       className="w-full rounded border bg-background px-2 py-1.5 text-base sm:text-sm"
                     />
                     <span className="text-muted-foreground">–</span>
@@ -112,7 +114,7 @@ export function RowsTable({
                               : Number(e.target.value),
                         })
                       }
-                      placeholder="Ref. high"
+                      placeholder={t("Ref. high")}
                       className="w-full rounded border bg-background px-2 py-1.5 text-base sm:text-sm"
                     />
                   </div>
@@ -130,7 +132,7 @@ export function RowsTable({
                       className="inline-flex min-h-9 items-center justify-center rounded-md border px-3 text-sm hover:bg-accent coarse:min-h-11 coarse:min-w-11"
                     >
                       <X className="mr-1 h-3.5 w-3.5" />
-                      Cancel
+                      {t("Cancel")}
                     </button>
                     <button
                       onClick={() => saveEdit(lr.id)}
@@ -138,7 +140,7 @@ export function RowsTable({
                       className="inline-flex min-h-9 items-center justify-center rounded-md bg-primary px-3 text-sm text-primary-foreground disabled:opacity-50 coarse:min-h-11 coarse:min-w-11"
                     >
                       <Check className="mr-1 h-3.5 w-3.5" />
-                      Save
+                      {t("Save")}
                     </button>
                   </div>
                 </div>
@@ -152,7 +154,7 @@ export function RowsTable({
                       {lr.is_abnormal && (
                         <AlertTriangle
                           className="h-3.5 w-3.5 flex-shrink-0 text-destructive"
-                          aria-label="Abnormal"
+                          aria-label={t("Abnormal")}
                         />
                       )}
                     </div>
@@ -188,7 +190,7 @@ export function RowsTable({
                             </span>
                           </Link>
                         ) : (
-                          <span className="italic">no document</span>
+                          <span className="italic">{t("no document")}</span>
                         ))}
                     </div>
                   </div>
@@ -196,16 +198,16 @@ export function RowsTable({
                     <button
                       onClick={() => startEdit(lr)}
                       className="inline-flex h-9 w-9 items-center justify-center rounded-md border hover:bg-accent coarse:h-11 coarse:w-11"
-                      title="Edit"
-                      aria-label="Edit"
+                      title={t("Edit")}
+                      aria-label={t("Edit")}
                     >
                       <Edit3 className="h-4 w-4" />
                     </button>
                     <button
                       onClick={() => deleteRow(lr)}
                       className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-destructive/30 text-destructive hover:bg-destructive/10 coarse:h-11 coarse:w-11"
-                      title="Delete"
-                      aria-label="Delete"
+                      title={t("Delete")}
+                      aria-label={t("Delete")}
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
@@ -225,13 +227,15 @@ export function RowsTable({
               {showDocument && (
                 <th className="px-3 py-2 text-left font-medium">Document</th>
               )}
-              <th className="px-3 py-2 text-left font-medium">Test</th>
-              <th className="px-3 py-2 text-left font-medium">Value</th>
-              <th className="px-3 py-2 text-left font-medium">Unit</th>
-              <th className="px-3 py-2 text-left font-medium">Reference</th>
-              <th className="px-3 py-2 text-left font-medium">Date</th>
+              <th className="px-3 py-2 text-left font-medium">{t("Test")}</th>
+              <th className="px-3 py-2 text-left font-medium">{t("Value")}</th>
+              <th className="px-3 py-2 text-left font-medium">{t("Unit")}</th>
+              <th className="px-3 py-2 text-left font-medium">
+                {t("Reference")}
+              </th>
+              <th className="px-3 py-2 text-left font-medium">{t("Date")}</th>
               <th className="px-3 py-2 text-left font-medium w-px whitespace-nowrap">
-                Actions
+                {t("Actions")}
               </th>
             </tr>
           </thead>
@@ -258,7 +262,7 @@ export function RowsTable({
                         </Link>
                       ) : (
                         <span className="text-xs italic text-muted-foreground">
-                          no document
+                          {t("no document")}
                         </span>
                       )}
                     </td>
@@ -336,7 +340,7 @@ export function RowsTable({
                             })
                           }
                           className="w-16 rounded border bg-background px-1.5 py-0.5 text-sm"
-                          placeholder="low"
+                          placeholder={t("low")}
                         />
                         <span>–</span>
                         <input
@@ -355,7 +359,7 @@ export function RowsTable({
                             })
                           }
                           className="w-16 rounded border bg-background px-1.5 py-0.5 text-sm"
-                          placeholder="high"
+                          placeholder={t("high")}
                         />
                       </div>
                     ) : lr.reference_range_low != null &&
@@ -371,7 +375,10 @@ export function RowsTable({
                         type="date"
                         value={(editVals.test_date as string) ?? ""}
                         onChange={(e) =>
-                          setEditVals({ ...editVals, test_date: e.target.value })
+                          setEditVals({
+                            ...editVals,
+                            test_date: e.target.value,
+                          })
                         }
                         className="rounded border bg-background px-1.5 py-0.5 text-sm"
                       />
@@ -404,14 +411,14 @@ export function RowsTable({
                         <button
                           onClick={() => startEdit(lr)}
                           className="rounded-md border px-2 py-1 text-xs hover:bg-accent"
-                          title="Edit"
+                          title={t("Edit")}
                         >
                           <Edit3 className="h-3 w-3" />
                         </button>
                         <button
                           onClick={() => deleteRow(lr)}
                           className="rounded-md border border-destructive/30 px-2 py-1 text-xs text-destructive hover:bg-destructive/10"
-                          title="Delete"
+                          title={t("Delete")}
                         >
                           <Trash2 className="h-3 w-3" />
                         </button>

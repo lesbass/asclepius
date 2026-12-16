@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { useState } from "react";
 import { Stethoscope } from "lucide-react";
 import api from "@/api/client";
@@ -37,6 +38,7 @@ interface PendingChoice {
 }
 
 export default function AiEditForm({ docId, onApplied }: AiEditFormProps) {
+  const { t } = useInterfaceLanguage();
   const { toast } = useToast();
   const [instruction, setInstruction] = useState("");
   const [busy, setBusy] = useState(false);
@@ -147,7 +149,7 @@ export default function AiEditForm({ docId, onApplied }: AiEditFormProps) {
 
   return (
     <Section
-      title="AI Edit"
+      title={t("AI Edit")}
       icon={Stethoscope}
       sectionId="ai-edit"
       defaultOpen={false}
@@ -280,7 +282,7 @@ export default function AiEditForm({ docId, onApplied }: AiEditFormProps) {
                 disabled={busy}
                 className="rounded border px-2.5 py-1 text-xs"
               >
-                Cancel
+                {t("Cancel")}
               </button>
               <button
                 onClick={confirmChoice}

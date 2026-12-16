@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { useEffect, useState } from "react";
 import { ChevronDown, Pencil, RefreshCw, X } from "lucide-react";
 import api from "@/api/client";
@@ -16,6 +17,7 @@ export function EditableSummary({
   docId: number;
   onSave: (updated?: any) => void;
 }) {
+  const { t } = useInterfaceLanguage();
   const { toast } = useToast();
   const [editing, setEditing] = useState(false);
   const [val, setVal] = useState(value || "");
@@ -60,7 +62,7 @@ export function EditableSummary({
         onClick={() => setOpen(!open)}
         className="flex w-full items-center justify-between gap-2 px-4 py-3 hover:bg-primary/10 transition-colors"
       >
-        <h3 className="text-sm font-medium text-primary">Summary</h3>
+        <h3 className="text-sm font-medium text-primary">{t("Summary")}</h3>
         <ChevronDown
           className={`h-4 w-4 text-primary/60 transition-transform ${
             open ? "" : "-rotate-90"
@@ -85,16 +87,16 @@ export function EditableSummary({
                   disabled={saving}
                   variant="primary"
                 >
-                  {saving ? "Saving..." : "Save"}
+                  {saving ? t("Saving...") : t("Save")}
                 </ActionButton>
                 {value && (
                   <ActionButton
                     onClick={handleDelete}
                     disabled={saving}
                     variant="danger"
-                    title="Delete the saved summary"
+                    title={t("Delete the saved summary")}
                   >
-                    Delete
+                    {t("Delete")}
                   </ActionButton>
                 )}
                 <ActionButton
@@ -141,6 +143,7 @@ export function EditableFilename({
   docId: number;
   onSave: (updated?: any) => void;
 }) {
+  const { t } = useInterfaceLanguage();
   const { toast } = useToast();
   const [editing, setEditing] = useState(false);
   const [val, setVal] = useState(value || "");
@@ -210,7 +213,7 @@ export function EditableFilename({
           disabled={saving}
         />
         <ActionButton onClick={handleSave} disabled={saving} variant="primary">
-          {saving ? "..." : "Save"}
+          {saving ? "..." : t("Save")}
         </ActionButton>
         <IconButton
           label="Close"
@@ -237,8 +240,8 @@ export function EditableFilename({
         <button
           onClick={() => setEditing(true)}
           className="inline-flex items-center justify-center rounded p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground coarse:min-h-11 coarse:min-w-11"
-          title="Edit filename"
-          aria-label="Edit filename"
+          title={t("Edit filename")}
+          aria-label={t("Edit filename")}
         >
           <Pencil className="h-4 w-4" />
         </button>
@@ -246,11 +249,11 @@ export function EditableFilename({
           onClick={handleGenerate}
           disabled={generating}
           className="inline-flex items-center justify-center rounded p-1.5 text-muted-foreground hover:bg-accent hover:text-primary disabled:opacity-50 coarse:min-h-11 coarse:min-w-11"
-          title="Generate filename from document data"
-          aria-label="Generate filename from document data"
+          title={t("Generate filename from document data")}
+          aria-label={t("Generate filename from document data")}
         >
           {generating ? (
-            <AiOrb state="composing" aria-label="Generating filename" />
+            <AiOrb state="composing" aria-label={t("Generating filename")} />
           ) : (
             <RefreshCw className="h-4 w-4" />
           )}

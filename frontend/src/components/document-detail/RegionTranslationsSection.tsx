@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { useState } from "react";
 import { Crop, Trash2 } from "lucide-react";
 import api from "@/api/client";
@@ -48,6 +49,7 @@ export default function RegionTranslationsSection({
   items,
   onChanged,
 }: RegionTranslationsSectionProps) {
+  const { t } = useInterfaceLanguage();
   const { toast } = useToast();
   const confirm = useConfirm();
   const [busyId, setBusyId] = useState<number | null>(null);
@@ -100,7 +102,7 @@ export default function RegionTranslationsSection({
                   on short translations. */}
               <div className="flex items-center gap-2 flex-wrap text-[11px] text-muted-foreground">
                 <span className="font-medium text-foreground">
-                  Page {item.page}
+                  {t("Page")} {item.page}
                 </span>
                 {item.llm_model && (
                   <span
@@ -121,7 +123,7 @@ export default function RegionTranslationsSection({
                       })
                     }
                     className="ml-auto block flex-shrink-0 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    title="View full-size"
+                    title={t("View full-size")}
                   >
                     <img
                       src={thumbUrl}
@@ -138,8 +140,8 @@ export default function RegionTranslationsSection({
                   onClick={() => handleDelete(item.id)}
                   disabled={busyId === item.id}
                   className="flex flex-shrink-0 items-center justify-center rounded p-1 hover:bg-destructive/10 hover:text-destructive disabled:opacity-50 coarse:min-h-11 coarse:min-w-11"
-                  title="Delete this region translation"
-                  aria-label="Delete this region translation"
+                  title={t("Delete this region translation")}
+                  aria-label={t("Delete this region translation")}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>

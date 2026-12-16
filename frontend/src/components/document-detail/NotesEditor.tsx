@@ -1,3 +1,4 @@
+import { useInterfaceLanguage } from "@/contexts/interfaceLanguage";
 import { useState } from "react";
 import { StickyNote } from "lucide-react";
 import api from "@/api/client";
@@ -11,6 +12,7 @@ export interface NotesEditorProps {
 }
 
 export default function NotesEditor({ docId, initialNotes }: NotesEditorProps) {
+  const { t } = useInterfaceLanguage();
   const { toast } = useToast();
   const { isMobile } = useBreakpoint();
   const [notes, setNotes] = useState(initialNotes);
@@ -27,7 +29,7 @@ export default function NotesEditor({ docId, initialNotes }: NotesEditorProps) {
 
   return (
     <Section
-      title="Notes"
+      title={t("Notes")}
       icon={StickyNote}
       sectionId="notes"
       defaultOpen={!isMobile && !!initialNotes?.trim()}
@@ -46,7 +48,7 @@ export default function NotesEditor({ docId, initialNotes }: NotesEditorProps) {
               onClick={handleSave}
               className="rounded-md bg-primary px-3 py-1.5 text-xs text-primary-foreground hover:bg-primary/90"
             >
-              Save
+              {t("Save")}
             </button>
             <button
               onClick={() => {
@@ -55,7 +57,7 @@ export default function NotesEditor({ docId, initialNotes }: NotesEditorProps) {
               }}
               className="rounded-md border px-3 py-1.5 text-xs hover:bg-accent"
             >
-              Cancel
+              {t("Cancel")}
             </button>
           </div>
         </div>
