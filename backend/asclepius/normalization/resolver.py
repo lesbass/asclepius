@@ -12,10 +12,9 @@ entirely (see the 437k-char prompt hang).
 This module does the mapping where it belongs: in Python, using the DB.
 The LLM emits ``_original`` text (the document's phrasing) and we:
 
-1. Look it up by exact alias match (case-insensitive).
-2. Fall back to fuzzy match via rapidfuzz on the alias list (score ≥
-   ``FUZZY_THRESHOLD``).
-3. If still no match, auto-create a new canonical row with
+1. Look it up by exact alias match (case-insensitive). There is no fuzzy
+   fallback: medical names a few letters apart are often different things.
+2. If there is no match, auto-create a new canonical row with
    ``canonical_display = original text`` and the original as an
    ``auto_mapped=1`` alias. The Normalization UI already surfaces
    auto-mapped entries for human review / merge.
@@ -37,11 +36,6 @@ from .alias_lookup import load_aliases_flat
 
 logger = logging.getLogger(__name__)
 
-
-# rapidfuzz score threshold for accepting a fuzzy match. The library's
-# ``WRatio`` returns 0-100; 85 is strict enough to avoid "Glucose" ↔
-# "Glucagon" collisions while catching real typos/language drift.
-FUZZY_THRESHOLD = 85
 
 _SLUG_RE = re.compile(r"[^a-z0-9]+")
 
@@ -71,6 +65,10 @@ def _is_ogtt_point(name: str) -> bool:
     )
 
 
+def is_percent(unit: str | None) -> bool:
+    return (unit or "").strip().lower() in {"%", "percento", "per cento"}
+
+
 def _alias_key(entity: str, text: str) -> str:
     """Comparison key for exact alias matching."""
     key = (text or "").strip().lower()
@@ -89,7 +87,8 @@ def _slugify(text: str) -> str:
     """Produce a stable lowercase kebab-case slug usable as canonical_code fallback."""
     if not text:
         return ""
-    return _SLUG_RE.sub("-", text.lower()).strip("-")
+    # "%" is spelled out so "X (%)" never shares a code with the absolute "X".
+    return _SLUG_RE.sub("-", text.lower().replace("%", " percent ")).strip("-")
 
 
 # ---------------------------------------------------------------------------
@@ -144,7 +143,6 @@ _ENTITIES = {
 class AliasCache:
     """Cache of ``(alias_lower, norm_id)`` tuples for each entity type."""
 
-    _by_entity: dict[str, list[tuple[str, int]]] = field(default_factory=dict)
     _exact_by_entity: dict[str, dict[str, int]] = field(default_factory=dict)
 
     async def ensure_loaded(
@@ -152,11 +150,10 @@ class AliasCache:
         db: aiosqlite.Connection,
         entity: str,
     ) -> None:
-        if entity in self._by_entity:
+        if entity in self._exact_by_entity:
             return
         tables = _ENTITIES[entity]
         lowered = await load_aliases_flat(db, tables.aliases, tables.alias_fk)
-        self._by_entity[entity] = lowered
         self._exact_by_entity[entity] = {
             _alias_key(entity, a): i for a, i in lowered
         }  # last wins on dup; fine
@@ -164,15 +161,10 @@ class AliasCache:
     def exact(self, entity: str, text: str) -> int | None:
         return self._exact_by_entity.get(entity, {}).get(_alias_key(entity, text))
 
-    def all_aliases(self, entity: str) -> list[tuple[str, int]]:
-        return self._by_entity.get(entity, [])
-
     def remember(self, entity: str, alias: str, norm_id: int) -> None:
-        key = (alias or "").strip().lower()
-        if not key:
+        if not (alias or "").strip():
             return
         self._exact_by_entity.setdefault(entity, {})[_alias_key(entity, alias)] = norm_id
-        self._by_entity.setdefault(entity, []).append((key, norm_id))
 
 
 # ---------------------------------------------------------------------------
@@ -192,11 +184,10 @@ async def _resolve_one(
     """Resolve ``original`` to a ``norm_*.id``.
 
     1. Cached exact-lower alias match.
-    2. Fuzzy match (rapidfuzz WRatio ≥ FUZZY_THRESHOLD).
-    3. Auto-create with ``canonical_display = original`` and the original
+    2. Auto-create with ``canonical_display = original`` and the original
        text as an ``auto_mapped=1`` alias. Returns the new id.
 
-    When ``auto_create`` is False, steps 1 and 2 still run but an unmatched
+    When ``auto_create`` is False, step 1 still runs but an unmatched
     term returns ``None`` instead of creating a new canonical row. Use that
     when you don't own the write (e.g. read-only diagnostic).
     """
@@ -210,41 +201,10 @@ async def _resolve_one(
     if hit is not None:
         return hit
 
-    # 2. Fuzzy match via rapidfuzz.
-    # Never for lab tests: ALT/AST or HDL/LDL are a letter apart, and merging
-    # two analytes puts wrong values on a patient's trend chart.
-    aliases = cache.all_aliases(entity) if entity != "lab_test" else []
-    if aliases:
-        try:
-            from rapidfuzz import process, fuzz
-
-            best = process.extractOne(
-                cleaned.lower(),
-                [a for a, _ in aliases],
-                scorer=fuzz.WRatio,
-                score_cutoff=FUZZY_THRESHOLD,
-            )
-            if best is not None:
-                _matched, score, idx = best
-                norm_id = aliases[idx][1]
-                # Record the original phrasing as a new alias so future
-                # extractions hit step 1 instead of rerunning fuzzy.
-                await _add_alias(db, entity, norm_id, cleaned, auto_mapped=True)
-                cache.remember(entity, cleaned, norm_id)
-                logger.debug(
-                    "Resolver: fuzzy match %s → alias %r score=%.1f",
-                    entity,
-                    cleaned,
-                    score,
-                )
-                return norm_id
-        except Exception:
-            logger.debug("rapidfuzz lookup failed for %s=%r", entity, cleaned, exc_info=True)
-
     if not auto_create:
         return None
 
-    # 3. Auto-create. canonical_display keeps the source wording so the user
+    # 2. Auto-create. canonical_display keeps the source wording so the user
     # can recognise it in the normalization UI; canonical_code is a slug of
     # the original — stable enough to be unique, short enough to be useful.
     canonical_code = _slugify(cleaned) or f"auto-{abs(hash(cleaned)) & 0xFFFFFF:06x}"
@@ -325,7 +285,23 @@ async def resolve_lab_test(
     db: aiosqlite.Connection,
     cache: AliasCache,
     original: str,
+    *,
+    unit: str | None = None,
 ) -> int | None:
+    # A percentage is not the same measurement as the absolute count of the
+    # same name ("Neutrophils" 60 % vs 4.1 10^9/L).
+    # shortcut: relies on unit_preferred (seeded tests); auto-created tests
+    # have none, so revisit if those start mixing units.
+    if is_percent(unit):
+        await cache.ensure_loaded(db, "lab_test")
+        hit = cache.exact("lab_test", original)
+        if hit is not None:
+            cursor = await db.execute(
+                "SELECT unit_preferred FROM norm_lab_tests WHERE id = ?", (hit,)
+            )
+            row = await cursor.fetchone()
+            if row and row[0] and not is_percent(row[0]):
+                original = f"{original} (%)"
     return await _resolve_one(db, cache, "lab_test", original)
 
 
@@ -385,7 +361,7 @@ async def resolve_extraction(
             continue
         if lab.get("sample_type") == "urine":
             original = f"{original} (urine)"
-        norm_id = await resolve_lab_test(db, cache, original)
+        norm_id = await resolve_lab_test(db, cache, original, unit=lab.get("unit"))
         if norm_id is not None:
             lab["norm_lab_test_id"] = norm_id
 

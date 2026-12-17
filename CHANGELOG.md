@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Specialties, diagnoses and medications are matched exactly, like lab tests:
+  fuzzy matching linked unrelated medical terms.
+- A percentage result no longer lands on the lab test that holds the absolute
+  count of the same name.
+- Auto-merge no longer proposes merging urine with non-urine lab tests, or
+  percentages with absolute values.
+
 ### Added
 
 - Infrastructure for localizing the web interface (i18next / react-i18next):

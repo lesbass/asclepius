@@ -397,7 +397,7 @@ async def extract_and_store(
         if key in extraction and not isinstance(extraction[key], list):
             extraction[key] = []
 
-    # Deterministic normalization — exact-match, fuzzy-match, or
+    # Deterministic normalization — exact-match or
     # auto-create canonical entries for every referenced lab test /
     # medication / diagnosis / specialty. Fills in ``norm_*_id`` fields
     # on each row so the insert loops below can use them directly.

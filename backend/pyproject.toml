@@ -28,7 +28,6 @@ dependencies = [
     "authlib>=1.9.10",
     "cryptography>=51.0.1",
     "numpy>=2.5.5",
-    "rapidfuzz>=3.14.6",
     "aiosmtplib>=5.1.3",
 ]
 

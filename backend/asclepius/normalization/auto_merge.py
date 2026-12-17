@@ -14,6 +14,7 @@ import aiosqlite
 
 from asclepius.llm.base import LLMProvider
 from asclepius.normalization.knowledge_base import get_knowledge_base
+from asclepius.normalization.resolver import is_percent
 
 logger = logging.getLogger(__name__)
 
@@ -368,6 +369,46 @@ def _resolve_with_knowledge_base(
     return deterministic, resolved
 
 
+async def _split_incompatible_lab_merges(
+    db: aiosqlite.Connection, proposals: list[dict], entries: list[dict]
+) -> list[dict]:
+    """Never propose merging urine with non-urine, or percent with absolute.
+
+    The knowledge base ignores parentheses, so "X (urine)" looks like blood X,
+    and the LLM can make the same mistake.
+    """
+    cursor = await db.execute("SELECT norm_lab_test_id, sample_type, unit FROM lab_results")
+    urine_ids: set[int] = set()
+    percent: dict[int, bool] = {}
+    for norm_id, sample_type, unit in await cursor.fetchall():
+        if sample_type == "urine":
+            urine_ids.add(norm_id)
+        if unit:
+            percent[norm_id] = percent.get(norm_id, False) or is_percent(unit)
+    cursor = await db.execute("SELECT id, unit_preferred FROM norm_lab_tests")
+    preferred = dict(await cursor.fetchall())
+
+    names = {e["id"]: f"{e['canonical_code']} {e['canonical_display']}".lower() for e in entries}
+
+    def kind(i: int) -> tuple[bool, bool]:
+        return (
+            i in urine_ids or "urin" in names[i],
+            percent.get(i, is_percent(preferred.get(i))),
+        )
+
+    out: list[dict] = []
+    for p in proposals:
+        groups: dict[tuple[bool, bool], list[int]] = {}
+        for i in [p["target_id"], *p["source_ids"]]:
+            groups.setdefault(kind(i), []).append(i)
+        out.extend(
+            {**p, "target_id": ids[0], "source_ids": ids[1:]}
+            for ids in groups.values()
+            if len(ids) > 1
+        )
+    return out
+
+
 async def suggest_merges(
     db: aiosqlite.Connection,
     llm: LLMProvider,
@@ -430,4 +471,7 @@ async def suggest_merges(
             p.setdefault("confidence", "review")
             p.setdefault("source", "llm")
 
-    return {"proposals": deterministic + llm_proposals, "entries": entries}
+    proposals = deterministic + llm_proposals
+    if main_table == "norm_lab_tests":
+        proposals = await _split_incompatible_lab_merges(db, proposals, entries)
+    return {"proposals": proposals, "entries": entries}

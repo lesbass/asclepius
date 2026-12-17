@@ -497,9 +497,8 @@ Before this was belt-and-braces, cancel was cooperative only: a mid-extraction c
 Everything that references a canonical table, lab tests, medications, diagnoses, specialties, doctors, facilities, is matched in Python after extraction, not inside the LLM prompt. The LLM emits the document's original wording; `asclepius.normalization.resolver` does the rest:
 
 1. Exact case-insensitive match against the alias table.
-2. Fuzzy match via `rapidfuzz.process.extractOne` (WRatio ≥ 85). Catches OCR drift and minor language variants.
-3. Auto-create a new canonical row if nothing matches, with the original wording as `canonical_display` and as an `auto_mapped=1` alias for user review in the Normalization UI.
-4. Document type names are also normalized against fuzzy alias tables.
+2. Auto-create a new canonical row if nothing matches, with the original wording as `canonical_display` and as an `auto_mapped=1` alias for user review in the Normalization UI.
+3. Document type names are also normalized against fuzzy alias tables.
 
 Doctors and facilities still go through their dedicated `_upsert_*` helpers (slug matching + alias-aware upsert), which predate the resolver but behave the same way.
 
