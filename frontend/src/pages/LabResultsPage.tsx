@@ -1,3 +1,4 @@
+import { localizeCanonical } from "@/i18n/canonicalNames";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "@/api/client";
@@ -135,7 +136,7 @@ export default function LabResultsPage() {
   const deleteRow = async (row: LabRow) => {
     const ok = await confirm({
       title: t("labResultsEditor.deleteThisLabResult"),
-      description: `${row.test_name_canonical || row.test_name_original}${row.value != null ? ` = ${row.value}${row.unit ? " " + row.unit : ""}` : ""} on ${row.test_date || "unknown date"} will be removed. The source document is untouched.`,
+      description: `${localizeCanonical(row.test_name_canonical) || row.test_name_original}${row.value != null ? ` = ${row.value}${row.unit ? " " + row.unit : ""}` : ""} on ${row.test_date || "unknown date"} will be removed. The source document is untouched.`,
       variant: "destructive",
     });
     if (!ok) return;

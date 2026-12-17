@@ -1,3 +1,4 @@
+import { localizeCanonical } from "@/i18n/canonicalNames";
 import { useEffect, useMemo, useRef, useState } from "react";
 import api from "@/api/client";
 import { getErrorMessage } from "@/lib/errors";
@@ -499,7 +500,9 @@ export default function LabResultsEditor({
                 >
                   <td className="py-1 pr-2">
                     <div className="font-medium">
-                      {lr.test_name_canonical || lr.test_name_original || ""}
+                      {localizeCanonical(lr.test_name_canonical) ||
+                        lr.test_name_original ||
+                        ""}
                     </div>
                     {lr.test_name_canonical &&
                       lr.test_name_original &&
@@ -588,7 +591,9 @@ export default function LabResultsEditor({
             >
               <div className="flex items-center gap-2">
                 <span className="min-w-0 flex-1 truncate font-medium">
-                  {lr.test_name_canonical || lr.test_name_original || ""}
+                  {localizeCanonical(lr.test_name_canonical) ||
+                    lr.test_name_original ||
+                    ""}
                 </span>
                 {lr.is_abnormal && (
                   <Badge variant="destructive" size="sm">

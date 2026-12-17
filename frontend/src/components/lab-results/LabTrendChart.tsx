@@ -1,3 +1,4 @@
+import { localizeCanonical } from "@/i18n/canonicalNames";
 import {
   CartesianGrid,
   Legend,
@@ -94,7 +95,10 @@ export default function LabTrendChart({ rows, selectedCodes }: Props) {
   for (const r of usable) {
     if (r.canonical_code && !labelByCode[r.canonical_code]) {
       labelByCode[r.canonical_code] =
-        r.test_name_canonical || r.canonical_code || r.test_name_original || "";
+        localizeCanonical(r.test_name_canonical) ||
+        r.canonical_code ||
+        r.test_name_original ||
+        "";
     }
   }
 

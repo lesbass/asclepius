@@ -1,3 +1,4 @@
+import { localizeCanonical } from "@/i18n/canonicalNames";
 import { useMemo, useRef, useState } from "react";
 import {
   ChevronDown,
@@ -198,7 +199,9 @@ export default function DocumentFilters({
         const s = specialties.find(
           (x: any) => (x.canonical_code || x.canonical_display) === v,
         );
-        return s?.canonical_display || s?.canonical_code || v;
+        return (
+          localizeCanonical(s?.canonical_display) || s?.canonical_code || v
+        );
       },
       () => onChange({ specialtyFilter: [] }),
     );
@@ -284,7 +287,7 @@ export default function DocumentFilters({
           { value: "__blank__", label: t("common.blank") },
           ...specialties.map((s: any) => ({
             value: s.canonical_code || s.canonical_display,
-            label: s.canonical_display || s.canonical_code,
+            label: localizeCanonical(s.canonical_display) || s.canonical_code,
           })),
         ]}
         selected={specialtyFilter}

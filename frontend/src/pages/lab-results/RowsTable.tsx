@@ -1,3 +1,4 @@
+import { localizeCanonical } from "@/i18n/canonicalNames";
 import { Link } from "react-router-dom";
 import { AlertTriangle, Check, Edit3, FileText, Trash2, X } from "lucide-react";
 import type { LabRow } from "./types";
@@ -150,7 +151,8 @@ export function RowsTable({
                   <div className="min-w-0 flex-1 space-y-0.5">
                     <div className="flex items-center gap-1.5 text-sm">
                       <span className="min-w-0 truncate font-medium">
-                        {lr.test_name_canonical || lr.test_name_original}
+                        {localizeCanonical(lr.test_name_canonical) ||
+                          lr.test_name_original}
                       </span>
                       {lr.is_abnormal && (
                         <AlertTriangle
@@ -297,7 +299,8 @@ export function RowsTable({
                       />
                     ) : (
                       <span>
-                        {lr.test_name_canonical || lr.test_name_original}
+                        {localizeCanonical(lr.test_name_canonical) ||
+                          lr.test_name_original}
                       </span>
                     )}
                   </td>

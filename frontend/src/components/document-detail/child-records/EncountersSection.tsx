@@ -1,3 +1,4 @@
+import { localizeCanonical } from "@/i18n/canonicalNames";
 import { useMemo, useRef, useState } from "react";
 import api from "@/api/client";
 import { Stethoscope, Pencil, X, Trash2, Search } from "lucide-react";
@@ -272,7 +273,7 @@ function IcdCodeSelect({
                     {opt.icd10_code}
                   </span>
                   <span className="truncate text-muted-foreground">
-                    {opt.canonical_display}
+                    {localizeCanonical(opt.canonical_display)}
                   </span>
                 </button>
               );
@@ -285,7 +286,7 @@ function IcdCodeSelect({
 
   // Pill view: compact monospace badge that triggers the search panel.
   // Empty state shows a discreet "+ ICD-10" affordance.
-  const tooltip = currentRow?.canonical_display || undefined;
+  const tooltip = localizeCanonical(currentRow?.canonical_display) || undefined;
   return (
     <button
       onClick={() => {

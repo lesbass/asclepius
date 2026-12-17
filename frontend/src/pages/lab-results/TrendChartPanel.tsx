@@ -1,3 +1,4 @@
+import { localizeCanonical } from "@/i18n/canonicalNames";
 import { useMemo, useState } from "react";
 import {
   Check,
@@ -42,7 +43,7 @@ export function TrendChartPanel({ rows }: { rows: LabRow[] }) {
       if (!r.test_date || r.value == null) continue;
       const e = byCode.get(r.canonical_code) || {
         code: r.canonical_code,
-        label: r.test_name_canonical || r.canonical_code,
+        label: localizeCanonical(r.test_name_canonical) || r.canonical_code,
         count: 0,
       };
       e.count += 1;

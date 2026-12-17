@@ -1,3 +1,4 @@
+import { localizeCanonical } from "@/i18n/canonicalNames";
 import { Trash2 } from "lucide-react";
 import Sheet from "@/components/ui/Sheet";
 import Button from "@/components/ui/Button";
@@ -40,7 +41,8 @@ export function OrphanReviewModal({
           <div key={o.id} className="flex items-center gap-3 px-3 py-2 text-sm">
             <div className="flex-1 min-w-0">
               <div className="font-medium truncate">
-                {o.test_name_canonical || o.test_name_original}
+                {localizeCanonical(o.test_name_canonical) ||
+                  o.test_name_original}
               </div>
               <div className="text-xs text-muted-foreground">
                 {o.test_date || t("linksSection.noDate")}

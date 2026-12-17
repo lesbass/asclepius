@@ -1,3 +1,4 @@
+import { localizeCanonical } from "@/i18n/canonicalNames";
 import { useRef, useState } from "react";
 import { Pencil, Plus, Search, X } from "lucide-react";
 import api from "@/api/client";
@@ -331,7 +332,7 @@ export function EditableCombobox({
                         disabled={saving}
                         className={`flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left text-xs hover:bg-accent ${isCurrent ? "bg-accent/40" : ""}`}
                       >
-                        <span className="truncate">{d}</span>
+                        <span className="truncate">{localizeCanonical(d)}</span>
                         {opt.canonical_code && (
                           <span className="text-[10px] font-mono text-muted-foreground truncate">
                             {opt.canonical_code}
@@ -461,7 +462,7 @@ export function EditableCombobox({
     >
       <span className="text-muted-foreground">{label}</span>
       <span className="flex min-w-0 items-center gap-1.5 font-medium">
-        {value || (
+        {(value && localizeCanonical(String(value))) || (
           <span className="text-muted-foreground/50 italic group-hover:text-primary text-xs coarse:opacity-70">
             {t("common.clickToEdit")}
           </span>
