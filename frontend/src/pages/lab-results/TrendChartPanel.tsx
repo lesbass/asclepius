@@ -36,7 +36,7 @@ export function TrendChartPanel({ rows }: { rows: LabRow[] }) {
   const canonicalOptions = useMemo(() => {
     const byCode = new Map<
       string,
-      { code: string; label: string; count: number }
+      { code: string; label: string; printed: Set<string>; count: number }
     >();
     for (const r of rows) {
       if (!r.canonical_code) continue;
@@ -44,9 +44,11 @@ export function TrendChartPanel({ rows }: { rows: LabRow[] }) {
       const e = byCode.get(r.canonical_code) || {
         code: r.canonical_code,
         label: localizeCanonical(r.test_name_canonical) || r.canonical_code,
+        printed: new Set<string>(),
         count: 0,
       };
       e.count += 1;
+      if (r.test_name_original) e.printed.add(r.test_name_original);
       byCode.set(r.canonical_code, e);
     }
     return [...byCode.values()].sort((a, b) => b.count - a.count);
@@ -72,7 +74,10 @@ export function TrendChartPanel({ rows }: { rows: LabRow[] }) {
     if (!q && !showAllTests) return [];
     if (!q) return canonicalOptions;
     return canonicalOptions.filter(
-      (o) => fuzzyMatch(q, o.label) || fuzzyMatch(q, o.code),
+      (o) =>
+        fuzzyMatch(q, o.label) ||
+        fuzzyMatch(q, o.code) ||
+        [...o.printed].some((n) => fuzzyMatch(q, n)),
     );
   }, [canonicalOptions, chartSearch, showAllTests]);
 

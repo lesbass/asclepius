@@ -16,6 +16,7 @@ import PipelineTab from "@/components/settings/PipelineTab";
 import AccessTab from "@/components/settings/AccessTab";
 import LanguageTab from "@/components/settings/LanguageTab";
 import LanguageSelect from "@/components/layout/LanguageSelect";
+import { useLabNamesAsPrinted } from "@/lib/labNames";
 import BackupTab from "@/components/settings/BackupTab";
 import LogsTab from "@/components/settings/LogsTab";
 import SmtpTab from "@/components/settings/SmtpTab";
@@ -121,6 +122,7 @@ const LEGACY_TOP_REWRITES: Record<string, string> = {
 function LanguagePane() {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const [asPrinted, setAsPrinted] = useLabNamesAsPrinted();
   return (
     <div className="space-y-4">
       <div className="rounded-md border p-4 space-y-3">
@@ -130,6 +132,22 @@ function LanguagePane() {
         </p>
         <LanguageSelect className="max-w-xs" />
       </div>
+      <label className="flex items-start gap-2 rounded-md border p-4">
+        <input
+          type="checkbox"
+          className="mt-1"
+          checked={asPrinted}
+          onChange={(e) => setAsPrinted(e.target.checked)}
+        />
+        <span>
+          <span className="block text-sm font-medium">
+            {t("language.labNamesAsPrinted")}
+          </span>
+          <span className="block text-xs text-muted-foreground">
+            {t("language.labNamesAsPrintedHint")}
+          </span>
+        </span>
+      </label>
       {user?.role === "admin" && <LanguageTab />}
     </div>
   );

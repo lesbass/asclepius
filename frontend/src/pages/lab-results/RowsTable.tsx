@@ -1,7 +1,7 @@
-import { localizeCanonical } from "@/i18n/canonicalNames";
 import { Link } from "react-router-dom";
 import { AlertTriangle, Check, Edit3, FileText, Trash2, X } from "lucide-react";
 import type { LabRow } from "./types";
+import { labName, useLabNamesAsPrinted } from "@/lib/labNames";
 
 import { useTranslation } from "react-i18next";
 // ── Rows table ────────────────────────────────────────────────────
@@ -31,6 +31,7 @@ export function RowsTable({
   saving,
   showDocument = true,
 }: RowsTableProps) {
+  const [asPrinted] = useLabNamesAsPrinted();
   const { t } = useTranslation();
 
   return (
@@ -150,9 +151,11 @@ export function RowsTable({
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1 space-y-0.5">
                     <div className="flex items-center gap-1.5 text-sm">
-                      <span className="min-w-0 truncate font-medium">
-                        {localizeCanonical(lr.test_name_canonical) ||
-                          lr.test_name_original}
+                      <span
+                        className="min-w-0 truncate font-medium"
+                        title={asPrinted ? labName(lr, true).other : undefined}
+                      >
+                        {labName(lr, asPrinted).label}
                       </span>
                       {lr.is_abnormal && (
                         <AlertTriangle
@@ -298,9 +301,10 @@ export function RowsTable({
                         className="w-full rounded border bg-background px-1.5 py-0.5 text-sm"
                       />
                     ) : (
-                      <span>
-                        {localizeCanonical(lr.test_name_canonical) ||
-                          lr.test_name_original}
+                      <span
+                        title={asPrinted ? labName(lr, true).other : undefined}
+                      >
+                        {labName(lr, asPrinted).label}
                       </span>
                     )}
                   </td>

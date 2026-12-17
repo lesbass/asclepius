@@ -1,4 +1,4 @@
-import { localizeCanonical } from "@/i18n/canonicalNames";
+import { labName, useLabNamesAsPrinted } from "@/lib/labNames";
 import { useEffect, useMemo, useRef, useState } from "react";
 import api from "@/api/client";
 import { getErrorMessage } from "@/lib/errors";
@@ -409,6 +409,7 @@ export default function LabResultsEditor({
   const { toast } = useToast();
   const confirm = useConfirm();
   const { isMobile } = useBreakpoint();
+  const [asPrinted] = useLabNamesAsPrinted();
   const [editingId, setEditingId] = useState<number | "new" | null>(null);
 
   const isLabType = docType === "bloodtest" || docType === "labtest_other";
@@ -500,20 +501,13 @@ export default function LabResultsEditor({
                 >
                   <td className="py-1 pr-2">
                     <div className="font-medium">
-                      {localizeCanonical(lr.test_name_canonical) ||
-                        lr.test_name_original ||
-                        ""}
+                      {labName(lr, asPrinted).label}
                     </div>
-                    {lr.test_name_canonical &&
-                      lr.test_name_original &&
-                      localizeCanonical(
-                        lr.test_name_canonical,
-                      )?.toLowerCase() !==
-                        lr.test_name_original.toLowerCase() && (
-                        <div className="text-[11px] text-muted-foreground">
-                          {lr.test_name_original}
-                        </div>
-                      )}
+                    {labName(lr, asPrinted).other && (
+                      <div className="text-[11px] text-muted-foreground">
+                        {labName(lr, asPrinted).other}
+                      </div>
+                    )}
                   </td>
                   <td className="py-1 pr-2 font-medium">
                     {lr.value ?? lr.value_text ?? ""}
@@ -594,9 +588,7 @@ export default function LabResultsEditor({
             >
               <div className="flex items-center gap-2">
                 <span className="min-w-0 flex-1 truncate font-medium">
-                  {localizeCanonical(lr.test_name_canonical) ||
-                    lr.test_name_original ||
-                    ""}
+                  {labName(lr, asPrinted).label}
                 </span>
                 {lr.is_abnormal && (
                   <Badge variant="destructive" size="sm">
@@ -604,14 +596,11 @@ export default function LabResultsEditor({
                   </Badge>
                 )}
               </div>
-              {lr.test_name_canonical &&
-                lr.test_name_original &&
-                localizeCanonical(lr.test_name_canonical)?.toLowerCase() !==
-                  lr.test_name_original.toLowerCase() && (
-                  <div className="text-[11px] text-muted-foreground">
-                    {lr.test_name_original}
-                  </div>
-                )}
+              {labName(lr, asPrinted).other && (
+                <div className="text-[11px] text-muted-foreground">
+                  {labName(lr, asPrinted).other}
+                </div>
+              )}
               <div className="text-sm">
                 <span className="font-semibold">
                   {lr.value ?? lr.value_text ?? ""}

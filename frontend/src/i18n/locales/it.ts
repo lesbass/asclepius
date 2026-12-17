@@ -17,6 +17,10 @@ export const it: Translations = {
   "language.label": "Lingua dell'interfaccia",
   "language.description":
     "Vale solo per questo browser. Non cambia la lingua dell'analisi dell'AI.",
+  "language.labNamesAsPrinted":
+    "Mostra i nomi degli esami come scritti sul referto",
+  "language.labNamesAsPrintedHint":
+    "Elenchi e tabelle mostrano il nome scritto sul referto; l'altro nome compare al passaggio del mouse o sotto. I grafici mantengono il nome canonico. Salvato solo in questo browser.",
   "common.loading": "Caricamento...",
   "dicomViewer.loadingDicomSeries": "Caricamento serie DICOM...",
   "dicomViewer.noFramesFoundInThis":

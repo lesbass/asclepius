@@ -12,6 +12,7 @@ import {
 } from "recharts";
 
 import { useTranslation } from "react-i18next";
+import { useLabNamesAsPrinted } from "@/lib/labNames";
 // Tailwind "primary" / "accent" equivalents in HSL-ish hex so recharts can
 // draw them directly. Rotated per series.
 const SERIES_COLORS = [
@@ -52,6 +53,7 @@ interface Props {
  */
 export default function LabTrendChart({ rows, selectedCodes }: Props) {
   const { t } = useTranslation();
+  const [asPrinted] = useLabNamesAsPrinted();
 
   if (selectedCodes.length === 0) return null;
 
@@ -99,6 +101,22 @@ export default function LabTrendChart({ rows, selectedCodes }: Props) {
         r.canonical_code ||
         r.test_name_original ||
         "";
+    }
+  }
+
+  // With the option on, the tooltip also lists the names printed on the
+  // reports behind each point; the series keeps the canonical name.
+  const printedByPoint = new Map<string, Set<string>>();
+  if (asPrinted) {
+    for (const r of usable) {
+      if (
+        !r.test_name_original ||
+        r.test_name_original === r.test_name_canonical
+      )
+        continue;
+      const k = `${r.test_date}|${r.canonical_code}`;
+      if (!printedByPoint.has(k)) printedByPoint.set(k, new Set());
+      printedByPoint.get(k)!.add(r.test_name_original);
     }
   }
 
@@ -156,6 +174,16 @@ export default function LabTrendChart({ rows, selectedCodes }: Props) {
             />
             <YAxis stroke="currentColor" tick={{ fontSize: 11 }} />
             <Tooltip
+              formatter={(value, name, item) => {
+                const printed = printedByPoint.get(
+                  `${item.payload.date}|${item.dataKey}`,
+                );
+                const shown = printed && [...printed].join(", ");
+                return [
+                  value,
+                  shown && shown !== name ? `${name} (${shown})` : name,
+                ];
+              }}
               contentStyle={{
                 backgroundColor: "hsl(var(--background))",
                 border: "1px solid hsl(var(--border))",

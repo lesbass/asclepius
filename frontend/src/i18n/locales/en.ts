@@ -16,6 +16,9 @@ export const en = {
   "language.label": "Interface language",
   "language.description":
     "Used on this browser only. It does not change the language of the AI analysis.",
+  "language.labNamesAsPrinted": "Show lab test names as printed on the report",
+  "language.labNamesAsPrintedHint":
+    "Lists and tables show the name written on the report; the other name appears on hover or below. Charts keep the canonical name. Stored in this browser only.",
   "common.loading": "Loading...",
   "dicomViewer.loadingDicomSeries": "Loading DICOM series...",
   "dicomViewer.noFramesFoundInThis": "No frames found in this series",
