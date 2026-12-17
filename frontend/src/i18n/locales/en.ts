@@ -14,6 +14,8 @@ export const en = {
   "nav.settings": "Settings",
   "nav.files": "Files",
   "language.label": "Interface language",
+  "language.description":
+    "Used on this browser only. It does not change the language of the AI analysis.",
   "common.loading": "Loading...",
   "dicomViewer.loadingDicomSeries": "Loading DICOM series...",
   "dicomViewer.noFramesFoundInThis": "No frames found in this series",

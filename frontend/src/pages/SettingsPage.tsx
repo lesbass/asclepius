@@ -15,6 +15,7 @@ import DocumentAnalysisTab from "@/components/settings/DocumentAnalysisTab";
 import PipelineTab from "@/components/settings/PipelineTab";
 import AccessTab from "@/components/settings/AccessTab";
 import LanguageTab from "@/components/settings/LanguageTab";
+import LanguageSelect from "@/components/layout/LanguageSelect";
 import BackupTab from "@/components/settings/BackupTab";
 import LogsTab from "@/components/settings/LogsTab";
 import SmtpTab from "@/components/settings/SmtpTab";
@@ -61,7 +62,7 @@ const TABS = [
       return tx("readOnlySections.language");
     },
     icon: Languages,
-    adminOnly: true,
+    adminOnly: false,
   },
   {
     key: "access",
@@ -115,6 +116,25 @@ const LEGACY_TOP_REWRITES: Record<string, string> = {
   sessions: "access/sessions",
 };
 
+/** Interface language is per browser and open to everyone; the doctor-share
+ *  translation settings below it stay admin-only. */
+function LanguagePane() {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  return (
+    <div className="space-y-4">
+      <div className="rounded-md border p-4 space-y-3">
+        <span className="text-sm font-medium">{t("language.label")}</span>
+        <p className="text-xs text-muted-foreground">
+          {t("language.description")}
+        </p>
+        <LanguageSelect className="max-w-xs" />
+      </div>
+      {user?.role === "admin" && <LanguageTab />}
+    </div>
+  );
+}
+
 /** One settings pane, shared between the desktop TabsContent rendering and
  *  the mobile drill-in rendering so the two stay in sync. */
 function TabPane({ tab }: { tab: TabKey }) {
@@ -126,7 +146,7 @@ function TabPane({ tab }: { tab: TabKey }) {
     case "columns":
       return <ViewColumnsTab />;
     case "language":
-      return <LanguageTab />;
+      return <LanguagePane />;
     case "access":
       return <AccessTab />;
     case "email":

@@ -1,6 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import LanguageSelect from "@/components/layout/LanguageSelect";
 import { LogOut, Moon, Sun } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -80,7 +79,6 @@ export default function SideNav({ collapsed, className }: SideNavProps) {
       {/* Footer: patient + icon row + version link */}
       <div className="space-y-2 p-3">
         {!collapsed && <PatientSelector variant="block" />}
-        {!collapsed && <LanguageSelect className="w-full" />}
 
         <div>
           <div

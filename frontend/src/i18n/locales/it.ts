@@ -15,6 +15,8 @@ export const it: Translations = {
   "nav.settings": "Impostazioni",
   "nav.files": "File",
   "language.label": "Lingua dell'interfaccia",
+  "language.description":
+    "Vale solo per questo browser. Non cambia la lingua dell'analisi dell'AI.",
   "common.loading": "Caricamento...",
   "dicomViewer.loadingDicomSeries": "Caricamento serie DICOM...",
   "dicomViewer.noFramesFoundInThis":
