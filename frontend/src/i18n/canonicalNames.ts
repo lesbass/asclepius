@@ -1,7 +1,7 @@
 import i18n from "@/i18n";
 
 /**
- * Italian names for the English canonical specialties and lab tests that ship
+ * Italian names for the English canonical specialties, lab tests and diagnoses that ship
  * with the app. The canonical value stays in English in the database (it is a
  * stable key); only what is shown on screen is translated. Anything not listed
  * falls back to the stored name.
@@ -218,6 +218,10 @@ const CANONICAL_IT: Record<string, string> = {
   Amylase: "Amilasi",
   Lipase: "Lipasi",
   "Pancreatic Elastase": "Elastasi pancreatica",
+  "Irritable Bowel Syndrome": "Sindrome dell'intestino irritabile",
+  "Non-Alcoholic Fatty Liver Disease": "Steatosi epatica non alcolica (NAFLD)",
+  "Intervertebral Disc Herniation": "Ernia del disco intervertebrale",
+  Sciatica: "Sciatica",
   Zinc: "Zinco",
   Copper: "Rame",
   Selenium: "Selenio",
