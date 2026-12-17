@@ -1,9 +1,11 @@
+import { formatEventType } from "@/lib/utils";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Textarea from "@/components/ui/Textarea";
 import { EVENT_TYPES } from "./constants";
 
+import { useTranslation } from "react-i18next";
 export interface EventFormData {
   title: string;
   event_type: string;
@@ -38,21 +40,25 @@ export default function EventForm({
   onSubmit,
   onCancel,
 }: EventFormProps) {
+  const { t } = useTranslation();
+
   const set = (patch: Partial<EventFormData>) =>
     onChange({ ...value, ...patch });
 
   return (
     <div className="space-y-3">
       {mode === "create" ? (
-        <h3 className="font-medium">New Medical Event</h3>
+        <h3 className="font-medium">{t("eventForm.newMedicalEvent")}</h3>
       ) : (
-        <h4 className="text-sm font-medium">Edit Event</h4>
+        <h4 className="text-sm font-medium">{t("eventForm.editEvent")}</h4>
       )}
       <div className="grid gap-3 md:grid-cols-2">
         <Input
           type="text"
           placeholder={
-            mode === "create" ? "Title (e.g. Sleep Apnea Treatment)" : "Title"
+            mode === "create"
+              ? t("eventForm.titleEGSleepApnea")
+              : t("eventForm.title")
           }
           value={value.title}
           onChange={(e) => set({ title: e.target.value })}
@@ -61,16 +67,16 @@ export default function EventForm({
           value={value.event_type}
           onChange={(e) => set({ event_type: e.target.value })}
         >
-          {EVENT_TYPES.map((t) => (
-            <option key={t} value={t}>
-              {t.replace(/_/g, " ")}
+          {EVENT_TYPES.map((tt) => (
+            <option key={tt} value={tt}>
+              {formatEventType(tt)}
             </option>
           ))}
         </Select>
         {mode === "create" ? (
           <>
             <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-              Start date
+              {t("eventForm.startDate")}
               <Input
                 type="date"
                 value={value.date_start}
@@ -78,9 +84,9 @@ export default function EventForm({
               />
             </label>
             <label className="flex flex-col gap-1 text-xs text-muted-foreground">
-              End date{" "}
+              {t("eventForm.endDate")}{" "}
               <span className="text-muted-foreground/70">
-                (leave empty if ongoing)
+                {t("eventForm.leaveEmptyIfOngoing")}
               </span>
               <Input
                 type="date"
@@ -105,7 +111,7 @@ export default function EventForm({
         )}
         <Input
           type="text"
-          placeholder="Diagnosis"
+          placeholder={t("eventForm.diagnosis")}
           value={value.diagnosis_text}
           onChange={(e) => set({ diagnosis_text: e.target.value })}
         />
@@ -113,15 +119,15 @@ export default function EventForm({
           value={value.severity || ""}
           onChange={(e) => set({ severity: e.target.value })}
         >
-          <option value="">Severity...</option>
-          <option value="mild">Mild</option>
-          <option value="moderate">Moderate</option>
-          <option value="severe">Severe</option>
-          <option value="critical">Critical</option>
+          <option value="">{t("eventForm.severity")}</option>
+          <option value="mild">{t("eventForm.mild")}</option>
+          <option value="moderate">{t("eventForm.moderate")}</option>
+          <option value="severe">{t("eventForm.severe")}</option>
+          <option value="critical">{t("eventForm.critical")}</option>
         </Select>
       </div>
       <Textarea
-        placeholder="Description..."
+        placeholder={t("eventForm.description")}
         value={value.description}
         onChange={(e) => set({ description: e.target.value })}
         rows={2}
@@ -129,7 +135,7 @@ export default function EventForm({
       />
       {mode === "edit" && (
         <Textarea
-          placeholder="Notes..."
+          placeholder={t("eventForm.notes")}
           value={value.notes}
           onChange={(e) => set({ notes: e.target.value })}
           rows={2}
@@ -143,14 +149,14 @@ export default function EventForm({
           onChange={(e) => set({ is_ongoing: e.target.checked })}
           className="h-4 w-4 accent-primary"
         />
-        Ongoing condition
+        {t("eventForm.ongoingCondition")}
       </label>
       <div className="flex flex-wrap gap-2">
         <Button size="md" onClick={onSubmit}>
-          {mode === "create" ? "Create" : "Save"}
+          {mode === "create" ? t("usersTab.create") : t("common.save")}
         </Button>
         <Button variant="secondary" size="md" onClick={onCancel}>
-          Cancel
+          {t("common.cancel")}
         </Button>
       </div>
     </div>

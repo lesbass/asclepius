@@ -1,4 +1,8 @@
-import { Section, getSectionTypeStyle } from "@/components/document-detail/DocumentDetailHelpers";
+import { useT } from "@/i18n/useT";
+import {
+  Section,
+  getSectionTypeStyle,
+} from "@/components/document-detail/DocumentDetailHelpers";
 
 /** Vision-LLM emits structured DOM-like text ("<div data-bbox=...>") to
  * preserve layout. When the LLM-summarisation step is skipped (>10 sections)
@@ -29,10 +33,11 @@ export function DocumentSectionsList({
   /** Extra classes on the card root (e.g. CSS `order-*` utilities). */
   className?: string;
 }) {
+  const t = useT();
   if (!sections?.length) return null;
   return (
     <Section
-      title={`Document Sections (${sections.length})`}
+      title={t("documentSectionsList.title", { count: sections.length })}
       sectionId="document-sections"
       defaultOpen={false}
       className={className}
@@ -45,9 +50,10 @@ export function DocumentSectionsList({
             className="flex items-center gap-3 text-sm rounded-md border p-2"
           >
             <span className="text-xs text-muted-foreground w-16">
-              pp. {section.page_start}
-              {"\u2013"}
-              {section.page_end}
+              {t("documentSectionsList.pages", {
+                start: section.page_start,
+                end: section.page_end,
+              })}
             </span>
             <span
               className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${getSectionTypeStyle(section.section_type)}`}

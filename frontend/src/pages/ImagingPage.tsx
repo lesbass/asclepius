@@ -26,14 +26,22 @@ import type { ListResponse } from "@/types";
 const MODALITY_LABELS: Record<string, string> = {
   CT: "CT scan",
   MR: "MRI",
-  US: "Ultrasound",
+  get US() {
+    return tx("imagingStudiesSection.ultrasound");
+  },
   XR: "X-ray",
   CR: "X-ray (computed)",
   DX: "X-ray (digital)",
-  MG: "Mammography",
+  get MG() {
+    return tx("imagingStudiesSection.mammography");
+  },
   PT: "PET",
-  NM: "Nuclear medicine",
-  RF: "Fluoroscopy",
+  get NM() {
+    return tx("imagingStudiesSection.nuclearMedicine");
+  },
+  get RF() {
+    return tx("imagingStudiesSection.fluoroscopy");
+  },
   OT: "Other",
 };
 function modalityLabel(code: string | null | undefined): string {
@@ -77,16 +85,20 @@ import {
   type ImagingColumnKey,
 } from "@/components/imaging/columns";
 
+import { useTranslation } from "react-i18next";
+import { tx } from "@/i18n/useT";
 const PAGE_SIZE = 20;
 
 function ReportBadge({ status }: { status: Study["report_status"] }) {
+  const { t } = useTranslation();
+
   return status === "attached" ? (
     <Badge variant="success">
-      <FileText className="h-3 w-3" /> Attached
+      <FileText className="h-3 w-3" /> {t("imagingPage.attached")}
     </Badge>
   ) : (
     <Badge variant="warning">
-      <FileX2 className="h-3 w-3" /> Pending
+      <FileX2 className="h-3 w-3" /> {t("imagingPage.pending")}
     </Badge>
   );
 }
@@ -98,6 +110,8 @@ function ReportBadge({ status }: { status: Study["report_status"] }) {
  * table collapses to a card list and the filter controls move into a Sheet.
  */
 export default function ImagingPage() {
+  const { t } = useTranslation();
+
   const { selectedPatient } = usePatient();
   const navigate = useNavigate();
   const [items, setItems] = useState<Study[]>([]);
@@ -200,9 +214,9 @@ export default function ImagingPage() {
     <Select
       value={modalityFilter}
       onChange={(e) => setModalityFilter(e.target.value)}
-      aria-label="Imaging type"
+      aria-label={t("imagingPage.imagingType")}
     >
-      <option value="">All types</option>
+      <option value="">{t("imagingPage.allTypes")}</option>
       {Object.entries(MODALITY_LABELS).map(([code, label]) => (
         <option key={code} value={code}>
           {label} ({code})
@@ -215,11 +229,11 @@ export default function ImagingPage() {
     <Select
       value={reportStatusFilter}
       onChange={(e) => setReportStatusFilter(e.target.value as any)}
-      aria-label="Report status"
+      aria-label={t("imagingPage.reportStatus")}
     >
-      <option value="">All reports</option>
-      <option value="attached">Report attached</option>
-      <option value="placeholder">Report pending</option>
+      <option value="">{t("imagingPage.allReports")}</option>
+      <option value="attached">{t("imagingPage.reportAttached")}</option>
+      <option value="placeholder">{t("imagingPage.reportPending")}</option>
     </Select>
   );
 
@@ -241,7 +255,7 @@ export default function ImagingPage() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="text"
-            placeholder="Search body part, facility, doctor, description..."
+            placeholder={t("imagingPage.searchBodyPartFacilityDoctor")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-10"
@@ -253,10 +267,10 @@ export default function ImagingPage() {
           <Select
             value={modalityFilter}
             onChange={(e) => setModalityFilter(e.target.value)}
-            aria-label="Imaging type"
+            aria-label={t("imagingPage.imagingType")}
             className="w-auto"
           >
-            <option value="">All types</option>
+            <option value="">{t("imagingPage.allTypes")}</option>
             {Object.entries(MODALITY_LABELS).map(([code, label]) => (
               <option key={code} value={code}>
                 {label} ({code})
@@ -266,25 +280,27 @@ export default function ImagingPage() {
           <Select
             value={reportStatusFilter}
             onChange={(e) => setReportStatusFilter(e.target.value as any)}
-            aria-label="Report status"
+            aria-label={t("imagingPage.reportStatus")}
             className="w-auto"
           >
-            <option value="">All reports</option>
-            <option value="attached">Report attached</option>
-            <option value="placeholder">Report pending</option>
+            <option value="">{t("imagingPage.allReports")}</option>
+            <option value="attached">{t("imagingPage.reportAttached")}</option>
+            <option value="placeholder">
+              {t("imagingPage.reportPending")}
+            </option>
           </Select>
           <Input
             type="date"
             value={dateFrom}
             onChange={(e) => setDateFrom(e.target.value)}
-            aria-label="From date"
+            aria-label={t("imagingPage.fromDate")}
             className="w-auto"
           />
           <Input
             type="date"
             value={dateTo}
             onChange={(e) => setDateTo(e.target.value)}
-            aria-label="To date"
+            aria-label={t("imagingPage.toDate")}
             className="w-auto"
           />
         </div>
@@ -297,7 +313,7 @@ export default function ImagingPage() {
           onClick={() => setFiltersOpen(true)}
         >
           <SlidersHorizontal className="h-4 w-4" />
-          Filters
+          {t("imagingPage.filters")}
           {activeFilterCount > 0 && (
             <Badge variant="info" size="sm">
               {activeFilterCount}
@@ -310,14 +326,16 @@ export default function ImagingPage() {
           size="md"
           onClick={() => setShowUpload((v) => !v)}
         >
-          {showUpload ? "Hide upload" : "Upload"}
+          {showUpload
+            ? t("imagingPage.hideUpload")
+            : t("documentFilters.upload")}
         </Button>
       </div>
 
       <Sheet
         open={filtersOpen}
         onOpenChange={setFiltersOpen}
-        title="Filters"
+        title={t("imagingPage.filters")}
         footer={
           <>
             <Button
@@ -326,25 +344,25 @@ export default function ImagingPage() {
               onClick={clearFilters}
               disabled={activeFilterCount === 0}
             >
-              Clear filters
+              {t("imagingPage.clearFilters")}
             </Button>
             <Button size="md" onClick={() => setFiltersOpen(false)}>
-              Done
+              {t("imagingPage.done")}
             </Button>
           </>
         }
       >
         <div className="space-y-4 pt-1">
-          <Field label="Type">{modalitySelect}</Field>
-          <Field label="Report">{reportStatusSelect}</Field>
-          <Field label="From date">
+          <Field label={t("common.type")}>{modalitySelect}</Field>
+          <Field label={t("imagingPage.report")}>{reportStatusSelect}</Field>
+          <Field label={t("imagingPage.fromDate")}>
             <Input
               type="date"
               value={dateFrom}
               onChange={(e) => setDateFrom(e.target.value)}
             />
           </Field>
-          <Field label="To date">
+          <Field label={t("imagingPage.toDate")}>
             <Input
               type="date"
               value={dateTo}
@@ -372,8 +390,11 @@ export default function ImagingPage() {
       {total > PAGE_SIZE && (
         <div className="flex items-center justify-between">
           <span className="text-sm text-muted-foreground">
-            Showing {page * PAGE_SIZE + 1}-
-            {Math.min((page + 1) * PAGE_SIZE, total)} of {total}
+            {t("documentsPage.showingOf", {
+              v0: page * PAGE_SIZE + 1,
+              v1: Math.min((page + 1) * PAGE_SIZE, total),
+              total,
+            })}
           </span>
           <div className="flex gap-2">
             <Button
@@ -382,7 +403,7 @@ export default function ImagingPage() {
               onClick={() => setPage(Math.max(0, page - 1))}
               disabled={page === 0}
             >
-              Previous
+              {t("imagingPage.previous")}
             </Button>
             <Button
               variant="secondary"
@@ -390,7 +411,7 @@ export default function ImagingPage() {
               onClick={() => setPage(page + 1)}
               disabled={(page + 1) * PAGE_SIZE >= total}
             >
-              Next
+              {t("common.next")}
             </Button>
           </div>
         </div>
@@ -441,6 +462,8 @@ function ImagingTable({
   toggleSort: (k: string) => void;
   navigate: (p: string) => void;
 }) {
+  const { t } = useTranslation();
+
   const prefs = useColumnPrefs("imaging", IMAGING_DEFAULTS);
   const ordered = [
     ...prefs.order.filter((k) => IMAGING_COLUMNS.some((c) => c.key === k)),
@@ -474,8 +497,8 @@ function ImagingTable({
       empty={
         <EmptyState
           icon={ImageIcon}
-          title="No imaging studies found"
-          description="Upload DICOM files or imaging reports and the studies will show up here."
+          title={t("imagingPage.noImagingStudiesFound")}
+          description={t("imagingPage.uploadDicomFilesOrImaging")}
         />
       }
       renderCard={(s) => (
@@ -493,7 +516,10 @@ function ImagingTable({
             {[
               s.study_date,
               s.patient_name,
-              `${s.num_series} series · ${s.num_images} images`,
+              t("imagingPage.seriesImages", {
+                num_series: s.num_series,
+                num_images: s.num_images,
+              }),
             ]
               .filter(Boolean)
               .join(" · ")}

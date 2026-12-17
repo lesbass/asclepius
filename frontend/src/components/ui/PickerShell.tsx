@@ -10,8 +10,13 @@ import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import Sheet from "@/components/ui/Sheet";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/Popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/Popover";
 
+import { useTranslation } from "react-i18next";
 export interface PickerShellProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -46,11 +51,13 @@ export default function PickerShell({
   searchable = true,
   search = "",
   onSearchChange,
-  searchPlaceholder = "Search...",
+  searchPlaceholder,
   header,
   children,
   panelClassName,
 }: PickerShellProps) {
+  const { t } = useTranslation();
+
   const isPhone = !useMediaQuery("(min-width: 640px)");
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -69,7 +76,7 @@ export default function PickerShell({
           type="text"
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder={searchPlaceholder}
+          placeholder={searchPlaceholder ?? t("editableSelects.search")}
           className="h-9 w-full rounded-md border border-input bg-background pl-8 pr-3 text-base sm:text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:h-11"
         />
       </div>

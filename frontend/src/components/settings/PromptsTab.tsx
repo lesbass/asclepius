@@ -5,6 +5,7 @@ import { useToast } from "@/contexts/ToastContext";
 import { useConfirm } from "@/contexts/ConfirmContext";
 import { useSettings } from "@/hooks/data";
 
+import { useTranslation, Trans } from "react-i18next";
 // Canonical output languages. Extend freely — the backend accepts any string
 // and embeds it verbatim into the LLM language directive.
 const CANONICAL_LANGUAGES = [
@@ -21,6 +22,8 @@ const CANONICAL_LANGUAGES = [
 ];
 
 export default function PromptsTab() {
+  const { t } = useTranslation();
+
   const { toast } = useToast();
   const confirm = useConfirm();
   const [prompts, setPrompts] = useState<any[]>([]);
@@ -51,11 +54,14 @@ export default function PromptsTab() {
       await api.patch("/settings", { canonical_language: value });
       setCanonicalLanguage(value);
       toast({
-        title: "Canonical language updated",
-        description: `All LLM output will now be in ${value}.`,
+        title: t("promptsTab.canonicalLanguageUpdated"),
+        description: t("promptsTab.allLlmOutputWillNow", { value }),
       });
     } catch {
-      toast({ title: "Failed to update canonical language", variant: "error" });
+      toast({
+        title: t("promptsTab.failedToUpdateCanonicalLanguage"),
+        variant: "error",
+      });
     }
     setSavingLanguage(false);
   };
@@ -67,16 +73,16 @@ export default function PromptsTab() {
       setEditing(null);
       load();
     } catch {
-      toast({ title: "Failed to save prompt", variant: "error" });
+      toast({ title: t("promptsTab.failedToSavePrompt"), variant: "error" });
     }
     setSaving(false);
   };
 
   const handleReset = async (key: string) => {
     const ok = await confirm({
-      title: "Reset this prompt to the default?",
-      description: "Your customization will be lost.",
-      confirmText: "Reset",
+      title: t("promptsTab.resetThisPromptToThe"),
+      description: t("promptsTab.yourCustomizationWillBeLost"),
+      confirmText: t("dicomViewer.reset"),
       variant: "destructive",
     });
     if (!ok) return;
@@ -85,7 +91,7 @@ export default function PromptsTab() {
       setEditing(null);
       load();
     } catch {
-      toast({ title: "Failed to reset", variant: "error" });
+      toast({ title: t("promptsTab.failedToReset"), variant: "error" });
     }
   };
 
@@ -94,13 +100,10 @@ export default function PromptsTab() {
       <div className="rounded-md border p-3 space-y-2">
         <div className="flex items-center gap-2 text-sm font-medium">
           <Languages className="h-4 w-4 text-primary" />
-          Canonical output language
+          {t("promptsTab.canonicalOutputLanguage")}
         </div>
         <p className="text-xs text-muted-foreground">
-          Every free-form field produced by the LLM (summaries, canonical names,
-          findings, notes, etc.) will be written in this language, regardless of
-          the document's source language. Codes (ICD-10, LOINC, ISO 4217, etc.)
-          are always kept as-is.
+          {t("promptsTab.everyFreeFormFieldProduced")}
         </p>
         <div className="flex items-center gap-2">
           <select
@@ -119,18 +122,18 @@ export default function PromptsTab() {
             ))}
           </select>
           {savingLanguage && (
-            <span className="text-xs text-muted-foreground">Saving…</span>
+            <span className="text-xs text-muted-foreground">
+              {t("promptsTab.saving")}
+            </span>
           )}
         </div>
       </div>
 
       <div className="text-sm text-muted-foreground">
-        Customize the LLM prompts used for document classification, extraction,
-        chat, and more. Prompts are Python{" "}
-        <code className="font-mono text-xs">str.format()</code> templates —
-        expand a prompt to see the exact{" "}
-        <code className="font-mono text-xs">{"{variable}"}</code> placeholders
-        it supports. Click a prompt to edit it. Reset to revert to the default.
+        <Trans
+          i18nKey="promptsTab.intro"
+          components={{ code: <code className="font-mono text-xs" /> }}
+        />
       </div>
       {prompts.map((p) => (
         <div key={p.key} className="rounded-lg border">
@@ -151,30 +154,37 @@ export default function PromptsTab() {
               </span>
               {p.is_custom && (
                 <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] text-primary">
-                  customized
+                  {t("promptsTab.customized")}
                 </span>
               )}
               <p className="text-xs text-muted-foreground">{p.description}</p>
             </div>
             <span className="text-xs text-muted-foreground">
-              {p.text?.length || 0} chars
+              {t("promptsTab.chars", { v0: p.text?.length || 0 })}
             </span>
           </div>
           {editing === p.key && (
             <div className="border-t p-3 space-y-2">
               {p.variables && p.variables.length > 0 && (
                 <div className="space-y-1">
-                  <div className="text-xs font-medium">Available variables</div>
+                  <div className="text-xs font-medium">
+                    {t("promptsTab.availableVariables")}
+                  </div>
                   <div className="flex flex-wrap gap-1">
                     {p.variables.map((v: any) => (
                       <button
                         key={v.name}
                         type="button"
-                        title={`${v.description}${v.optional ? " (optional)" : ""}\n\nClick to copy`}
+                        title={t(
+                          v.optional
+                            ? "promptsTab.clickToCopyOptional"
+                            : "promptsTab.clickToCopy",
+                          { description: v.description },
+                        )}
                         onClick={() => {
                           const token = `{${v.name}}`;
                           navigator.clipboard?.writeText(token);
-                          toast({ title: `Copied ${token}` });
+                          toast({ title: t("promptsTab.copied", { token }) });
                         }}
                         className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] hover:bg-accent coarse:min-h-11 coarse:px-2"
                       >
@@ -184,11 +194,10 @@ export default function PromptsTab() {
                     ))}
                   </div>
                   <p className="text-[11px] text-muted-foreground">
-                    Click a chip to copy the placeholder. Variables marked with{" "}
-                    <code className="font-mono">?</code> are optional —
-                    substituted only if the placeholder actually appears in the
-                    template. Using an unknown placeholder will break
-                    extraction.
+                    <Trans
+                      i18nKey="promptsTab.chipHelp"
+                      components={{ code: <code className="font-mono" /> }}
+                    />
                   </p>
                 </div>
               )}
@@ -204,21 +213,23 @@ export default function PromptsTab() {
                   disabled={saving}
                   className="flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-xs text-primary-foreground disabled:opacity-50 coarse:min-h-11"
                 >
-                  <Save className="h-3 w-3" /> {saving ? "Saving..." : "Save"}
+                  <Save className="h-3 w-3" />{" "}
+                  {saving ? t("labResultsEditor.saving") : t("common.save")}
                 </button>
                 {p.is_custom && (
                   <button
                     onClick={() => handleReset(p.key)}
                     className="flex items-center gap-1 rounded-md border px-3 py-1.5 text-xs hover:bg-accent coarse:min-h-11"
                   >
-                    <RotateCcw className="h-3 w-3" /> Reset to default
+                    <RotateCcw className="h-3 w-3" />{" "}
+                    {t("promptsTab.resetToDefault")}
                   </button>
                 )}
                 <button
                   onClick={() => setEditing(null)}
                   className="flex items-center rounded-md border px-3 py-1.5 text-xs hover:bg-accent coarse:min-h-11"
                 >
-                  Cancel
+                  {t("common.cancel")}
                 </button>
               </div>
             </div>

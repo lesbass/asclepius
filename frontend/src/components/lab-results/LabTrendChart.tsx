@@ -10,6 +10,7 @@ import {
   YAxis,
 } from "recharts";
 
+import { useTranslation } from "react-i18next";
 // Tailwind "primary" / "accent" equivalents in HSL-ish hex so recharts can
 // draw them directly. Rotated per series.
 const SERIES_COLORS = [
@@ -49,6 +50,8 @@ interface Props {
  * bands).
  */
 export default function LabTrendChart({ rows, selectedCodes }: Props) {
+  const { t } = useTranslation();
+
   if (selectedCodes.length === 0) return null;
 
   // Filter to the selected codes + rows with a numeric value + a date.
@@ -63,7 +66,7 @@ export default function LabTrendChart({ rows, selectedCodes }: Props) {
   if (usable.length === 0) {
     return (
       <div className="rounded-lg border bg-muted/20 p-6 text-center text-sm text-muted-foreground">
-        No numeric values to chart for the selected tests.
+        {t("labTrendChart.noNumericValuesToChart")}
       </div>
     );
   }
@@ -123,12 +126,13 @@ export default function LabTrendChart({ rows, selectedCodes }: Props) {
   return (
     <div className="rounded-lg border bg-background p-2 sm:p-3">
       <div className="mb-2 flex items-center justify-between text-xs text-muted-foreground">
-        <span>
-          Trend — {data.length} data point{data.length === 1 ? "" : "s"}
-        </span>
+        <span>{t("labTrendChart.trendDataPoint", { count: data.length })}</span>
         {refBand && (
           <span>
-            Reference band (shaded): {refBand.low}–{refBand.high}
+            {t("labTrendChart.referenceBandShaded", {
+              low: refBand.low,
+              high: refBand.high,
+            })}
           </span>
         )}
       </div>

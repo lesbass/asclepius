@@ -6,7 +6,10 @@ import { Shield } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 
+import { useTranslation } from "react-i18next";
 export default function LoginPage() {
+  const { t } = useTranslation();
+
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -39,7 +42,7 @@ export default function LoginPage() {
       await login(username, password);
       navigate("/");
     } catch {
-      setError("Invalid username or password");
+      setError(t("loginPage.invalidUsernameOrPassword"));
     } finally {
       setLoading(false);
     }
@@ -55,12 +58,12 @@ export default function LoginPage() {
         <div className="mb-6 flex flex-col items-center gap-2">
           <img
             src="/logo.svg"
-            alt="Asclepius"
+            alt={t("common.asclepius")}
             className="h-12 w-12 rounded-lg"
           />
-          <h1 className="text-2xl font-semibold">Asclepius</h1>
+          <h1 className="text-2xl font-semibold">{t("common.asclepius")}</h1>
           <p className="text-sm text-muted-foreground">
-            Sign in to your medical records
+            {t("loginPage.signInToYourMedical")}
           </p>
         </div>
 
@@ -73,7 +76,7 @@ export default function LoginPage() {
               onClick={handleOidcLogin}
             >
               <Shield className="h-4 w-4" />
-              Sign in with SSO
+              {t("loginPage.signInWithSso")}
             </Button>
             {!hidePasswordLogin && (
               <div className="relative mb-4">
@@ -82,7 +85,7 @@ export default function LoginPage() {
                 </div>
                 <div className="relative flex justify-center">
                   <span className="bg-card px-2 text-xs text-muted-foreground">
-                    or
+                    {t("loginPage.or")}
                   </span>
                 </div>
               </div>
@@ -100,7 +103,7 @@ export default function LoginPage() {
 
             <div>
               <label className="mb-1.5 block text-sm font-medium">
-                Username
+                {t("common.username")}
               </label>
               <Input
                 type="text"
@@ -114,7 +117,7 @@ export default function LoginPage() {
 
             <div>
               <label className="mb-1.5 block text-sm font-medium">
-                Password
+                {t("common.password")}
               </label>
               <Input
                 type="password"
@@ -131,7 +134,7 @@ export default function LoginPage() {
               className="w-full"
               loading={loading}
             >
-              {loading ? "Signing in..." : "Sign in"}
+              {loading ? t("loginPage.signingIn") : t("loginPage.signIn")}
             </Button>
           </form>
         )}

@@ -1,6 +1,14 @@
 import { useState } from "react";
 import api from "@/api/client";
-import { Plus, Trash2, ChevronDown, ChevronUp, Save, X, Users } from "lucide-react";
+import {
+  Plus,
+  Trash2,
+  ChevronDown,
+  ChevronUp,
+  Save,
+  X,
+  Users,
+} from "lucide-react";
 import { useToast } from "@/contexts/ToastContext";
 import { useConfirm } from "@/contexts/ConfirmContext";
 import { usePatients } from "@/hooks/data";
@@ -11,7 +19,10 @@ import EmptyState from "@/components/ui/EmptyState";
 import { SkeletonRows } from "@/components/ui/Skeleton";
 import type { Patient, PatientCreate } from "@/types";
 
+import { useTranslation } from "react-i18next";
 export default function PatientsPage() {
+  const { t } = useTranslation();
+
   const { toast } = useToast();
   const confirm = useConfirm();
   const { data, loading, refetch } = usePatients();
@@ -43,16 +54,15 @@ export default function PatientsPage() {
       setExpandedId(null);
       setEditData({});
     } catch {
-      toast({ title: "Failed to save patient", variant: "error" });
+      toast({ title: t("patientsPage.failedToSavePatient"), variant: "error" });
     }
     setSaving(false);
   };
 
   const handleDelete = async (id: number) => {
     const ok = await confirm({
-      title: "Delete patient?",
-      description:
-        "All documents, lab results, and medical events for this patient will also be removed. This cannot be undone.",
+      title: t("patientsPage.deletePatient"),
+      description: t("patientsPage.allDocumentsLabResultsAnd"),
       variant: "destructive",
     });
     if (!ok) return;
@@ -64,7 +74,10 @@ export default function PatientsPage() {
         setEditData({});
       }
     } catch {
-      toast({ title: "Failed to delete patient", variant: "error" });
+      toast({
+        title: t("patientsPage.failedToDeletePatient"),
+        variant: "error",
+      });
     }
   };
 
@@ -82,7 +95,10 @@ export default function PatientsPage() {
       setShowCreate(false);
       await loadPatients();
     } catch {
-      toast({ title: "Failed to create patient", variant: "error" });
+      toast({
+        title: t("patientsPage.failedToCreatePatient"),
+        variant: "error",
+      });
     }
     setSaving(false);
   };
@@ -92,17 +108,19 @@ export default function PatientsPage() {
       <div className="flex items-center justify-end">
         <Button size="md" onClick={() => setShowCreate(!showCreate)}>
           <Plus className="h-4 w-4" />
-          New Patient
+          {t("patientsPage.newPatient")}
         </Button>
       </div>
 
       {/* Create form */}
       {showCreate && (
         <div className="rounded-lg border p-4 space-y-4">
-          <h3 className="font-medium">Create New Patient</h3>
+          <h3 className="font-medium">{t("patientsPage.createNewPatient")}</h3>
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="space-y-1">
-              <span className="text-sm font-medium">Full Name *</span>
+              <span className="text-sm font-medium">
+                {t("patientsPage.fullName")}
+              </span>
               <Input
                 type="text"
                 value={newPatient.display_name || ""}
@@ -113,7 +131,9 @@ export default function PatientsPage() {
               />
             </label>
             <label className="space-y-1">
-              <span className="text-sm font-medium">Date of Birth</span>
+              <span className="text-sm font-medium">
+                {t("patientsPage.dateOfBirth")}
+              </span>
               <Input
                 type="date"
                 value={newPatient.date_of_birth || ""}
@@ -126,7 +146,9 @@ export default function PatientsPage() {
               />
             </label>
             <label className="space-y-1">
-              <span className="text-sm font-medium">Sex</span>
+              <span className="text-sm font-medium">
+                {t("patientsPage.sex")}
+              </span>
               <Select
                 value={newPatient.sex || ""}
                 onChange={(e) =>
@@ -134,9 +156,9 @@ export default function PatientsPage() {
                 }
               >
                 <option value="">--</option>
-                <option value="M">Male</option>
-                <option value="F">Female</option>
-                <option value="O">Other</option>
+                <option value="M">{t("patientsPage.male")}</option>
+                <option value="F">{t("patientsPage.female")}</option>
+                <option value="O">{t("patientsPage.other")}</option>
               </Select>
             </label>
           </div>
@@ -148,7 +170,9 @@ export default function PatientsPage() {
               disabled={!newPatient.display_name?.trim()}
             >
               {!saving && <Save className="h-4 w-4" />}
-              {saving ? "Creating..." : "Create Patient"}
+              {saving
+                ? t("patientsPage.creating")
+                : t("patientsPage.createPatient")}
             </Button>
             <Button
               variant="secondary"
@@ -159,7 +183,7 @@ export default function PatientsPage() {
               }}
             >
               <X className="h-4 w-4" />
-              Cancel
+              {t("common.cancel")}
             </Button>
           </div>
         </div>
@@ -170,9 +194,15 @@ export default function PatientsPage() {
         <table className="w-full text-sm">
           <thead className="border-b bg-surface">
             <tr>
-              <th className="px-4 py-2 text-left font-medium">Name</th>
-              <th className="px-4 py-2 text-left font-medium">Date of Birth</th>
-              <th className="px-4 py-2 text-left font-medium">Sex</th>
+              <th className="px-4 py-2 text-left font-medium">
+                {t("common.name")}
+              </th>
+              <th className="px-4 py-2 text-left font-medium">
+                {t("patientsPage.dateOfBirth")}
+              </th>
+              <th className="px-4 py-2 text-left font-medium">
+                {t("patientsPage.sex")}
+              </th>
               <th className="px-4 py-2 text-left font-medium"></th>
             </tr>
           </thead>
@@ -188,8 +218,8 @@ export default function PatientsPage() {
                 <td colSpan={4}>
                   <EmptyState
                     icon={Users}
-                    title="No patients found"
-                    description="Create a patient to start filing documents and lab results against them."
+                    title={t("patientsPage.noPatientsFound")}
+                    description={t("patientsPage.createAPatientToStart")}
                   />
                 </td>
               </tr>
@@ -234,6 +264,8 @@ function PatientRow({
   onDelete: () => void;
   saving: boolean;
 }) {
+  const { t } = useTranslation();
+
   return (
     <>
       <tr className="hover:bg-accent/50 cursor-pointer" onClick={onToggle}>
@@ -261,7 +293,9 @@ function PatientRow({
           <td colSpan={4} className="bg-muted/20 px-4 py-4">
             <div className="grid gap-3 sm:grid-cols-3 max-w-4xl">
               <label className="space-y-1">
-                <span className="text-sm font-medium">Full Name</span>
+                <span className="text-sm font-medium">
+                  {t("patientsPage.fullName2")}
+                </span>
                 <Input
                   type="text"
                   value={editData.display_name || ""}
@@ -271,7 +305,9 @@ function PatientRow({
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-sm font-medium">Date of Birth</span>
+                <span className="text-sm font-medium">
+                  {t("patientsPage.dateOfBirth")}
+                </span>
                 <Input
                   type="date"
                   value={editData.date_of_birth || ""}
@@ -281,7 +317,9 @@ function PatientRow({
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-sm font-medium">Sex</span>
+                <span className="text-sm font-medium">
+                  {t("patientsPage.sex")}
+                </span>
                 <Select
                   value={editData.sex || ""}
                   onChange={(e) =>
@@ -289,16 +327,16 @@ function PatientRow({
                   }
                 >
                   <option value="">--</option>
-                  <option value="M">Male</option>
-                  <option value="F">Female</option>
-                  <option value="O">Other</option>
+                  <option value="M">{t("patientsPage.male")}</option>
+                  <option value="F">{t("patientsPage.female")}</option>
+                  <option value="O">{t("patientsPage.other")}</option>
                 </Select>
               </label>
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
               <Button size="md" onClick={onSave} loading={saving}>
                 {!saving && <Save className="h-4 w-4" />}
-                {saving ? "Saving..." : "Save"}
+                {saving ? t("labResultsEditor.saving") : t("common.save")}
               </Button>
               <Button
                 variant="secondary"
@@ -310,7 +348,7 @@ function PatientRow({
                 }}
               >
                 <Trash2 className="h-4 w-4" />
-                Delete
+                {t("common.delete")}
               </Button>
             </div>
           </td>

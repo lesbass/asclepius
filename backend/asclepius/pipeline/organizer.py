@@ -16,6 +16,7 @@ async def generate_ai_filename(llm, doc_metadata: dict) -> str | None:
 
     Returns the slug (e.g. 'knee-mri-report') or None on failure.
     """
+    from asclepius.config import get_config
     from asclepius.llm.prompts import FILENAME_GENERATION_PROMPT
 
     prompt = FILENAME_GENERATION_PROMPT.format(
@@ -24,6 +25,7 @@ async def generate_ai_filename(llm, doc_metadata: dict) -> str | None:
         doctor_name=doc_metadata.get("doctor_name") or "unknown",
         facility_name=doc_metadata.get("facility_name") or "unknown",
         summary=doc_metadata.get("summary_en") or "N/A",
+        language=get_config().llm.canonical_language or "English",
     )
 
     try:

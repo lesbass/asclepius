@@ -5,6 +5,7 @@ import api from "@/api/client";
 import { getErrorMessage } from "@/lib/errors";
 import { useToast } from "@/contexts/ToastContext";
 
+import { useTranslation } from "react-i18next";
 export interface InlineRenameCellProps {
   doc: any;
   onRenamed: (updated: any) => void;
@@ -14,6 +15,8 @@ export default function InlineRenameCell({
   doc,
   onRenamed,
 }: InlineRenameCellProps) {
+  const { t } = useTranslation();
+
   const { toast } = useToast();
   const [editing, setEditing] = useState(false);
   const [val, setVal] = useState(doc.original_filename || "");
@@ -33,7 +36,7 @@ export default function InlineRenameCell({
       onRenamed(res.data);
     } catch (e: any) {
       toast({
-        title: "Rename failed",
+        title: t("editableDocumentFields.renameFailed"),
         description: getErrorMessage(e),
         variant: "error",
       });
@@ -63,7 +66,7 @@ export default function InlineRenameCell({
           onClick={handleSave}
           disabled={saving}
           className="rounded p-1 text-success hover:bg-success-soft disabled:opacity-50"
-          aria-label="Save filename"
+          aria-label={t("inlineRenameCell.saveFilename")}
         >
           <Check className="h-3.5 w-3.5" />
         </button>
@@ -73,7 +76,7 @@ export default function InlineRenameCell({
             setVal(doc.original_filename);
           }}
           className="rounded p-1 text-muted-foreground hover:bg-accent"
-          aria-label="Cancel rename"
+          aria-label={t("inlineRenameCell.cancelRename")}
         >
           <X className="h-3.5 w-3.5" />
         </button>
@@ -101,8 +104,8 @@ export default function InlineRenameCell({
         // the desktop (md+) table — the mobile card list uses DocumentCard.
         // focus-visible keeps it reachable for keyboard users.
         className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 rounded p-1 text-muted-foreground hover:text-foreground hover:bg-accent"
-        title="Rename"
-        aria-label="Rename"
+        title={t("inlineRenameCell.rename")}
+        aria-label={t("inlineRenameCell.rename")}
       >
         <Pencil className="h-3 w-3" />
       </button>

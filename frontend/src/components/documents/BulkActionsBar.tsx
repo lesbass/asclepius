@@ -11,6 +11,7 @@ import ReprocessOptionsForm, {
   type ReprocessMode,
 } from "./ReprocessOptionsForm";
 
+import { useTranslation } from "react-i18next";
 export type { ReprocessMode };
 
 export interface BulkActionsBarProps {
@@ -51,6 +52,8 @@ export default function BulkActionsBar({
   onShare,
   shareTooltip,
 }: BulkActionsBarProps) {
+  const { t } = useTranslation();
+
   const [open, setOpen] = useState(false);
 
   // Collapse the dropdown whenever the selection count changes, so a
@@ -63,7 +66,7 @@ export default function BulkActionsBar({
 
   return (
     <div className="hidden md:flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border border-dashed bg-muted/30 px-3 py-1.5 text-xs text-muted-foreground">
-      <span>{selectedCount} selected</span>
+      <span>{t("bulkActionsBar.selected", { selectedCount })}</span>
       <span className="text-muted-foreground/40">|</span>
       <Button
         variant="ghost"
@@ -72,7 +75,9 @@ export default function BulkActionsBar({
         disabled={!!bulkBusy}
         className="text-xs text-muted-foreground hover:text-destructive"
       >
-        {bulkBusy === "Delete" ? "Deleting..." : "Delete"}
+        {bulkBusy === t("common.delete")
+          ? t("bulkActionsBar.deleting")
+          : t("common.delete")}
       </Button>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
@@ -82,7 +87,9 @@ export default function BulkActionsBar({
             disabled={!!bulkBusy}
             className="gap-0.5 text-xs text-muted-foreground hover:text-foreground"
           >
-            {bulkBusy?.startsWith("Reprocess") ? bulkBusy + "..." : "Reprocess"}
+            {bulkBusy?.startsWith("Reprocess")
+              ? bulkBusy + "..."
+              : t("documentStageTimeline.reprocess")}
             <ChevronDown className="h-3 w-3" />
           </Button>
         </PopoverTrigger>
@@ -106,9 +113,9 @@ export default function BulkActionsBar({
         disabled={!!bulkBusy}
         className="text-xs text-muted-foreground hover:text-foreground"
       >
-        {bulkBusy === "Regenerate filename"
-          ? "Renaming..."
-          : "Regenerate filename"}
+        {bulkBusy === t("mobileBulkBar.regenerateFilename")
+          ? t("bulkActionsBar.renaming")
+          : t("mobileBulkBar.regenerateFilename")}
       </Button>
       {onShare && (
         <Button
@@ -116,13 +123,10 @@ export default function BulkActionsBar({
           size="sm"
           onClick={onShare}
           disabled={!!bulkBusy || !!shareTooltip}
-          title={
-            shareTooltip ||
-            "Create one share link covering all selected documents"
-          }
+          title={shareTooltip || t("bulkActionsBar.createOneShareLinkCovering")}
           className="gap-1 text-xs text-muted-foreground hover:text-foreground"
         >
-          <Share2 className="h-3 w-3" /> Share with doctor
+          <Share2 className="h-3 w-3" /> {t("bulkActionsBar.shareWithDoctor")}
         </Button>
       )}
       <Button
@@ -132,7 +136,7 @@ export default function BulkActionsBar({
         disabled={!!bulkBusy}
         className="ml-auto text-xs text-muted-foreground hover:text-foreground"
       >
-        Clear
+        {t("common.clear")}
       </Button>
     </div>
   );

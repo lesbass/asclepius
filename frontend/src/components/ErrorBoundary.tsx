@@ -1,3 +1,4 @@
+import { tx } from "@/i18n/useT";
 import { Component, type ReactNode } from "react";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 
@@ -38,13 +39,14 @@ export class ErrorBoundary extends Component<Props, State> {
             <AlertTriangle className="h-5 w-5" />
             <h2 className="text-base font-semibold">
               {this.props.label
-                ? `Something went wrong in ${this.props.label}`
-                : "Something went wrong"}
+                ? tx("errorBoundary.somethingWentWrongIn", {
+                    label: this.props.label,
+                  })
+                : tx("errorBoundary.somethingWentWrong")}
             </h2>
           </div>
           <p className="text-sm text-muted-foreground">
-            The page failed to render. Other areas of the app should still work.
-            Try reloading the page or navigating elsewhere.
+            {tx("errorBoundary.pageFailed")}
           </p>
           <pre className="max-h-48 overflow-auto rounded bg-background/60 p-2 text-xs text-foreground/80">
             {this.state.error.message}
@@ -55,13 +57,13 @@ export class ErrorBoundary extends Component<Props, State> {
               className="inline-flex items-center gap-1 rounded-md border px-3 py-1 text-sm hover:bg-accent"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              Retry
+              {tx("common.retry")}
             </button>
             <button
               onClick={() => window.location.reload()}
               className="inline-flex items-center gap-1 rounded-md border px-3 py-1 text-sm hover:bg-accent"
             >
-              Reload page
+              {tx("errorBoundary.reloadPage")}
             </button>
           </div>
         </div>

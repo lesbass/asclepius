@@ -5,6 +5,7 @@ import Select from "@/components/ui/Select";
 import type { NormType } from "./types";
 import { AiOrb } from "@/components/ui/AiOrb";
 
+import { useTranslation } from "react-i18next";
 export interface NormalizationToolbarProps {
   normType: NormType;
   onNormTypeChange: (v: string) => void;
@@ -32,6 +33,8 @@ export default function NormalizationToolbar({
   canAutoMerge,
   itemCount,
 }: NormalizationToolbarProps) {
+  const { t } = useTranslation();
+
   // Debounce search changes so we don't re-fire the list query on every keystroke.
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
@@ -47,31 +50,39 @@ export default function NormalizationToolbar({
       <Select
         value={normType}
         onChange={(e) => onNormTypeChange(e.target.value)}
-        aria-label="Entity type"
+        aria-label={t("normalizationToolbar.entityType")}
         className="md:w-auto"
       >
-        <option value="lab_tests">Lab Tests</option>
-        <option value="specialties">Specialties</option>
-        <option value="diagnoses">Diagnoses</option>
-        <option value="medications">Medications</option>
-        <option value="doctors">Doctors</option>
-        <option value="facilities">Facilities</option>
+        <option value="lab_tests">{t("normalizationToolbar.labTests")}</option>
+        <option value="specialties">
+          {t("normalizationToolbar.specialties")}
+        </option>
+        <option value="diagnoses">{t("normalizationToolbar.diagnoses")}</option>
+        <option value="medications">
+          {t("normalizationToolbar.medications")}
+        </option>
+        <option value="doctors">{t("normalizationToolbar.doctors")}</option>
+        <option value="facilities">
+          {t("normalizationToolbar.facilities")}
+        </option>
       </Select>
       <Select
         value={normFilter || ""}
         onChange={(e) => onNormFilterChange(e.target.value || null)}
-        aria-label="Review filter"
+        aria-label={t("normalizationToolbar.reviewFilter")}
         className="md:w-auto"
       >
-        <option value="">All</option>
-        <option value="unreviewed">Unreviewed only</option>
+        <option value="">{t("common.all")}</option>
+        <option value="unreviewed">
+          {t("normalizationToolbar.unreviewedOnly")}
+        </option>
       </Select>
       <div className="relative w-full md:w-auto md:flex-1 md:min-w-[200px] md:max-w-sm">
         <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
         <Input
           value={searchInput}
           onChange={(e) => onSearchInputChange(e.target.value)}
-          placeholder="Search by name, code, or alias..."
+          placeholder={t("normalizationToolbar.searchByNameCodeOr")}
           className="pl-9 pr-9"
         />
         {searchInput && (
@@ -81,7 +92,7 @@ export default function NormalizationToolbar({
               onSearchInputChange("");
               onSearchCommit("");
             }}
-            aria-label="Clear search"
+            aria-label={t("normalizationToolbar.clearSearch")}
             className="absolute right-0 top-0 flex h-full w-9 items-center justify-center text-muted-foreground hover:text-foreground"
           >
             <X className="h-3.5 w-3.5" />
@@ -93,16 +104,21 @@ export default function NormalizationToolbar({
         onClick={onAutoMerge}
         disabled={autoMergeLoading || !canAutoMerge}
         className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-primary/40 bg-primary/10 px-3 py-2 text-sm font-medium text-primary hover:bg-primary/20 disabled:opacity-40 coarse:min-h-11 md:ml-auto md:w-auto"
-        title="Ask the AI to propose merges - you review and approve each one"
+        title={t("normalizationToolbar.askTheAiToPropose")}
       >
         {autoMergeLoading ? (
-          <AiOrb state="solving" aria-label="Proposing merges" />
+          <AiOrb
+            state="solving"
+            aria-label={t("normalizationToolbar.proposingMerges")}
+          />
         ) : (
           <Sparkles className="h-4 w-4" />
         )}
-        Auto-merge with AI
+        {t("normalizationToolbar.autoMergeWithAi")}
       </button>
-      <span className="text-xs text-muted-foreground">{itemCount} entries</span>
+      <span className="text-xs text-muted-foreground">
+        {t("normalizationToolbar.entries", { itemCount })}
+      </span>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Check, Link as LinkIcon } from "lucide-react";
 
+import { useTranslation } from "react-i18next";
 /**
  * Server-built URL respects ``share.public_base_url`` so split-host
  * setups (LAN admin + public doctor host) hand the admin the
@@ -19,6 +20,8 @@ export default function CopyLinkButton({
   token: string;
   shareUrl: string | null;
 }) {
+  const { t } = useTranslation();
+
   const [copied, setCopied] = useState(false);
   const onCopy = async () => {
     const url = buildShareUrl(token, shareUrl);
@@ -34,14 +37,16 @@ export default function CopyLinkButton({
     <button
       onClick={onCopy}
       className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs hover:bg-accent"
-      title={copied ? "Copied" : "Copy share link"}
+      title={
+        copied ? t("copyCodeButton.copied") : t("copyLinkButton.copyShareLink")
+      }
     >
       {copied ? (
         <Check className="h-3 w-3 text-success" />
       ) : (
         <LinkIcon className="h-3 w-3" />
       )}
-      {copied ? "Copied" : "Link"}
+      {copied ? t("copyCodeButton.copied") : t("linksSection.link")}
     </button>
   );
 }

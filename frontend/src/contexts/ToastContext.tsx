@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useState } from "react";
 import * as ToastPrimitive from "@radix-ui/react-toast";
 import { X } from "lucide-react";
 
+import { useT } from "@/i18n/useT";
 type ToastVariant = "default" | "success" | "error" | "warning";
 
 interface Toast {
@@ -31,6 +32,8 @@ const variantStyles: Record<ToastVariant, string> = {
 };
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
+  const t = useT();
+
   const [toasts, setToasts] = useState<Toast[]>([]);
 
   const addToast = useCallback(
@@ -39,7 +42,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       setToasts((prev) => [...prev, { id, variant: "default", ...opts }]);
       // Auto-remove after animation
       setTimeout(() => {
-        setToasts((prev) => prev.filter((t) => t.id !== id));
+        setToasts((prev) => prev.filter((tt) => tt.id !== id));
       }, 5000);
     },
     [],
@@ -49,26 +52,27 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     <ToastContext.Provider value={{ toast: addToast }}>
       <ToastPrimitive.Provider swipeDirection="right" duration={4000}>
         {children}
-        {toasts.map((t) => (
+        {toasts.map((tt) => (
           <ToastPrimitive.Root
-            key={t.id}
-            className={`group pointer-events-auto relative flex w-full items-center justify-between space-x-4 overflow-hidden rounded-md border p-4 shadow-overlay transition-all data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-right-full data-[state=open]:slide-in-from-bottom-full sm:data-[state=open]:slide-in-from-bottom-0 sm:data-[state=open]:slide-in-from-top-full ${variantStyles[t.variant]}`}
+            key={tt.id}
+            className={`group pointer-events-auto relative flex w-full items-center justify-between space-x-4 overflow-hidden rounded-md border p-4 shadow-overlay transition-all data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-right-full data-[state=open]:slide-in-from-bottom-full sm:data-[state=open]:slide-in-from-bottom-0 sm:data-[state=open]:slide-in-from-top-full ${variantStyles[tt.variant]}`}
             onOpenChange={(open) => {
-              if (!open) setToasts((prev) => prev.filter((x) => x.id !== t.id));
+              if (!open)
+                setToasts((prev) => prev.filter((x) => x.id !== tt.id));
             }}
           >
             <div className="grid gap-1">
               <ToastPrimitive.Title className="text-sm font-semibold">
-                {t.title}
+                {tt.title}
               </ToastPrimitive.Title>
-              {t.description && (
+              {tt.description && (
                 <ToastPrimitive.Description className="text-sm opacity-90">
-                  {t.description}
+                  {tt.description}
                 </ToastPrimitive.Description>
               )}
             </div>
             <ToastPrimitive.Close
-              aria-label="Dismiss"
+              aria-label={t("toastContext.dismiss")}
               className="flex items-center justify-center rounded-md p-1.5 opacity-100 transition-opacity hover:text-foreground focus:opacity-100 md:opacity-0 md:group-hover:opacity-100 coarse:min-h-11 coarse:min-w-11"
             >
               <X className="h-4 w-4" />

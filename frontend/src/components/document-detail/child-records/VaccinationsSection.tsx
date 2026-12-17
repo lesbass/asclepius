@@ -3,12 +3,15 @@ import { Section } from "@/components/document-detail/DocumentDetailHelpers";
 import Badge from "@/components/ui/Badge";
 import { useBreakpoint } from "@/hooks/useMediaQuery";
 
+import { useTranslation } from "react-i18next";
 export function VaccinationsSection({ vaccinations }: { vaccinations: any[] }) {
+  const { t } = useTranslation();
+
   const { isMobile } = useBreakpoint();
   if (!vaccinations?.length) return null;
   return (
     <Section
-      title="Vaccinations"
+      title={t("vaccinationsSection.vaccinations")}
       icon={Syringe}
       sectionId="vaccinations"
       defaultOpen={!isMobile}
@@ -25,8 +28,7 @@ export function VaccinationsSection({ vaccinations }: { vaccinations: any[] }) {
           )}
           {vax.dose_number && (
             <span className="text-muted-foreground">
-              {" "}
-              (dose {vax.dose_number})
+              {t("vaccinationsSection.dose", { dose_number: vax.dose_number })}
             </span>
           )}
         </div>

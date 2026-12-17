@@ -12,18 +12,55 @@ import {
   MedFormBadge,
 } from "@/components/document-detail/DocumentDetailHelpers";
 
+import { useTranslation } from "react-i18next";
+import { tx } from "@/i18n/useT";
 /** Schema for the medication editor: each entry binds a label to a DB
  * column. ``active_ingredient_original`` is the headline so it always
  * shows; the rest are gated on (a) having a value or (b) the user
  * having explicitly added them via the "+" menu. */
 const MED_FIELDS: Array<{ key: string; label: string }> = [
-  { key: "active_ingredient_original", label: "Active ingredient" },
-  { key: "brand_name", label: "Brand" },
-  { key: "dosage", label: "Dosage" },
-  { key: "form", label: "Form" },
-  { key: "frequency", label: "Frequency" },
-  { key: "duration", label: "Duration" },
-  { key: "quantity", label: "Quantity" },
+  {
+    key: "active_ingredient_original",
+    get label() {
+      return tx("medicationsSection.activeIngredient");
+    },
+  },
+  {
+    key: "brand_name",
+    get label() {
+      return tx("medicationsSection.brand");
+    },
+  },
+  {
+    key: "dosage",
+    get label() {
+      return tx("medicationsSection.dosage");
+    },
+  },
+  {
+    key: "form",
+    get label() {
+      return tx("medicationsSection.form");
+    },
+  },
+  {
+    key: "frequency",
+    get label() {
+      return tx("medicationsSection.frequency");
+    },
+  },
+  {
+    key: "duration",
+    get label() {
+      return tx("medicationsSection.duration");
+    },
+  },
+  {
+    key: "quantity",
+    get label() {
+      return tx("medicationsSection.quantity");
+    },
+  },
 ];
 
 function MedicationRow({
@@ -35,6 +72,8 @@ function MedicationRow({
   onUpdated: () => void;
   onDelete: () => void;
 }) {
+  const { t } = useTranslation();
+
   // Fields that have any DB value are always shown. The "+" menu only
   // surfaces the rest, and once a user picks one we keep it visible
   // even before they save anything so they can type into it.
@@ -59,14 +98,16 @@ function MedicationRow({
     <div className="space-y-1">
       <div className="flex items-center gap-2">
         <span className="text-sm font-semibold flex-1 truncate">
-          {med.active_ingredient_original || med.brand_name || "Medication"}
+          {med.active_ingredient_original ||
+            med.brand_name ||
+            t("medicationsSection.medication")}
         </span>
         <MedFormBadge form={med.form} />
         <button
           onClick={onDelete}
           className="flex flex-shrink-0 items-center justify-center rounded border p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive coarse:min-h-11 coarse:min-w-11"
-          title="Delete medication"
-          aria-label="Delete medication"
+          title={t("medicationsSection.deleteMedication")}
+          aria-label={t("medicationsSection.deleteMedication")}
         >
           <Trash2 className="h-3.5 w-3.5" />
         </button>
@@ -89,7 +130,7 @@ function MedicationRow({
             className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary"
           >
             <Plus className="h-3 w-3" />
-            Add field
+            {t("medicationsSection.addField")}
           </button>
           {pickerOpen && (
             <div className="absolute left-0 top-full z-10 mt-1 min-w-[160px] rounded-md border bg-background shadow-lg">
@@ -120,6 +161,8 @@ export function MedicationsSection({
   medications: any[];
   onUpdated?: () => void;
 }) {
+  const { t } = useTranslation();
+
   const confirm = useConfirm();
   const { toast } = useToast();
   const { isMobile } = useBreakpoint();
@@ -127,24 +170,23 @@ export function MedicationsSection({
 
   const handleDelete = async (medId: number) => {
     const ok = await confirm({
-      title: "Delete this medication?",
-      description:
-        "The medication row will be removed. The parent document is left untouched.",
+      title: t("medicationsSection.deleteThisMedication"),
+      description: t("medicationsSection.theMedicationRowWillBe"),
       variant: "destructive",
-      confirmText: "Delete",
+      confirmText: t("common.delete"),
     });
     if (!ok) return;
     try {
       await api.delete(`/medications/${medId}`);
       onUpdated?.();
     } catch {
-      toast({ title: "Failed to delete", variant: "error" });
+      toast({ title: t("labResultsEditor.failedToDelete"), variant: "error" });
     }
   };
 
   return (
     <Section
-      title="Medications"
+      title={t("medicationsSection.medications")}
       icon={Pill}
       sectionId="medications"
       defaultOpen={!isMobile}

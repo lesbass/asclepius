@@ -4,6 +4,7 @@ import NormalizationRow, {
   type NormalizationRowProps,
 } from "./NormalizationRow";
 
+import { useTranslation } from "react-i18next";
 export interface NormalizationTableProps {
   normItems: NormItem[];
   detail: any;
@@ -81,6 +82,8 @@ export default function NormalizationTable({
   onRowNewCodeChange,
   onMerge,
 }: NormalizationTableProps) {
+  const { t } = useTranslation();
+
   /** Per-item props shared by the table row (md+) and the card (below md). */
   const itemProps = (item: NormItem): NormalizationRowProps => ({
     item,
@@ -101,7 +104,10 @@ export default function NormalizationTable({
     onToggleSelect: () => onToggleSelect(item.id),
     onToggleExpand: () => onToggleExpand(item.id),
     onViewDocuments: () =>
-      onViewDocuments(item.id, item.canonical_display || item.name || `#${item.id}`),
+      onViewDocuments(
+        item.id,
+        item.canonical_display || item.name || `#${item.id}`,
+      ),
     onToggleMerge: () =>
       onSetShowMergeFor(showMergeFor === item.id ? null : item.id),
     onCancelMerge,
@@ -123,7 +129,9 @@ export default function NormalizationTable({
     onMerge: () => mergeTargetId && onMerge(item.id),
   });
 
-  const emptyLabel = searchQuery ? "No matches found" : "No entries";
+  const emptyLabel = searchQuery
+    ? t("normalizationTable.noMatchesFound")
+    : t("normalizationTable.noEntries");
 
   return (
     <>
@@ -140,17 +148,21 @@ export default function NormalizationTable({
                     selectedIds.size === normItems.length
                   }
                   onChange={onToggleSelectAll}
-                  aria-label="Select all"
+                  aria-label={t("normalizationTable.selectAll")}
                 />
               </th>
               <th className="px-2 py-2 text-left font-medium w-6"></th>
-              <th className="px-3 py-2 text-left font-medium">Code</th>
-              <th className="px-3 py-2 text-left font-medium">Display Name</th>
-              <th className="px-3 py-2 text-left font-medium whitespace-nowrap">
-                Aliases
+              <th className="px-3 py-2 text-left font-medium">
+                {t("normalizationTable.code")}
+              </th>
+              <th className="px-3 py-2 text-left font-medium">
+                {t("common.displayName")}
               </th>
               <th className="px-3 py-2 text-left font-medium whitespace-nowrap">
-                Actions
+                {t("normalizationTable.aliases")}
+              </th>
+              <th className="px-3 py-2 text-left font-medium whitespace-nowrap">
+                {t("common.actions")}
               </th>
             </tr>
           </thead>
@@ -190,10 +202,11 @@ export default function NormalizationTable({
                   type="checkbox"
                   checked={selectedIds.size === normItems.length}
                   onChange={onToggleSelectAll}
-                  aria-label="Select all"
+                  aria-label={t("normalizationTable.selectAll")}
                 />
               </span>
-              Select all ({normItems.length})
+              {t("normalizationTable.selectAll2")}
+              {normItems.length})
             </label>
             {normItems.map((item) => (
               <NormalizationCard key={item.id} {...itemProps(item)} />

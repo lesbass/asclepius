@@ -22,6 +22,7 @@ import {
 import { useBreakpoint } from "@/hooks/useMediaQuery";
 import { cn } from "@/lib/utils";
 
+import { useTranslation } from "react-i18next";
 export interface DetailActionsMenuProps {
   /** When set, the doc is linked to an imaging study: show "Imaging view"
    * and "Unlink imaging". */
@@ -76,6 +77,8 @@ export default function DetailActionsMenu({
   onReplace,
   onDelete,
 }: DetailActionsMenuProps) {
+  const { t } = useTranslation();
+
   const navigate = useNavigate();
   const { isMobile } = useBreakpoint();
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -85,17 +88,16 @@ export default function DetailActionsMenu({
       ? [
           {
             key: "imaging-view",
-            label: "Imaging view",
+            label: t("detailActionsMenu.imagingView"),
             icon: ImageIcon,
-            title: "Open the DICOM viewer for this report's imaging study",
+            title: t("detailActionsMenu.openTheDicomViewerFor"),
             onSelect: () => navigate(`/imaging/${imagingStudyId}`),
           },
           {
             key: "unlink-imaging",
-            label: "Unlink imaging",
+            label: t("detailActionsMenu.unlinkImaging"),
             icon: Unlink,
-            title:
-              "Detach this PDF from its imaging study (the PDF stays in documents)",
+            title: t("detailActionsMenu.detachThisPdfFromIts"),
             onSelect: onUnlinkImaging,
           },
         ]
@@ -104,13 +106,13 @@ export default function DetailActionsMenu({
       ? [
           {
             key: "reprocess",
-            label: "Reprocess...",
+            label: t("detailActionsMenu.reprocess"),
             icon: RefreshCw,
             onSelect: onReprocess,
           },
           {
             key: "translate",
-            label: "Translate...",
+            label: t("detailActionsMenu.translate"),
             icon: Languages,
             disabled: translateDisabled,
             title: translateDisabled ? translateDisabledReason : undefined,
@@ -120,7 +122,7 @@ export default function DetailActionsMenu({
       : []),
     {
       key: "share",
-      label: "Share with doctor...",
+      label: t("detailActionsMenu.shareWithDoctor"),
       icon: Share2,
       disabled: shareDisabled,
       title: shareDisabled ? shareDisabledReason : undefined,
@@ -128,15 +130,14 @@ export default function DetailActionsMenu({
     },
     {
       key: "replace-file",
-      label: "Replace file...",
+      label: t("detailActionsMenu.replaceFile"),
       icon: Upload,
-      title:
-        "Swap the stored file for a new one (e.g. a scan for the original PDF) — keeps the extracted data, no reprocessing",
+      title: t("detailActionsMenu.swapTheStoredFileFor"),
       onSelect: onReplace,
     },
     {
       key: "delete",
-      label: "Delete",
+      label: t("common.delete"),
       icon: Trash2,
       destructive: true,
       separated: true,
@@ -148,7 +149,7 @@ export default function DetailActionsMenu({
     return (
       <>
         <IconButton
-          label="More actions"
+          label={t("detailActionsMenu.moreActions")}
           variant="secondary"
           onClick={() => setSheetOpen(true)}
         >
@@ -157,11 +158,14 @@ export default function DetailActionsMenu({
         <Sheet
           open={sheetOpen}
           onOpenChange={setSheetOpen}
-          title="Document actions"
+          title={t("detailActionsMenu.documentActions")}
         >
           <div className="space-y-0.5 pb-1">
             {items.map((item) => (
-              <div key={item.key} className={item.separated ? "mt-1 border-t pt-1" : undefined}>
+              <div
+                key={item.key}
+                className={item.separated ? "mt-1 border-t pt-1" : undefined}
+              >
                 <button
                   type="button"
                   disabled={item.disabled}
@@ -191,7 +195,10 @@ export default function DetailActionsMenu({
   return (
     <Menu>
       <MenuTrigger asChild>
-        <IconButton label="More actions" variant="secondary">
+        <IconButton
+          label={t("detailActionsMenu.moreActions")}
+          variant="secondary"
+        >
           <MoreVertical className="h-4 w-4" />
         </IconButton>
       </MenuTrigger>

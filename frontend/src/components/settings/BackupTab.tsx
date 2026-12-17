@@ -13,6 +13,8 @@ import {
 } from "./SettingsFormHelpers";
 import { useSettings } from "@/hooks/data";
 
+import { useTranslation, Trans } from "react-i18next";
+import { tx } from "@/i18n/useT";
 type JobKind = "db" | "vault" | "full";
 type Schedule = "hourly" | "daily" | "weekly";
 type RetentionMode = "count" | "days";
@@ -36,14 +38,39 @@ type BackupFile = {
 };
 
 const SCHEDULE_OPTIONS = [
-  { value: "hourly", label: "Hourly" },
-  { value: "daily", label: "Daily" },
-  { value: "weekly", label: "Weekly" },
+  {
+    value: "hourly",
+    get label() {
+      return tx("backupTab.hourly");
+    },
+  },
+  {
+    value: "daily",
+    get label() {
+      return tx("backupTab.daily");
+    },
+  },
+  {
+    value: "weekly",
+    get label() {
+      return tx("backupTab.weekly");
+    },
+  },
 ];
 
 const RETENTION_OPTIONS = [
-  { value: "count", label: "Keep the last N backups" },
-  { value: "days", label: "Keep backups newer than N days" },
+  {
+    value: "count",
+    get label() {
+      return tx("backupTab.keepTheLastNBackups");
+    },
+  },
+  {
+    value: "days",
+    get label() {
+      return tx("backupTab.keepBackupsNewerThanN");
+    },
+  },
 ];
 
 function formatSize(bytes: number): string {
@@ -64,6 +91,8 @@ function formatWhen(iso: string | null): string {
 }
 
 export default function BackupTab() {
+  const { t } = useTranslation();
+
   const { toast } = useToast();
   const confirm = useConfirm();
   const { saving, saved, save } = useSettingsSave();
@@ -100,7 +129,7 @@ export default function BackupTab() {
   }, []);
 
   if (!state || !form)
-    return <div className="text-muted-foreground">Loading...</div>;
+    return <div className="text-muted-foreground">{t("common.loading")}</div>;
 
   const scopeOk = form.include_database || form.include_vault;
 
@@ -123,7 +152,7 @@ export default function BackupTab() {
   const saveJob = async () => {
     if (!scopeOk) {
       toast({
-        title: "Select at least one of Database or Vault",
+        title: t("backupTab.selectAtLeastOneOf"),
         variant: "error",
       });
       return;
@@ -137,7 +166,7 @@ export default function BackupTab() {
   const runNow = async () => {
     if (!scopeOk) {
       toast({
-        title: "Select at least one of Database or Vault",
+        title: t("backupTab.selectAtLeastOneOf"),
         variant: "error",
       });
       return;
@@ -145,12 +174,17 @@ export default function BackupTab() {
     setRunning(true);
     try {
       const res = await api.post("/settings/backup/run", {});
-      toast({ title: `Backup created: ${res.data.file}`, variant: "success" });
+      toast({
+        title: t("backupTab.backupCreated", { file: res.data.file }),
+        variant: "success",
+      });
       await loadFiles();
       await loadSettings();
     } catch (e: any) {
       toast({
-        title: `Backup failed: ${getErrorMessage(e, "unknown")}`,
+        title: t("backupTab.backupFailed", {
+          v0: getErrorMessage(e, "unknown"),
+        }),
         variant: "error",
       });
     }
@@ -159,8 +193,8 @@ export default function BackupTab() {
 
   const deleteFile = async (file: BackupFile) => {
     const ok = await confirm({
-      title: `Delete ${file.name}?`,
-      description: "This permanently removes the backup file from disk.",
+      title: t("backupTab.delete", { name: file.name }),
+      description: t("backupTab.thisPermanentlyRemovesTheBackup"),
       variant: "destructive",
     });
     if (!ok) return;
@@ -170,7 +204,7 @@ export default function BackupTab() {
       );
       await loadFiles();
     } catch {
-      toast({ title: "Delete failed", variant: "error" });
+      toast({ title: t("backupTab.deleteFailed"), variant: "error" });
     }
   };
 
@@ -189,7 +223,7 @@ export default function BackupTab() {
       link.remove();
       window.URL.revokeObjectURL(url);
     } catch {
-      toast({ title: "Download failed", variant: "error" });
+      toast({ title: t("backupTab.downloadFailed"), variant: "error" });
     }
   };
 
@@ -213,41 +247,46 @@ export default function BackupTab() {
       link.remove();
       window.URL.revokeObjectURL(url);
     } catch {
-      toast({ title: "Backup failed", variant: "error" });
+      toast({ title: t("backupTab.backupFailed2"), variant: "error" });
     }
     setDownloadingOneShot(false);
   };
 
   const retentionLabel =
     form.retention_mode === "count"
-      ? "Number of backups to keep"
-      : "Age limit in days";
+      ? t("backupTab.numberOfBackupsToKeep")
+      : t("backupTab.ageLimitInDays");
 
   return (
     <div className="space-y-6">
       <div className="rounded-lg border p-4">
-        <h3 className="font-medium">Scheduled backups</h3>
+        <h3 className="font-medium">{t("backupTab.scheduledBackups")}</h3>
         <p className="text-sm text-muted-foreground mt-1">
-          Files are written to <code>{state.directory}</code>. Pick what to back
-          up, how often, and a single retention strategy.
+          <Trans
+            i18nKey="backupTab.filesWrittenTo"
+            values={{ dir: state.directory }}
+            components={{ code: <code /> }}
+          />
         </p>
       </div>
 
       <SettingsForm
-        title="Backup job"
+        title={t("backupTab.backupJob")}
         saving={saving}
         saved={saved}
         onSave={saveJob}
       >
         <ToggleField
-          label="Enabled"
+          label={t("backupTab.enabled")}
           value={form.enabled}
           onChange={(v) => setForm({ ...form, enabled: v })}
-          description="When on, the scheduler runs this job in the background on the chosen interval."
+          description={t("backupTab.whenOnTheSchedulerRuns")}
         />
 
         <div className="space-y-2">
-          <span className="text-sm font-medium">What to back up</span>
+          <span className="text-sm font-medium">
+            {t("backupTab.whatToBackUp")}
+          </span>
           <div className="flex flex-col gap-2 rounded-md border bg-background p-3">
             <label className="flex items-center gap-2 text-sm coarse:min-h-11">
               <input
@@ -258,7 +297,7 @@ export default function BackupTab() {
                 }
                 className="h-4 w-4 rounded coarse:h-5 coarse:w-5"
               />
-              <span>Database (SQLite snapshot)</span>
+              <span>{t("backupTab.databaseSqliteSnapshot")}</span>
             </label>
             <label className="flex items-center gap-2 text-sm coarse:min-h-11">
               <input
@@ -269,28 +308,32 @@ export default function BackupTab() {
                 }
                 className="h-4 w-4 rounded coarse:h-5 coarse:w-5"
               />
-              <span>Vault (document files)</span>
+              <span>{t("backupTab.vaultDocumentFiles")}</span>
             </label>
           </div>
           {!scopeOk && (
-            <p className="text-xs text-destructive">Select at least one.</p>
+            <p className="text-xs text-destructive">
+              {t("backupTab.selectAtLeastOne")}
+            </p>
           )}
           <p className="text-xs text-muted-foreground">
-            Selecting both produces a single combined archive.
+            {t("backupTab.selectingBothProducesASingle")}
           </p>
         </div>
 
         <SelectField
-          label="Schedule"
+          label={t("backupTab.schedule")}
           value={form.schedule}
           onChange={(v) => setForm({ ...form, schedule: v as Schedule })}
           options={SCHEDULE_OPTIONS}
         />
 
         <div className="space-y-2 rounded-md border bg-muted/30 p-3">
-          <span className="text-sm font-medium">Retention strategy</span>
+          <span className="text-sm font-medium">
+            {t("backupTab.retentionStrategy")}
+          </span>
           <p className="text-xs text-muted-foreground">
-            Pick one strategy. The other is ignored.
+            {t("backupTab.pickOneStrategyTheOther")}
           </p>
           <div className="flex flex-col gap-2 pt-1">
             {RETENTION_OPTIONS.map((opt) => (
@@ -334,7 +377,7 @@ export default function BackupTab() {
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground pt-1">
           <span>
-            Last run:{" "}
+            {t("backupTab.lastRun")}{" "}
             <span className="font-mono">
               {formatWhen(state.last_backup_at)}
             </span>
@@ -350,7 +393,7 @@ export default function BackupTab() {
             ) : (
               <Play className="h-3 w-3" />
             )}
-            {running ? "Running..." : "Run now"}
+            {running ? t("backupTab.running") : t("backupTab.runNow")}
           </button>
         </div>
       </SettingsForm>
@@ -358,7 +401,7 @@ export default function BackupTab() {
       <div className="rounded-lg border p-4 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="font-medium">
-            Backup files
+            {t("backupTab.backupFiles")}
             {files.length > 0 && (
               <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs font-medium">
                 {files.length}
@@ -369,25 +412,30 @@ export default function BackupTab() {
             onClick={loadFiles}
             className="flex items-center gap-1 rounded-md border px-3 py-1.5 text-xs hover:bg-accent coarse:min-h-11"
           >
-            <RefreshCw className="h-3 w-3" /> Refresh
+            <RefreshCw className="h-3 w-3" /> {t("common.refresh")}
           </button>
         </div>
 
         {files.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            No backup files yet. Enable the job or click &quot;Run now&quot;
-            above.
+            {t("backupTab.noBackupFilesYetEnable")}
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="text-left text-xs text-muted-foreground">
                 <tr className="border-b">
-                  <th className="py-2 pr-2 font-medium">Name</th>
-                  <th className="py-2 pr-2 font-medium">Type</th>
-                  <th className="py-2 pr-2 font-medium">Size</th>
-                  <th className="py-2 pr-2 font-medium">Created</th>
-                  <th className="py-2 pr-2 font-medium text-right">Actions</th>
+                  <th className="py-2 pr-2 font-medium">{t("common.name")}</th>
+                  <th className="py-2 pr-2 font-medium">{t("common.type")}</th>
+                  <th className="py-2 pr-2 font-medium">
+                    {t("backupTab.size")}
+                  </th>
+                  <th className="py-2 pr-2 font-medium">
+                    {t("common.created")}
+                  </th>
+                  <th className="py-2 pr-2 font-medium text-right">
+                    {t("common.actions")}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -411,15 +459,16 @@ export default function BackupTab() {
                         <button
                           onClick={() => downloadFile(f)}
                           className="flex items-center gap-1 rounded-md border px-2 py-1 text-xs hover:bg-accent coarse:min-h-11"
-                          title="Download"
+                          title={t("backupTab.download")}
                         >
-                          <Download className="h-3 w-3" /> Download
+                          <Download className="h-3 w-3" />{" "}
+                          {t("backupTab.download")}
                         </button>
                         <button
                           onClick={() => deleteFile(f)}
-                          aria-label="Delete backup file"
+                          aria-label={t("backupTab.deleteBackupFile")}
                           className="flex items-center justify-center rounded p-1 text-muted-foreground hover:text-destructive coarse:min-h-11 coarse:min-w-11"
-                          title="Delete"
+                          title={t("common.delete")}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -434,11 +483,11 @@ export default function BackupTab() {
       </div>
 
       <div className="rounded-lg border p-4 space-y-4">
-        <h3 className="font-medium">One-shot database download</h3>
+        <h3 className="font-medium">
+          {t("backupTab.oneShotDatabaseDownload")}
+        </h3>
         <p className="text-sm text-muted-foreground">
-          Download a consistent SQLite snapshot right now, without saving it on
-          the server. Handy for ad-hoc pulls; use the scheduler above for
-          regular backups with retention.
+          {t("backupTab.downloadAConsistentSqliteSnapshot")}
         </p>
         <button
           onClick={downloadOneShot}
@@ -446,7 +495,9 @@ export default function BackupTab() {
           className="flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary-hover disabled:opacity-50 coarse:min-h-11"
         >
           <Download className="h-4 w-4" />
-          {downloadingOneShot ? "Downloading..." : "Download database backup"}
+          {downloadingOneShot
+            ? t("backupTab.downloading")
+            : t("backupTab.downloadDatabaseBackup")}
         </button>
       </div>
     </div>

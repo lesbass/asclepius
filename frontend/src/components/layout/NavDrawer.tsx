@@ -26,9 +26,10 @@ export interface NavDrawerProps {
  * destinations, not corner furniture.
  */
 export default function NavDrawer({ open, onOpenChange }: NavDrawerProps) {
+  const { t } = useTranslation();
+
   const { user, logout } = useAuth();
   const location = useLocation();
-  const { t } = useTranslation();
   const { theme, toggleTheme } = useTheme();
 
   const navLink = (item: (typeof NAV_ITEMS)[number]) => {
@@ -55,7 +56,7 @@ export default function NavDrawer({ open, onOpenChange }: NavDrawerProps) {
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
-      title="Navigation"
+      title={t("navDrawer.navigation")}
       hideTitle
       hideCloseButton
       side="left"
@@ -65,10 +66,10 @@ export default function NavDrawer({ open, onOpenChange }: NavDrawerProps) {
         <div className="flex items-center gap-3 pb-2 pt-1">
           <img
             src="/logo.svg"
-            alt="Asclepius"
+            alt={t("common.asclepius")}
             className="h-10 w-10 flex-shrink-0 rounded-lg"
           />
-          <span className="text-lg font-semibold">Asclepius</span>
+          <span className="text-lg font-semibold">{t("common.asclepius")}</span>
         </div>
 
         <nav className="flex-1 space-y-0.5 overflow-y-auto py-1">
@@ -85,14 +86,14 @@ export default function NavDrawer({ open, onOpenChange }: NavDrawerProps) {
             rel="noreferrer"
             className="text-[10px] text-muted-foreground/60 transition-colors hover:text-muted-foreground"
           >
-            Asclepius v{packageJson.version}
+            {t("navDrawer.asclepiusV", { version: packageJson.version })}
           </a>
           <div className="flex items-center gap-1">
             <IconButton
               label={
                 theme === "dark"
-                  ? "Switch to light mode"
-                  : "Switch to dark mode"
+                  ? t("navDrawer.switchToLightMode")
+                  : t("navDrawer.switchToDarkMode")
               }
               onClick={toggleTheme}
             >
@@ -103,7 +104,9 @@ export default function NavDrawer({ open, onOpenChange }: NavDrawerProps) {
               )}
             </IconButton>
             <IconButton
-              label={`Logout (${user?.display_name || user?.username || ""})`}
+              label={t("navDrawer.logout", {
+                name: user?.display_name || user?.username || "",
+              })}
               onClick={logout}
             >
               <LogOut className="h-4 w-4" />

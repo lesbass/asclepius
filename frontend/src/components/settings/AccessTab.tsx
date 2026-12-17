@@ -3,10 +3,21 @@ import OidcTab from "./OidcTab";
 import UsersTab from "./UsersTab";
 import SessionsTab from "./SessionsTab";
 
+import { tx } from "@/i18n/useT";
 const SUB_TABS = [
   { key: "oidc", label: "OIDC / SSO" },
-  { key: "users", label: "Users" },
-  { key: "sessions", label: "Sessions" },
+  {
+    key: "users",
+    get label() {
+      return tx("accessTab.users");
+    },
+  },
+  {
+    key: "sessions",
+    get label() {
+      return tx("sessionsPanel.sessions");
+    },
+  },
 ] as const;
 
 type SubTab = (typeof SUB_TABS)[number]["key"];

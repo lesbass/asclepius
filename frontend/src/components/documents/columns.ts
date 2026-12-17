@@ -1,3 +1,4 @@
+import { tx } from "@/i18n/useT";
 export type ColumnKey =
   | "type"
   | "date"
@@ -19,16 +20,67 @@ export interface ColumnDef {
 }
 
 export const COLUMNS: ColumnDef[] = [
-  { key: "type", label: "Type", defaultVisible: true, width: "14%" },
-  { key: "date", label: "Date", defaultVisible: true, width: "12%" },
-  { key: "facility", label: "Facility", defaultVisible: true, width: "22%" },
-  { key: "doctor", label: "Doctor", defaultVisible: false, width: "16%" },
-  { key: "patient", label: "Patient", defaultVisible: false, width: "14%" },
-  { key: "specialty", label: "Specialty", defaultVisible: false, width: "14%" },
-  { key: "status", label: "Status", defaultVisible: true, width: "16%" },
+  {
+    key: "type",
+    get label() {
+      return tx("common.type");
+    },
+    defaultVisible: true,
+    width: "14%",
+  },
+  {
+    key: "date",
+    get label() {
+      return tx("rowsTable.date");
+    },
+    defaultVisible: true,
+    width: "12%",
+  },
+  {
+    key: "facility",
+    get label() {
+      return tx("metadataEditor.facility");
+    },
+    defaultVisible: true,
+    width: "22%",
+  },
+  {
+    key: "doctor",
+    get label() {
+      return tx("metadataEditor.doctor");
+    },
+    defaultVisible: false,
+    width: "16%",
+  },
+  {
+    key: "patient",
+    get label() {
+      return tx("sharesPage.patient");
+    },
+    defaultVisible: false,
+    width: "14%",
+  },
+  {
+    key: "specialty",
+    get label() {
+      return tx("metadataEditor.specialty");
+    },
+    defaultVisible: false,
+    width: "14%",
+  },
+  {
+    key: "status",
+    get label() {
+      return tx("common.status");
+    },
+    defaultVisible: true,
+    width: "16%",
+  },
   {
     key: "date_added",
-    label: "Date added",
+    get label() {
+      return tx("documentsPage.dateAdded");
+    },
     defaultVisible: false,
     width: "14%",
   },
@@ -77,4 +129,4 @@ export const DOC_TYPES = [
   "medical_certificate",
   "imaging_report",
   "other",
-];
+] as const;

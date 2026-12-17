@@ -16,6 +16,7 @@ import IconButton from "@/components/ui/IconButton";
 import Input from "@/components/ui/Input";
 import type { NormItem } from "./types";
 
+import { useTranslation, Trans } from "react-i18next";
 export interface NormalizationRowProps {
   item: NormItem;
   normItems: NormItem[];
@@ -64,12 +65,14 @@ function RowActions({
   NormalizationRowProps,
   "onViewDocuments" | "onToggleMerge" | "onDelete"
 >) {
+  const { t } = useTranslation();
+
   return (
     <div className="flex gap-1">
       <IconButton
         size="sm"
         variant="secondary"
-        label="Show documents that reference this entry"
+        label={t("normalizationRow.showDocumentsThatReferenceThis")}
         onClick={onViewDocuments}
       >
         <FileText className="h-3.5 w-3.5" />
@@ -77,7 +80,7 @@ function RowActions({
       <IconButton
         size="sm"
         variant="secondary"
-        label="Merge into another entry"
+        label={t("normalizationRow.mergeIntoAnotherEntry")}
         onClick={onToggleMerge}
       >
         <GitMerge className="h-3.5 w-3.5" />
@@ -85,7 +88,7 @@ function RowActions({
       <IconButton
         size="sm"
         variant="danger"
-        label="Delete this entry"
+        label={t("normalizationRow.deleteThisEntry")}
         onClick={onDelete}
         className="border"
       >
@@ -120,19 +123,27 @@ function MergeForm({
   | "onMerge"
   | "onCancelMerge"
 >) {
+  const { t } = useTranslation();
+
   return (
     <div className="flex flex-col gap-2 text-sm">
       <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center md:gap-3">
         <span className="text-muted-foreground">
-          Merge <strong>{item.canonical_display}</strong> into:
+          <Trans
+            i18nKey="normalizationRow.mergeIntoName"
+            values={{ name: item.canonical_display }}
+            components={{ strong: <strong /> }}
+          />
         </span>
         <div className="w-full md:w-auto md:min-w-[240px] md:max-w-xs">
           <Combobox
             value={mergeTargetId === null ? null : String(mergeTargetId)}
             onChange={(v) => onMergeTargetChange(v === null ? null : Number(v))}
-            placeholder="Select target..."
-            title="Merge into..."
-            pinnedOptions={[{ value: "-1", label: "+ Create new entry..." }]}
+            placeholder={t("normalizationRow.selectTarget")}
+            title={t("normalizationRow.mergeInto")}
+            pinnedOptions={[
+              { value: "-1", label: t("batchMergeBar.createNewEntry") },
+            ]}
             options={normItems
               .filter((n) => n.id !== item.id)
               .map((n) => ({
@@ -150,26 +161,29 @@ function MergeForm({
               !mergeTargetId || (mergeTargetId === -1 && !rowNewDisplay.trim())
             }
           >
-            Merge
+            {t("normalizationRow.merge")}
           </Button>
           <Button size="sm" variant="secondary" onClick={onCancelMerge}>
-            Cancel
+            {t("common.cancel")}
           </Button>
         </div>
       </div>
       {mergeTargetId === -1 && (
         <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center md:pl-1">
           <label className="flex flex-col gap-1 text-xs text-muted-foreground md:flex-row md:items-center md:gap-1.5">
-            Name
+            {t("common.name")}
             <Input
               value={rowNewDisplay}
               onChange={(e) => onRowNewDisplayChange(e.target.value)}
-              placeholder="Display name for the new entry"
+              placeholder={t("normalizationRow.displayNameForTheNew")}
               className="md:w-64"
             />
           </label>
           <label className="flex flex-col gap-1 text-xs text-muted-foreground md:flex-row md:items-center md:gap-1.5">
-            Code <span className="text-[10px]">(optional)</span>
+            {t("normalizationRow.code")}{" "}
+            <span className="text-[10px]">
+              {t("normalizationRow.optional")}
+            </span>
             <Input
               value={rowNewCode}
               onChange={(e) => onRowNewCodeChange(e.target.value)}
@@ -225,15 +239,19 @@ function ExpandedDetail({
   | "onDeleteAlias"
   | "onConfirmAll"
 >) {
+  const { t } = useTranslation();
+
   return (
     <div className="space-y-4 max-w-2xl">
       {/* Canonical Entry */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <h4 className="text-sm font-medium">Canonical Entry</h4>
+          <h4 className="text-sm font-medium">
+            {t("normalizationRow.canonicalEntry")}
+          </h4>
           {!editing && (
             <Button size="sm" variant="secondary" onClick={onStartEdit}>
-              <Edit3 className="h-3 w-3" /> Edit
+              <Edit3 className="h-3 w-3" /> {t("common.edit")}
             </Button>
           )}
         </div>
@@ -241,7 +259,9 @@ function ExpandedDetail({
           <div className="grid gap-2">
             <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
               <label className="space-y-1">
-                <span className="text-xs text-muted-foreground">Code</span>
+                <span className="text-xs text-muted-foreground">
+                  {t("normalizationRow.code")}
+                </span>
                 <Input
                   value={editCode}
                   onChange={(e) => onEditCodeChange(e.target.value)}
@@ -250,7 +270,7 @@ function ExpandedDetail({
               </label>
               <label className="space-y-1">
                 <span className="text-xs text-muted-foreground">
-                  Display Name
+                  {t("common.displayName")}
                 </span>
                 <Input
                   value={editDisplay}
@@ -260,28 +280,28 @@ function ExpandedDetail({
             </div>
             <div className="flex gap-2">
               <Button size="sm" onClick={onSaveEdit}>
-                <Save className="h-3 w-3" /> Save
+                <Save className="h-3 w-3" /> {t("common.save")}
               </Button>
               <Button size="sm" variant="secondary" onClick={onCancelEdit}>
-                Cancel
+                {t("common.cancel")}
               </Button>
             </div>
             {saveError && (
               <p className="text-xs text-destructive">
-                Save failed: {saveError}
+                {t("normalizationRow.saveFailed", { saveError })}
               </p>
             )}
           </div>
         ) : (
           <div className="flex flex-col gap-1 text-sm md:flex-row md:gap-4">
             <span className="text-muted-foreground">
-              Code:{" "}
+              {t("normalizationRow.codeLabel")}{" "}
               <span className="font-mono text-foreground">
                 {detail.canonical_code}
               </span>
             </span>
             <span className="text-muted-foreground">
-              Name:{" "}
+              {t("normalizationRow.name")}{" "}
               <span className="font-medium text-foreground">
                 {detail.canonical_display}
               </span>
@@ -294,10 +314,14 @@ function ExpandedDetail({
       <div className="space-y-2">
         <div className="flex items-center justify-between gap-2">
           <h4 className="text-sm font-medium">
-            Aliases ({detail.aliases?.length || 0})
+            {t("normalizationRow.aliasesCount", {
+              count: detail.aliases?.length || 0,
+            })}
             {(item.unreviewed_count ?? 0) > 0 && (
               <Badge variant="warning" size="sm" className="ml-2">
-                {item.unreviewed_count} unreviewed
+                {t("normalizationRow.unreviewed", {
+                  unreviewed_count: item.unreviewed_count ?? 0,
+                })}
               </Badge>
             )}
           </h4>
@@ -305,9 +329,9 @@ function ExpandedDetail({
             <Button
               size="sm"
               onClick={onConfirmAll}
-              title="Accept every auto-mapped alias listed below as correct"
+              title={t("normalizationRow.acceptEveryAutoMappedAlias")}
             >
-              <Check className="h-3 w-3" /> Confirm all
+              <Check className="h-3 w-3" /> {t("normalizationRow.confirmAll")}
             </Button>
           )}
         </div>
@@ -326,15 +350,19 @@ function ExpandedDetail({
                     </span>
                   )}
                   {a.auto_mapped === 1 && (
-                    <Badge variant="warning" size="sm" className="flex-shrink-0">
-                      auto
+                    <Badge
+                      variant="warning"
+                      size="sm"
+                      className="flex-shrink-0"
+                    >
+                      {t("normalizationRow.auto")}
                     </Badge>
                   )}
                 </div>
                 <IconButton
                   size="sm"
                   variant="danger"
-                  label="Delete alias"
+                  label={t("normalizationRow.deleteAlias")}
                   onClick={() => onDeleteAlias(a.id)}
                   className="ml-2 flex-shrink-0"
                 >
@@ -344,21 +372,27 @@ function ExpandedDetail({
             ))}
           </div>
         ) : (
-          <p className="text-xs text-muted-foreground">No aliases yet.</p>
+          <p className="text-xs text-muted-foreground">
+            {t("normalizationRow.noAliasesYet")}
+          </p>
         )}
 
         <div className="flex flex-wrap gap-2 items-end">
           <label className="space-y-1 w-full md:w-auto md:flex-1">
-            <span className="text-xs text-muted-foreground">New alias</span>
+            <span className="text-xs text-muted-foreground">
+              {t("normalizationRow.newAlias")}
+            </span>
             <Input
               value={newAlias}
               onChange={(e) => onNewAliasChange(e.target.value)}
-              placeholder="e.g. Emocromo, CBC, ..."
+              placeholder={t("normalizationRow.eGEmocromoCbc")}
               onKeyDown={(e) => e.key === "Enter" && onAddAlias()}
             />
           </label>
           <label className="space-y-1 w-24 flex-1 md:flex-none md:w-20">
-            <span className="text-xs text-muted-foreground">Lang</span>
+            <span className="text-xs text-muted-foreground">
+              {t("normalizationRow.lang")}
+            </span>
             <Input
               value={newAliasLang}
               onChange={(e) => onNewAliasLangChange(e.target.value)}
@@ -367,7 +401,7 @@ function ExpandedDetail({
             />
           </label>
           <Button size="sm" onClick={onAddAlias} disabled={!newAlias.trim()}>
-            <Plus className="h-3 w-3" /> Add
+            <Plus className="h-3 w-3" /> {t("normalizationRow.add")}
           </Button>
         </div>
       </div>
@@ -377,6 +411,8 @@ function ExpandedDetail({
 
 /** Table presentation (md and up). */
 export default function NormalizationRow(props: NormalizationRowProps) {
+  const { t } = useTranslation();
+
   const {
     item,
     detail,
@@ -402,7 +438,9 @@ export default function NormalizationRow(props: NormalizationRowProps) {
               type="checkbox"
               checked={selected}
               onChange={onToggleSelect}
-              aria-label={`Select ${item.canonical_display || item.id}`}
+              aria-label={t("documentTable.select", {
+                v0: item.canonical_display || item.id,
+              })}
             />
           </label>
         </td>
@@ -424,10 +462,12 @@ export default function NormalizationRow(props: NormalizationRowProps) {
           {item.canonical_display}
         </td>
         <td className="px-3 py-1.5 text-muted-foreground whitespace-nowrap">
-          {item.alias_count || 0} aliases
+          {t("normalizationRow.aliases", { count: item.alias_count || 0 })}
           {(item.unreviewed_count ?? 0) > 0 && (
             <Badge variant="warning" size="sm" className="ml-1.5">
-              {item.unreviewed_count} unreviewed
+              {t("normalizationRow.unreviewed", {
+                unreviewed_count: item.unreviewed_count ?? 0,
+              })}
             </Badge>
           )}
         </td>
@@ -474,6 +514,8 @@ export default function NormalizationRow(props: NormalizationRowProps) {
  *  tapping the header expands the same detail content, the checkbox feeds
  *  the batch-merge selection, and the action buttons match the table's. */
 export function NormalizationCard(props: NormalizationRowProps) {
+  const { t } = useTranslation();
+
   const {
     item,
     detail,
@@ -501,7 +543,9 @@ export function NormalizationCard(props: NormalizationRowProps) {
             type="checkbox"
             checked={selected}
             onChange={onToggleSelect}
-            aria-label={`Select ${item.canonical_display || item.id}`}
+            aria-label={t("documentTable.select", {
+              v0: item.canonical_display || item.id,
+            })}
           />
         </label>
         <div className="min-w-0 flex-1">
@@ -512,10 +556,14 @@ export function NormalizationCard(props: NormalizationRowProps) {
             </div>
           )}
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
-            <Badge size="sm">{item.alias_count || 0} aliases</Badge>
+            <Badge size="sm">
+              {t("normalizationRow.aliases", { count: item.alias_count || 0 })}
+            </Badge>
             {(item.unreviewed_count ?? 0) > 0 && (
               <Badge variant="warning" size="sm">
-                {item.unreviewed_count} unreviewed
+                {t("normalizationRow.unreviewed", {
+                  unreviewed_count: item.unreviewed_count ?? 0,
+                })}
               </Badge>
             )}
           </div>

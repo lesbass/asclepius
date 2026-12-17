@@ -1,3 +1,4 @@
+import { formatDocType } from "@/lib/utils";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import api from "@/api/client";
@@ -6,7 +7,10 @@ import { Search, FileText } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 
+import { useTranslation } from "react-i18next";
 export default function SearchPage() {
+  const { t } = useTranslation();
+
   const { selectedPatient } = usePatient();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<any[]>([]);
@@ -34,19 +38,19 @@ export default function SearchPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && doSearch()}
-            placeholder="Search across all documents, lab results, and notes..."
+            placeholder={t("searchPage.searchAcrossAllDocumentsLab")}
             className="pl-9"
             autoFocus
           />
         </div>
         <Button size="md" className="h-10" onClick={doSearch}>
-          Search
+          {t("common.search")}
         </Button>
       </div>
 
       {searched && (
         <p className="text-sm text-muted-foreground">
-          {total} result{total !== 1 ? "s" : ""} found
+          {t("searchPage.resultFound", { count: total })}
         </p>
       )}
 
@@ -62,8 +66,9 @@ export default function SearchPage() {
               <span className="font-medium">{doc.original_filename}</span>
             </div>
             <p className="mt-1 text-sm text-muted-foreground">
-              {doc.doc_type?.replace(/_/g, " ")} | {doc.event_date || "no date"}{" "}
-              | {doc.patient_name || "Unclassified"}
+              {formatDocType(doc.doc_type)} |{" "}
+              {doc.event_date || t("linksSection.noDate")} |{" "}
+              {doc.patient_name || t("nav.unclassified")}
             </p>
             {doc.ocr_text && (
               <p className="mt-1 text-xs text-muted-foreground line-clamp-2">

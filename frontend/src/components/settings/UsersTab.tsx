@@ -12,6 +12,7 @@ import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 import Badge, { type BadgeVariant } from "@/components/ui/Badge";
 
+import { useTranslation } from "react-i18next";
 interface Patient {
   id: number;
   display_name: string;
@@ -25,6 +26,8 @@ interface Grant {
 }
 
 export default function UsersTab() {
+  const { t } = useTranslation();
+
   const confirm = useConfirm();
   const { toast } = useToast();
   const [users, setUsers] = useState<any[]>([]);
@@ -84,12 +87,9 @@ export default function UsersTab() {
     return (
       <div className="rounded-md border border-dashed p-6 text-sm text-muted-foreground">
         <p className="font-medium text-foreground mb-1">
-          Admin access required
+          {t("usersTab.adminAccessRequired")}
         </p>
-        <p>
-          Only administrators can list and manage users. Sign in as an admin (or
-          ask one to grant you the admin role) to use this page.
-        </p>
+        <p>{t("usersTab.onlyAdministratorsCanListAnd")}</p>
       </div>
     );
   }
@@ -120,9 +120,8 @@ export default function UsersTab() {
 
   const deleteUser = async (id: number) => {
     const ok = await confirm({
-      title: "Delete this user?",
-      description:
-        "The user's login will be removed and their patient-access grants revoked. Documents they uploaded stay.",
+      title: t("usersTab.deleteThisUser"),
+      description: t("usersTab.theUserSLoginWill"),
       variant: "destructive",
     });
     if (!ok) return;
@@ -154,7 +153,7 @@ export default function UsersTab() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-medium">User Management</h3>
+        <h3 className="font-medium">{t("usersTab.userManagement")}</h3>
         <div className="flex flex-wrap gap-2">
           <Button
             variant="secondary"
@@ -164,10 +163,10 @@ export default function UsersTab() {
             }}
           >
             <ScrollText className="h-4 w-4" />
-            {showAudit ? "Hide Audit Log" : "Audit Log"}
+            {showAudit ? t("usersTab.hideAuditLog") : t("usersTab.auditLog")}
           </Button>
           <Button onClick={() => setShowCreate(!showCreate)}>
-            <Plus className="h-4 w-4" /> Add User
+            <Plus className="h-4 w-4" /> {t("usersTab.addUser")}
           </Button>
         </div>
       </div>
@@ -180,7 +179,7 @@ export default function UsersTab() {
             data-1p-ignore
             data-lpignore="true"
             data-bwignore="true"
-            placeholder="Username"
+            placeholder={t("common.username")}
             value={newUser.username}
             onChange={(e) =>
               setNewUser({ ...newUser, username: e.target.value })
@@ -192,7 +191,7 @@ export default function UsersTab() {
             data-1p-ignore
             data-lpignore="true"
             data-bwignore="true"
-            placeholder="Password"
+            placeholder={t("common.password")}
             value={newUser.password}
             onChange={(e) =>
               setNewUser({ ...newUser, password: e.target.value })
@@ -200,7 +199,7 @@ export default function UsersTab() {
           />
           <Input
             type="text"
-            placeholder="Display Name"
+            placeholder={t("common.displayName")}
             value={newUser.display_name}
             onChange={(e) =>
               setNewUser({ ...newUser, display_name: e.target.value })
@@ -210,25 +209,26 @@ export default function UsersTab() {
             value={newUser.role}
             onChange={(e) => setNewUser({ ...newUser, role: e.target.value })}
           >
-            <option value="admin">Admin</option>
-            <option value="editor">Editor</option>
-            <option value="viewer">Viewer</option>
+            <option value="admin">{t("usersTab.admin")}</option>
+            <option value="editor">{t("usersTab.editor")}</option>
+            <option value="viewer">{t("usersTab.viewer")}</option>
           </Select>
-          <Button onClick={createUser}>Create</Button>
+          <Button onClick={createUser}>{t("usersTab.create")}</Button>
         </div>
       )}
 
       <div className="text-xs text-muted-foreground space-y-1">
         <p>
-          <strong>Admin:</strong> Full access — settings, user management, all
-          patients.
+          <strong>{t("usersTab.admin2")}</strong>{" "}
+          {t("usersTab.fullAccessSettingsUserManagement")}
         </p>
         <p>
-          <strong>Editor:</strong> Can view/edit documents and patients they
-          have access to.
+          <strong>{t("usersTab.editor2")}</strong>{" "}
+          {t("usersTab.canViewEditDocumentsAnd")}
         </p>
         <p>
-          <strong>Viewer:</strong> Read-only access to assigned patients.
+          <strong>{t("usersTab.viewer2")}</strong>{" "}
+          {t("usersTab.readOnlyAccessToAssigned")}
         </p>
       </div>
 
@@ -237,12 +237,20 @@ export default function UsersTab() {
         <table className="w-full text-sm">
           <thead className="border-b bg-muted/50">
             <tr>
-              <th className="px-4 py-2 text-left font-medium">Username</th>
-              <th className="px-4 py-2 text-left font-medium">Display Name</th>
-              <th className="px-4 py-2 text-left font-medium">Role</th>
-              <th className="px-4 py-2 text-left font-medium">Created</th>
               <th className="px-4 py-2 text-left font-medium">
-                Patient Access
+                {t("common.username")}
+              </th>
+              <th className="px-4 py-2 text-left font-medium">
+                {t("common.displayName")}
+              </th>
+              <th className="px-4 py-2 text-left font-medium">
+                {t("usersTab.role")}
+              </th>
+              <th className="px-4 py-2 text-left font-medium">
+                {t("common.created")}
+              </th>
+              <th className="px-4 py-2 text-left font-medium">
+                {t("usersTab.patientAccess")}
               </th>
               <th className="px-4 py-2 text-left font-medium"></th>
             </tr>
@@ -263,11 +271,11 @@ export default function UsersTab() {
                         value={u.role || "editor"}
                         onChange={(e) => updateRole(u.id, e.target.value)}
                         className="rounded-md border bg-background px-2 py-1 text-xs text-foreground"
-                        title="Change role"
+                        title={t("usersTab.changeRole")}
                       >
-                        <option value="admin">Admin</option>
-                        <option value="editor">Editor</option>
-                        <option value="viewer">Viewer</option>
+                        <option value="admin">{t("usersTab.admin")}</option>
+                        <option value="editor">{t("usersTab.editor")}</option>
+                        <option value="viewer">{t("usersTab.viewer")}</option>
                       </select>
                     </div>
                   </td>
@@ -281,13 +289,13 @@ export default function UsersTab() {
                         onClick={() => setAccessForUser(u.id)}
                         className="flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs hover:bg-accent"
                       >
-                        <UserCog className="h-3 w-3" /> Manage
+                        <UserCog className="h-3 w-3" /> {t("usersTab.manage")}
                       </button>
                     </div>
                   </td>
                   <td className="px-4 py-2">
                     <IconButton
-                      label="Delete user"
+                      label={t("usersTab.deleteUser")}
                       variant="danger"
                       size="sm"
                       onClick={() => deleteUser(u.id)}
@@ -316,7 +324,9 @@ export default function UsersTab() {
                   <p className="truncate text-xs text-muted-foreground">
                     @{u.username}
                     {u.created_at
-                      ? ` · created ${u.created_at.split("T")[0]}`
+                      ? t("usersTab.created", {
+                          date: u.created_at.split("T")[0],
+                        })
                       : ""}
                   </p>
                 </div>
@@ -334,21 +344,21 @@ export default function UsersTab() {
                 <Select
                   value={u.role || "editor"}
                   onChange={(e) => updateRole(u.id, e.target.value)}
-                  title="Change role"
+                  title={t("usersTab.changeRole")}
                   className="h-9 w-auto min-w-[6.5rem] flex-none"
                 >
-                  <option value="admin">Admin</option>
-                  <option value="editor">Editor</option>
-                  <option value="viewer">Viewer</option>
+                  <option value="admin">{t("usersTab.admin")}</option>
+                  <option value="editor">{t("usersTab.editor")}</option>
+                  <option value="viewer">{t("usersTab.viewer")}</option>
                 </Select>
                 <Button
                   variant="secondary"
                   onClick={() => setAccessForUser(u.id)}
                 >
-                  <UserCog className="h-4 w-4" /> Manage access
+                  <UserCog className="h-4 w-4" /> {t("usersTab.manageAccess")}
                 </Button>
                 <IconButton
-                  label="Delete user"
+                  label={t("usersTab.deleteUser")}
                   variant="danger"
                   className="ml-auto"
                   onClick={() => deleteUser(u.id)}
@@ -380,9 +390,9 @@ export default function UsersTab() {
       {showAudit && (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="font-medium">Audit Log</h3>
+            <h3 className="font-medium">{t("usersTab.auditLog")}</h3>
             <span className="text-xs text-muted-foreground">
-              {auditTotal} total entries
+              {t("usersTab.totalEntries", { auditTotal })}
             </span>
           </div>
           <div className="rounded-lg border max-h-[400px] overflow-y-auto">
@@ -390,11 +400,21 @@ export default function UsersTab() {
             <table className="hidden w-full text-xs md:table">
               <thead className="border-b bg-muted/50 sticky top-0">
                 <tr>
-                  <th className="px-3 py-2 text-left font-medium">Time</th>
-                  <th className="px-3 py-2 text-left font-medium">User</th>
-                  <th className="px-3 py-2 text-left font-medium">Action</th>
-                  <th className="px-3 py-2 text-left font-medium">Resource</th>
-                  <th className="px-3 py-2 text-left font-medium">Details</th>
+                  <th className="px-3 py-2 text-left font-medium">
+                    {t("usersTab.time")}
+                  </th>
+                  <th className="px-3 py-2 text-left font-medium">
+                    {t("usersTab.user")}
+                  </th>
+                  <th className="px-3 py-2 text-left font-medium">
+                    {t("usersTab.action")}
+                  </th>
+                  <th className="px-3 py-2 text-left font-medium">
+                    {t("usersTab.resource")}
+                  </th>
+                  <th className="px-3 py-2 text-left font-medium">
+                    {t("common.details")}
+                  </th>
                   <th className="px-3 py-2 text-left font-medium">IP</th>
                 </tr>
               </thead>
@@ -405,7 +425,7 @@ export default function UsersTab() {
                       colSpan={6}
                       className="p-4 text-center text-muted-foreground"
                     >
-                      No audit log entries
+                      {t("usersTab.noAuditLogEntries")}
                     </td>
                   </tr>
                 ) : (
@@ -442,7 +462,7 @@ export default function UsersTab() {
             <ul className="divide-y md:hidden">
               {auditLog.length === 0 ? (
                 <li className="p-4 text-center text-sm text-muted-foreground">
-                  No audit log entries
+                  {t("usersTab.noAuditLogEntries")}
                 </li>
               ) : (
                 auditLog.map((entry) => (
@@ -490,16 +510,20 @@ function GrantChips({
   role?: string;
   userGrants: Grant[];
 }) {
+  const { t } = useTranslation();
+
   if (role === "admin") {
     return (
       <span className="text-xs italic text-muted-foreground">
-        all patients (admin)
+        {t("usersTab.allPatientsAdmin")}
       </span>
     );
   }
   if (userGrants.length === 0) {
     return (
-      <span className="text-xs italic text-muted-foreground">no access</span>
+      <span className="text-xs italic text-muted-foreground">
+        {t("usersTab.noAccess")}
+      </span>
     );
   }
   return (
@@ -515,7 +539,7 @@ function GrantChips({
       ))}
       {userGrants.length > 3 && (
         <span className="text-xs text-muted-foreground">
-          +{userGrants.length - 3} more
+          {t("usersTab.more", { v0: userGrants.length - 3 })}
         </span>
       )}
     </>
@@ -545,6 +569,8 @@ function AccessModal({
   onSaved,
   toast,
 }: AccessModalProps) {
+  const { t } = useTranslation();
+
   // patient_id → role (undefined means no access)
   const initialMap = useMemo(
     () =>
@@ -622,8 +648,11 @@ function AccessModal({
       const failed = results.filter((r) => r.status === "rejected").length;
       if (failed > 0) {
         toast({
-          title: "Some changes failed",
-          description: `${failed} of ${results.length} access updates did not apply.`,
+          title: t("usersTab.someChangesFailed"),
+          description: t("usersTab.ofAccessUpdatesDidNot", {
+            failed,
+            count: results.length,
+          }),
           variant: "error",
         });
       }
@@ -639,7 +668,7 @@ function AccessModal({
       await onSaved(updated);
     } catch (err: any) {
       toast({
-        title: "Save failed",
+        title: t("usersTab.saveFailed"),
         description: getErrorMessage(err, ""),
         variant: "error",
       });
@@ -669,20 +698,15 @@ function AccessModal({
       onOpenChange={(o) => {
         if (!o) onClose();
       }}
-      title="Patient access"
-      description={
-        <>
-          for{" "}
-          <span className="font-medium">
-            {user.display_name || user.username}
-          </span>{" "}
-          (@{user.username})
-        </>
-      }
+      title={t("usersTab.patientAccess2")}
+      description={t("usersTab.forUser", {
+        name: user.display_name || user.username,
+        username: user.username,
+      })}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button
             onClick={save}
@@ -690,87 +714,96 @@ function AccessModal({
             className="px-4 py-1.5 disabled:opacity-50"
           >
             {saving
-              ? "Saving..."
+              ? t("labResultsEditor.saving")
               : changeCount === 0
-                ? "No changes"
-                : `Apply ${changeCount} change${changeCount === 1 ? "" : "s"}`}
+                ? t("usersTab.noChanges")
+                : t("usersTab.applyChange", {
+                    count: changeCount,
+                  })}
           </Button>
         </>
       }
     >
-        <div className="border-b pb-3 space-y-2">
-          <Input
-            type="text"
-            placeholder="Filter patients..."
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-          />
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <button
-              onClick={toggleAllVisible}
-              className="inline-flex items-center hover:text-foreground coarse:min-h-11"
-            >
-              {allVisibleSelected ? "Clear visible" : "Select all visible"}
-            </button>
-            <span>
-              {Object.keys(selection).length} selected
-              {changeCount > 0 && (
-                <span className="ml-2 text-primary">
-                  • {changeCount} change{changeCount === 1 ? "" : "s"}
-                </span>
-              )}
-            </span>
-          </div>
+      <div className="border-b pb-3 space-y-2">
+        <Input
+          type="text"
+          placeholder={t("usersTab.filterPatients")}
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+        />
+        <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <button
+            onClick={toggleAllVisible}
+            className="inline-flex items-center hover:text-foreground coarse:min-h-11"
+          >
+            {allVisibleSelected
+              ? t("usersTab.clearVisible")
+              : t("usersTab.selectAllVisible")}
+          </button>
+          <span>
+            {t("usersTab.selectedCount", {
+              count: Object.keys(selection).length,
+            })}
+            {changeCount > 0 && (
+              <span className="ml-2 text-primary">
+                {t("usersTab.change", {
+                  count: changeCount,
+                })}
+              </span>
+            )}
+          </span>
         </div>
+      </div>
 
-        <div>
-          {patients.length === 0 ? (
-            <div className="p-6 text-center text-sm text-muted-foreground">
-              No patients exist yet.
-            </div>
-          ) : filtered.length === 0 ? (
-            <div className="p-6 text-center text-sm text-muted-foreground">
-              No patients match "{filter}".
-            </div>
-          ) : (
-            <ul className="divide-y">
-              {filtered.map((p) => {
-                const checked = p.id in selection;
-                return (
-                  <li
-                    key={p.id}
-                    className={`flex items-center gap-3 px-3 py-2 ${checked ? "bg-primary/5" : ""}`}
-                  >
-                    <label className="flex min-w-0 flex-1 items-center gap-2 cursor-pointer coarse:min-h-11">
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggle(p.id)}
-                        className="h-4 w-4 coarse:h-5 coarse:w-5"
-                      />
-                      <span className="text-sm">{p.display_name}</span>
-                      {initialMap[p.id] && (
-                        <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
-                          <Check className="h-3 w-3 text-primary" /> current
-                        </span>
-                      )}
-                    </label>
-                    {checked && (
-                      <select
-                        value={selection[p.id]}
-                        onChange={(e) => setRole(p.id, e.target.value)}
-                        className="rounded-md border bg-background px-2 py-0.5 text-xs coarse:min-h-11"
-                      >
-                        <option value="viewer">viewer</option>
-                        <option value="owner">owner</option>
-                      </select>
+      <div>
+        {patients.length === 0 ? (
+          <div className="p-6 text-center text-sm text-muted-foreground">
+            {t("usersTab.noPatientsExistYet")}
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="p-6 text-center text-sm text-muted-foreground">
+            {t("usersTab.noPatientsMatch", { filter })}
+          </div>
+        ) : (
+          <ul className="divide-y">
+            {filtered.map((p) => {
+              const checked = p.id in selection;
+              return (
+                <li
+                  key={p.id}
+                  className={`flex items-center gap-3 px-3 py-2 ${checked ? "bg-primary/5" : ""}`}
+                >
+                  <label className="flex min-w-0 flex-1 items-center gap-2 cursor-pointer coarse:min-h-11">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggle(p.id)}
+                      className="h-4 w-4 coarse:h-5 coarse:w-5"
+                    />
+                    <span className="text-sm">{p.display_name}</span>
+                    {initialMap[p.id] && (
+                      <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
+                        <Check className="h-3 w-3 text-primary" />{" "}
+                        {t("usersTab.current")}
+                      </span>
                     )}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
+                  </label>
+                  {checked && (
+                    <select
+                      value={selection[p.id]}
+                      onChange={(e) => setRole(p.id, e.target.value)}
+                      className="rounded-md border bg-background px-2 py-0.5 text-xs coarse:min-h-11"
+                    >
+                      <option value="viewer">{t("usersTab.viewer3")}</option>
+                      <option value="owner">{t("usersTab.owner")}</option>
+                    </select>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
     </Sheet>
   );
 }

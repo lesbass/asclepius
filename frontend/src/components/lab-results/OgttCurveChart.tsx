@@ -10,6 +10,7 @@ import {
 } from "recharts";
 import { parseOgttMinutes } from "@/lib/ogtt";
 
+import { useTranslation } from "react-i18next";
 interface LabRow {
   id: number;
   value: number | null;
@@ -29,6 +30,8 @@ interface LabRow {
  * Drawn as dashed reference lines for orientation.
  */
 export default function OgttCurveChart({ rows }: { rows: LabRow[] }) {
+  const { t } = useTranslation();
+
   const points = rows
     .map((r) => {
       const minutes = parseOgttMinutes(r.test_name_original);
@@ -56,7 +59,7 @@ export default function OgttCurveChart({ rows }: { rows: LabRow[] }) {
   if (data.length < 2) {
     return (
       <div className="rounded-md border bg-muted/20 p-4 text-sm text-muted-foreground">
-        Not enough parseable glucose readings to plot a curve.
+        {t("ogttCurveChart.notEnoughParseableGlucoseReadings")}
       </div>
     );
   }
@@ -66,7 +69,10 @@ export default function OgttCurveChart({ rows }: { rows: LabRow[] }) {
   return (
     <div className="rounded-md border bg-background p-2 sm:p-3">
       <div className="mb-2 text-xs font-medium text-muted-foreground">
-        Glucose curve (OGTT) — {data.length} points · unit {unit}
+        {t("ogttCurveChart.glucoseCurveOgttPointsUnit", {
+          count: data.length,
+          unit,
+        })}
       </div>
       <div style={{ width: "100%", height: 260 }}>
         <ResponsiveContainer>
@@ -121,7 +127,7 @@ export default function OgttCurveChart({ rows }: { rows: LabRow[] }) {
                   stroke="#ef4444"
                   strokeDasharray="4 3"
                   label={{
-                    value: "Diabetes 200",
+                    value: t("ogttCurveChart.diabetes200"),
                     position: "right",
                     fontSize: 10,
                     fill: "#ef4444",

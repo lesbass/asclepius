@@ -23,7 +23,10 @@ import { TrendChartPanel } from "@/pages/lab-results/TrendChartPanel";
 import { OrphanReviewModal } from "@/pages/lab-results/OrphanReviewModal";
 import { RowsTable } from "@/pages/lab-results/RowsTable";
 
+import { useTranslation } from "react-i18next";
 export default function LabResultsPage() {
+  const { t } = useTranslation();
+
   const { selectedPatient } = usePatient();
   const confirm = useConfirm();
   const { toast } = useToast();
@@ -119,9 +122,9 @@ export default function LabResultsPage() {
       setEditVals({});
       await load();
     } catch (err: any) {
-      const d = getErrorMessage(err, "Save failed");
+      const d = getErrorMessage(err, t("usersTab.saveFailed"));
       toast({
-        title: "Save failed",
+        title: t("usersTab.saveFailed"),
         description: typeof d === "string" ? d : JSON.stringify(d),
         variant: "error",
       });
@@ -131,7 +134,7 @@ export default function LabResultsPage() {
 
   const deleteRow = async (row: LabRow) => {
     const ok = await confirm({
-      title: "Delete this lab result?",
+      title: t("labResultsEditor.deleteThisLabResult"),
       description: `${row.test_name_canonical || row.test_name_original}${row.value != null ? ` = ${row.value}${row.unit ? " " + row.unit : ""}` : ""} on ${row.test_date || "unknown date"} will be removed. The source document is untouched.`,
       variant: "destructive",
     });
@@ -140,9 +143,9 @@ export default function LabResultsPage() {
       await api.delete(`/lab-results/${row.id}`);
       await load();
     } catch (err: any) {
-      const d = getErrorMessage(err, "Delete failed");
+      const d = getErrorMessage(err, t("backupTab.deleteFailed"));
       toast({
-        title: "Delete failed",
+        title: t("backupTab.deleteFailed"),
         description: typeof d === "string" ? d : JSON.stringify(d),
         variant: "error",
       });
@@ -155,9 +158,9 @@ export default function LabResultsPage() {
       await api.delete(`/lab-results/${row.id}`);
       setOrphans((prev) => prev.filter((o) => o.id !== row.id));
     } catch (err: any) {
-      const d = getErrorMessage(err, "Delete failed");
+      const d = getErrorMessage(err, t("backupTab.deleteFailed"));
       toast({
-        title: "Delete failed",
+        title: t("backupTab.deleteFailed"),
         description: typeof d === "string" ? d : JSON.stringify(d),
         variant: "error",
       });
@@ -167,11 +170,12 @@ export default function LabResultsPage() {
 
   const deleteAllOrphans = async () => {
     const ok = await confirm({
-      title: `Delete ${orphans.length} orphan lab result${orphans.length === 1 ? "" : "s"}?`,
-      description:
-        "These results reference documents that no longer exist. Removing them keeps the list clean — the non-existent source documents are already gone.",
+      title: t("labResultsPage.deleteOrphanLabResult", {
+        count: orphans.length,
+      }),
+      description: t("labResultsPage.theseResultsReferenceDocumentsThat"),
       variant: "destructive",
-      confirmText: "Delete all",
+      confirmText: t("labResultsPage.deleteAll"),
     });
     if (!ok) return;
     setOrphanBusy("all");
@@ -189,7 +193,9 @@ export default function LabResultsPage() {
     await load();
     if (failed.length) {
       toast({
-        title: `${failed.length} orphan(s) failed to delete`,
+        title: t("labResultsPage.orphanSFailedToDelete", {
+          count: failed.length,
+        }),
         description: failed.join(", "),
         variant: "error",
       });
@@ -200,7 +206,7 @@ export default function LabResultsPage() {
     return (
       <div className="flex flex-col items-center gap-2 py-12 text-muted-foreground">
         <TestTube className="h-8 w-8" />
-        <p>Select a patient to view lab results</p>
+        <p>{t("labResultsPage.selectAPatientToView")}</p>
       </div>
     );
   }
@@ -213,8 +219,9 @@ export default function LabResultsPage() {
           <div className="flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 text-warning" />
             <span>
-              {orphans.length} lab result{orphans.length === 1 ? "" : "s"}{" "}
-              reference a document that no longer exists.
+              {t("labResultsPage.labResultReferenceADocument", {
+                count: orphans.length,
+              })}
             </span>
           </div>
           <div className="flex gap-2">
@@ -222,14 +229,16 @@ export default function LabResultsPage() {
               onClick={() => setShowOrphans(true)}
               className="rounded-md border px-2.5 py-1 text-xs hover:bg-accent"
             >
-              Review
+              {t("labResultsPage.review")}
             </button>
             <button
               onClick={deleteAllOrphans}
               disabled={orphanBusy === "all"}
               className="rounded-md bg-destructive px-2.5 py-1 text-xs text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50"
             >
-              {orphanBusy === "all" ? "Deleting..." : "Delete all"}
+              {orphanBusy === "all"
+                ? t("bulkActionsBar.deleting")
+                : t("labResultsPage.deleteAll")}
             </button>
           </div>
         </div>
@@ -241,7 +250,7 @@ export default function LabResultsPage() {
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
           <input
             type="text"
-            placeholder="Search by test name..."
+            placeholder={t("labResultsPage.searchByTestName")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full rounded-md border bg-background pl-9 pr-3 py-2 text-sm"
@@ -253,10 +262,10 @@ export default function LabResultsPage() {
             checked={groupByDate}
             onChange={(e) => setGroupByDate(e.target.checked)}
           />
-          Group by test date
+          {t("labResultsPage.groupByTestDate")}
         </label>
         <span className="ml-auto text-xs text-muted-foreground">
-          {results.length} results
+          {t("labResultsPage.results", { count: results.length })}
         </span>
       </div>
 
@@ -270,11 +279,11 @@ export default function LabResultsPage() {
         <div className="rounded-lg border">
           <EmptyState
             icon={TestTube}
-            title="No lab results"
+            title={t("labResultsPage.noLabResults")}
             description={
               search.trim()
-                ? `No tests match "${search.trim()}". Try a different search.`
-                : "Lab values extracted from uploaded documents show up here. Upload a lab report and run extraction to populate this list."
+                ? t("labResultsPage.noTestsMatchTryA", { v0: search.trim() })
+                : t("labResultsPage.labValuesExtractedFromUploaded")
             }
           />
         </div>
@@ -306,14 +315,14 @@ export default function LabResultsPage() {
                     </Link>
                   ) : (
                     <span className="text-xs italic text-muted-foreground">
-                      no document
+                      {t("labResultsPage.noDocument")}
                     </span>
                   )}
                   <span className="ml-auto text-xs text-muted-foreground">
-                    {g.rows.length} test{g.rows.length === 1 ? "" : "s"}
+                    {t("labResultsPage.testCount", { count: g.rows.length })}
                     {g.abnormal > 0 && (
                       <span className="ml-2 text-destructive">
-                        {g.abnormal} abnormal
+                        {t("labResultsPage.abnormal", { abnormal: g.abnormal })}
                       </span>
                     )}
                     {ogtt && (

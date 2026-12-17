@@ -11,6 +11,7 @@ export type ImagingColumnKey =
   | "report_status"
   | "date_added";
 
+import { tx } from "@/i18n/useT";
 export interface ImagingColumnDef {
   key: ImagingColumnKey;
   label: string;
@@ -19,13 +20,62 @@ export interface ImagingColumnDef {
 }
 
 export const IMAGING_COLUMNS: ImagingColumnDef[] = [
-  { key: "modality", label: "Type", defaultVisible: true, width: "12%" },
-  { key: "body_part", label: "Body part", defaultVisible: true, width: "16%" },
-  { key: "study_date", label: "Date", defaultVisible: true, width: "10%" },
-  { key: "facility", label: "Facility", defaultVisible: true, width: "20%" },
-  { key: "doctor", label: "Doctor", defaultVisible: false, width: "16%" },
-  { key: "report_status", label: "Report", defaultVisible: true, width: "12%" },
-  { key: "date_added", label: "Added", defaultVisible: false, width: "10%" },
+  {
+    key: "modality",
+    get label() {
+      return tx("common.type");
+    },
+    defaultVisible: true,
+    width: "12%",
+  },
+  {
+    key: "body_part",
+    get label() {
+      return tx("columns.bodyPart");
+    },
+    defaultVisible: true,
+    width: "16%",
+  },
+  {
+    key: "study_date",
+    get label() {
+      return tx("rowsTable.date");
+    },
+    defaultVisible: true,
+    width: "10%",
+  },
+  {
+    key: "facility",
+    get label() {
+      return tx("metadataEditor.facility");
+    },
+    defaultVisible: true,
+    width: "20%",
+  },
+  {
+    key: "doctor",
+    get label() {
+      return tx("metadataEditor.doctor");
+    },
+    defaultVisible: false,
+    width: "16%",
+  },
+  {
+    key: "report_status",
+    get label() {
+      return tx("imagingStudiesSection.report");
+    },
+    defaultVisible: true,
+    width: "12%",
+  },
+  {
+    key: "date_added",
+    get label() {
+      return tx("columns.added");
+    },
+    defaultVisible: false,
+    width: "10%",
+  },
 ];
 
 export const IMAGING_DEFAULTS = {

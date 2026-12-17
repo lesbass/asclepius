@@ -8,6 +8,7 @@ import { FileText, MessageCircle, Plus, Send } from "lucide-react";
 import { AiOrb } from "@/components/ui/AiOrb";
 import ChatMarkdown from "@/components/chat/ChatMarkdown";
 
+import { useTranslation } from "react-i18next";
 interface ChatSource {
   id: number;
   filename: string | null;
@@ -17,10 +18,12 @@ interface ChatSource {
 
 /** Source-document list, shared by the lg+ sidebar and the phone Sheet. */
 function SourcesList({ sources }: { sources: ChatSource[] }) {
+  const { t } = useTranslation();
+
   if (sources.length === 0) {
     return (
       <p className="px-2 py-6 text-center text-xs text-muted-foreground">
-        Documents the assistant cites will show up here.
+        {t("chatPage.documentsTheAssistantCitesWill")}
       </p>
     );
   }
@@ -59,6 +62,8 @@ interface Message {
 }
 
 export default function ChatPage() {
+  const { t } = useTranslation();
+
   const { selectedPatient } = usePatient();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -130,7 +135,7 @@ export default function ChatPage() {
         ...m,
         {
           role: "assistant",
-          content: "Sorry, I encountered an error. Please try again.",
+          content: t("chatPage.sorryIEncounteredAnError"),
         },
       ]);
     } finally {
@@ -142,7 +147,7 @@ export default function ChatPage() {
     return (
       <div className="flex flex-col items-center gap-2 py-12 text-muted-foreground">
         <MessageCircle className="h-8 w-8" />
-        <p>Select a patient to start a conversation</p>
+        <p>{t("chatPage.selectAPatientToStart")}</p>
       </div>
     );
   }
@@ -174,7 +179,8 @@ export default function ChatPage() {
               className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm hover:bg-muted lg:hidden coarse:min-h-11"
             >
               <FileText className="h-4 w-4 text-primary" />
-              Sources ({allSources.length})
+              {t("chatPage.sources2")}
+              {allSources.length})
             </button>
           )}
           <button
@@ -183,7 +189,7 @@ export default function ChatPage() {
             className="inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm hover:bg-muted disabled:opacity-50 coarse:min-h-11"
           >
             <Plus className="h-4 w-4" />
-            Start new chat
+            {t("chatPage.startNewChat")}
           </button>
         </div>
 
@@ -191,8 +197,9 @@ export default function ChatPage() {
         <div className="min-h-0 flex-1 overflow-y-auto rounded-lg border p-4">
           {messages.length === 0 && (
             <p className="py-8 text-center text-muted-foreground">
-              Ask a question about {selectedPatient.display_name}'s medical
-              history
+              {t("chatPage.askAQuestionAboutS", {
+                display_name: selectedPatient.display_name,
+              })}
             </p>
           )}
           {messages.map((msg, i) => {
@@ -224,7 +231,7 @@ export default function ChatPage() {
                   msg.sources.length > 0 && (
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
                       <span className="text-[10px] uppercase tracking-wide text-muted-foreground mt-1">
-                        Sources
+                        {t("chatPage.sources")}
                       </span>
                       {msg.sources.map((src) => (
                         <Link
@@ -234,7 +241,7 @@ export default function ChatPage() {
                           title={
                             [src.doc_type, src.event_date]
                               .filter(Boolean)
-                              .join(" • ") || "Open document"
+                              .join(" • ") || t("chatPage.openDocument")
                           }
                         >
                           <FileText className="h-3 w-3 text-primary" />
@@ -251,8 +258,11 @@ export default function ChatPage() {
           {loading && (
             <div className="mb-4">
               <div className="inline-flex items-center gap-2 rounded-lg bg-muted px-4 py-2 text-sm text-muted-foreground">
-                <AiOrb state="composing" aria-label="Assistant is thinking" />
-                Thinking...
+                <AiOrb
+                  state="composing"
+                  aria-label={t("chatPage.assistantIsThinking")}
+                />
+                {t("chatPage.thinking")}
               </div>
             </div>
           )}
@@ -278,15 +288,15 @@ export default function ChatPage() {
                 send();
               }
             }}
-            placeholder="Ask about medical history..."
+            placeholder={t("chatPage.askAboutMedicalHistory")}
             className="flex-1 resize-none rounded-md border bg-background px-4 py-2 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary"
             disabled={loading}
           />
           <button
             onClick={send}
             disabled={loading || !input.trim()}
-            aria-label="Send"
-            title="Send"
+            aria-label={t("chatPage.send")}
+            title={t("chatPage.send")}
             className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 coarse:h-11 coarse:w-11"
           >
             <Send className="h-4 w-4" />
@@ -298,7 +308,9 @@ export default function ChatPage() {
       <aside className="hidden lg:flex w-72 flex-col rounded-lg border bg-card">
         <div className="flex items-center gap-2 border-b px-3 py-2">
           <FileText className="h-4 w-4 text-primary" />
-          <span className="text-sm font-medium">Source documents</span>
+          <span className="text-sm font-medium">
+            {t("chatPage.sourceDocuments")}
+          </span>
           {allSources.length > 0 && (
             <span className="ml-auto text-xs text-muted-foreground">
               {allSources.length}
@@ -314,7 +326,7 @@ export default function ChatPage() {
       <Sheet
         open={sourcesOpen}
         onOpenChange={setSourcesOpen}
-        title={`Source documents (${allSources.length})`}
+        title={t("chatPage.sourceDocuments2", { count: allSources.length })}
       >
         <SourcesList sources={allSources} />
       </Sheet>

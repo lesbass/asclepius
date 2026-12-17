@@ -9,6 +9,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { AlertTriangle, X } from "lucide-react";
 import Button from "@/components/ui/Button";
 
+import { useT } from "@/i18n/useT";
 type Variant = "default" | "destructive";
 
 export interface ConfirmOptions {
@@ -29,6 +30,8 @@ interface PendingState {
 }
 
 export function ConfirmProvider({ children }: { children: React.ReactNode }) {
+  const t = useT();
+
   const [pending, setPending] = useState<PendingState | null>(null);
   const resolveRef = useRef<((value: boolean) => void) | null>(null);
 
@@ -94,7 +97,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
               <Dialog.Close
                 onClick={() => close(false)}
                 className="rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
-                aria-label="Close"
+                aria-label={t("common.close")}
               >
                 <X className="h-4 w-4" />
               </Dialog.Close>
@@ -110,7 +113,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
                 onClick={() => close(false)}
                 autoFocus
               >
-                {pending?.opts.cancelText || "Cancel"}
+                {pending?.opts.cancelText || t("common.cancel")}
               </Button>
               <Button
                 variant={destructive ? "danger" : "primary"}
@@ -119,7 +122,9 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
                 onClick={() => close(true)}
               >
                 {pending?.opts.confirmText ||
-                  (destructive ? "Delete" : "Confirm")}
+                  (destructive
+                    ? t("common.delete")
+                    : t("confirmContext.confirm"))}
               </Button>
             </div>
           </Dialog.Content>

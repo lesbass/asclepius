@@ -3,6 +3,7 @@ import { Check, ChevronDown, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import PickerShell, { PickerOption } from "@/components/ui/PickerShell";
 
+import { useTranslation } from "react-i18next";
 export interface ComboboxOption {
   value: string;
   label: string;
@@ -29,11 +30,11 @@ export interface ComboboxProps {
 function fuzzyMatch(query: string, text: string): boolean {
   if (!query) return true;
   const q = query.toLowerCase();
-  const t = text.toLowerCase();
-  if (t.includes(q)) return true;
+  const tt = text.toLowerCase();
+  if (tt.includes(q)) return true;
   let qi = 0;
-  for (let ti = 0; ti < t.length && qi < q.length; ti++) {
-    if (t[ti] === q[qi]) qi += 1;
+  for (let ti = 0; ti < tt.length && qi < q.length; ti++) {
+    if (tt[ti] === q[qi]) qi += 1;
   }
   return qi === q.length;
 }
@@ -48,11 +49,13 @@ export default function Combobox({
   onChange,
   options,
   pinnedOptions = [],
-  placeholder = "Select...",
+  placeholder,
   className = "",
   disabled = false,
-  title = "Select an option",
+  title,
 }: ComboboxProps) {
+  const { t } = useTranslation();
+
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
 
@@ -107,7 +110,7 @@ export default function Combobox({
       <PickerShell
         open={open}
         onOpenChange={handleOpenChange}
-        title={title}
+        title={title ?? t("combobox.selectAnOption")}
         search={search}
         onSearchChange={setSearch}
         trigger={
@@ -122,13 +125,15 @@ export default function Combobox({
                 !selectedOption && "text-muted-foreground",
               )}
             >
-              {selectedOption ? selectedOption.label : placeholder}
+              {selectedOption
+                ? selectedOption.label
+                : (placeholder ?? t("combobox.select"))}
             </span>
             <span className="flex flex-shrink-0 items-center gap-1">
               {selectedOption && (
                 <span
                   role="button"
-                  aria-label="Clear selection"
+                  aria-label={t("combobox.clearSelection")}
                   onClick={(e) => {
                     e.stopPropagation();
                     onChange(null);
@@ -154,7 +159,9 @@ export default function Combobox({
         )}
         {filteredOptions.length === 0 ? (
           <div className="px-3 py-2 text-sm text-muted-foreground">
-            {search ? `No matches for "${search}"` : "No options"}
+            {search
+              ? t("combobox.noMatchesFor", { search })
+              : t("combobox.noOptions")}
           </div>
         ) : (
           filteredOptions.map((o) => renderOption(o, false))

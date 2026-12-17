@@ -5,6 +5,7 @@ import IconButton from "@/components/ui/IconButton";
 import Input from "@/components/ui/Input";
 import type { NormItem } from "./types";
 
+import { useTranslation } from "react-i18next";
 export interface BatchMergeBarProps {
   selectedCount: number;
   normItems: NormItem[];
@@ -32,15 +33,19 @@ export default function BatchMergeBar({
   onMerge,
   onClear,
 }: BatchMergeBarProps) {
+  const { t } = useTranslation();
+
   if (selectedCount === 0) return null;
 
   const targetPicker = (
     <Combobox
       value={batchTargetId === null ? null : String(batchTargetId)}
       onChange={(v) => onBatchTargetChange(v === null ? null : Number(v))}
-      placeholder="Merge into..."
-      title="Merge into..."
-      pinnedOptions={[{ value: "-1", label: "+ Create new entry..." }]}
+      placeholder={t("batchMergeBar.mergeInto")}
+      title={t("batchMergeBar.mergeInto")}
+      pinnedOptions={[
+        { value: "-1", label: t("batchMergeBar.createNewEntry") },
+      ]}
       options={normItems
         .filter((n) => !selectedIds.has(n.id))
         .map((n) => ({
@@ -59,31 +64,35 @@ export default function BatchMergeBar({
       {/* Inline bar, md and up */}
       <div className="hidden flex-col gap-2 rounded-md border border-warning/25 bg-warning-soft px-3 py-2 text-sm md:flex">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="font-medium">{selectedCount} selected</span>
-          <span className="text-muted-foreground">Merge into:</span>
+          <span className="font-medium">
+            {t("bulkActionsBar.selected", { selectedCount })}
+          </span>
+          <span className="text-muted-foreground">
+            {t("batchMergeBar.mergeInto2")}
+          </span>
           <div className="min-w-[240px] max-w-xs">{targetPicker}</div>
           <Button size="sm" onClick={onMerge} disabled={mergeDisabled}>
-            <GitMerge className="h-3 w-3" /> Merge
+            <GitMerge className="h-3 w-3" /> {t("batchMergeBar.merge")}
           </Button>
           <Button size="sm" variant="secondary" onClick={onClear}>
-            Clear
+            {t("common.clear")}
           </Button>
         </div>
         {batchTargetId === -1 && (
           <div className="flex flex-wrap items-center gap-2 pl-1">
             <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              Name
+              {t("common.name")}
               <Input
                 value={batchNewDisplay}
                 onChange={(e) => onBatchNewDisplayChange(e.target.value)}
-                placeholder="e.g. Humanitas Medical Care"
+                placeholder={t("batchMergeBar.eGHumanitasMedicalCare")}
                 className="w-64"
               />
             </label>
             <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              Code{" "}
+              {t("normalizationRow.code")}{" "}
               <span className="text-[10px]">
-                (optional - defaults to slug of name)
+                {t("batchMergeBar.optionalDefaultsToSlugOf")}
               </span>
               <Input
                 value={batchNewCode}
@@ -100,13 +109,17 @@ export default function BatchMergeBar({
       <div className="fixed bottom-0 inset-x-0 z-bar border-t bg-card p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden">
         <div className="flex items-center gap-2">
           <span className="shrink-0 text-sm font-medium">
-            {selectedCount} selected
+            {t("bulkActionsBar.selected", { selectedCount })}
           </span>
           <div className="min-w-0 flex-1">{targetPicker}</div>
           <Button size="sm" onClick={onMerge} disabled={mergeDisabled}>
-            <GitMerge className="h-3 w-3" /> Merge
+            <GitMerge className="h-3 w-3" /> {t("batchMergeBar.merge")}
           </Button>
-          <IconButton size="sm" label="Clear selection" onClick={onClear}>
+          <IconButton
+            size="sm"
+            label={t("batchMergeBar.clearSelection")}
+            onClick={onClear}
+          >
             <X className="h-4 w-4" />
           </IconButton>
         </div>
@@ -115,14 +128,14 @@ export default function BatchMergeBar({
             <Input
               value={batchNewDisplay}
               onChange={(e) => onBatchNewDisplayChange(e.target.value)}
-              placeholder="Display name for the new entry"
-              aria-label="Display name for the new entry"
+              placeholder={t("batchMergeBar.displayNameForTheNew")}
+              aria-label={t("batchMergeBar.displayNameForTheNew")}
             />
             <Input
               value={batchNewCode}
               onChange={(e) => onBatchNewCodeChange(e.target.value)}
-              placeholder="Code (optional, defaults to slug of name)"
-              aria-label="Code (optional)"
+              placeholder={t("batchMergeBar.codeOptionalDefaultsToSlug")}
+              aria-label={t("batchMergeBar.codeOptional")}
               className="font-mono"
             />
           </div>

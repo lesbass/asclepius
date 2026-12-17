@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
 
+import { useTranslation } from "react-i18next";
 export default function CopyCodeButton({ code }: { code: string }) {
+  const { t } = useTranslation();
+
   const [copied, setCopied] = useState(false);
   const onCopy = async () => {
     try {
@@ -16,7 +19,7 @@ export default function CopyCodeButton({ code }: { code: string }) {
     <button
       onClick={onCopy}
       className="rounded p-0.5 hover:bg-accent flex-shrink-0"
-      title={copied ? "Copied" : "Copy code"}
+      title={copied ? t("copyCodeButton.copied") : t("copyCodeButton.copyCode")}
     >
       {copied ? (
         <Check className="h-3 w-3 text-success" />

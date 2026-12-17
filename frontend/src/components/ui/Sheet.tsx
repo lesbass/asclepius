@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import IconButton from "@/components/ui/IconButton";
 
+import { useT } from "@/i18n/useT";
 export type SheetSide = "center" | "left" | "right";
 
 export interface SheetProps {
@@ -76,6 +77,8 @@ export default function Sheet({
   dismissible = true,
   children,
 }: SheetProps) {
+  const t = useT();
+
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -123,7 +126,11 @@ export default function Sheet({
             </div>
             {!hideCloseButton && (
               <Dialog.Close asChild>
-                <IconButton label="Close" size="sm" className="-mr-1">
+                <IconButton
+                  label={t("common.close")}
+                  size="sm"
+                  className="-mr-1"
+                >
                   <X className="h-4 w-4" />
                 </IconButton>
               </Dialog.Close>

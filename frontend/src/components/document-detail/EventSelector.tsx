@@ -6,6 +6,7 @@ import { useToast } from "@/contexts/ToastContext";
 import { useEvents } from "@/hooks/data";
 import { AiOrb } from "@/components/ui/AiOrb";
 
+import { useTranslation } from "react-i18next";
 export default function EventSelector({
   docId,
   patientId,
@@ -17,6 +18,8 @@ export default function EventSelector({
   currentEventId: number | null;
   onUpdate: (eventId: number) => void;
 }) {
+  const { t } = useTranslation();
+
   const { toast } = useToast();
   const { data: eventsData, refetch: refetchEvents } = useEvents({
     patientId,
@@ -38,7 +41,10 @@ export default function EventSelector({
       const res = await api.post(`/events/suggest-for-document/${docId}`);
       setSuggestion(res.data);
     } catch {
-      toast({ title: "Failed to get suggestion", variant: "error" });
+      toast({
+        title: t("eventSelector.failedToGetSuggestion"),
+        variant: "error",
+      });
     }
     setSuggesting(false);
   };
@@ -64,7 +70,7 @@ export default function EventSelector({
 
   return (
     <Section
-      title="Medical Event"
+      title={t("eventSelector.medicalEvent")}
       icon={Stethoscope}
       sectionId="medical-event"
       defaultOpen={!!currentEventId}
@@ -78,7 +84,7 @@ export default function EventSelector({
         </div>
       ) : (
         <p className="text-xs text-muted-foreground mb-2">
-          No medical event assigned.
+          {t("eventSelector.noMedicalEventAssigned")}
         </p>
       )}
 
@@ -91,7 +97,7 @@ export default function EventSelector({
           className="rounded-md border bg-background px-2 py-1.5 text-xs max-w-full truncate"
           style={{ maxWidth: "min(100%, 20rem)" }}
         >
-          <option value="">Assign to event...</option>
+          <option value="">{t("eventSelector.assignToEvent")}</option>
           {events.map((ev) => {
             const label = `${ev.title} (${ev.event_type?.replace(/_/g, " ")})`;
             const short =
@@ -111,11 +117,14 @@ export default function EventSelector({
         >
           {suggesting ? (
             <>
-              <AiOrb state="searching" aria-label="Matching events" />
-              Analyzing...
+              <AiOrb
+                state="searching"
+                aria-label={t("eventSelector.matchingEvents")}
+              />
+              {t("eventSelector.analyzing")}
             </>
           ) : (
-            "Suggest (AI)"
+            t("eventSelector.suggestAi")
           )}
         </button>
       </div>
@@ -125,20 +134,24 @@ export default function EventSelector({
           {suggestion.existing_event_id && suggestion.matched_event ? (
             <div>
               <p className="font-medium">
-                Matches: {suggestion.matched_event.title}
+                {t("eventSelector.matches", {
+                  title: suggestion.matched_event.title,
+                })}
               </p>
               <p className="text-muted-foreground">{suggestion.reason}</p>
               <button
                 onClick={() => handleAssign(suggestion.existing_event_id)}
                 className="mt-1 rounded bg-primary px-3 py-1 text-primary-foreground"
               >
-                Link to this event
+                {t("eventSelector.linkToThisEvent")}
               </button>
             </div>
           ) : suggestion.new_event_suggestion ? (
             <div>
               <p className="font-medium">
-                Suggest new event: {suggestion.new_event_suggestion.title}
+                {t("eventSelector.suggestNewEvent", {
+                  title: suggestion.new_event_suggestion.title,
+                })}
               </p>
               <p className="text-muted-foreground">
                 {suggestion.new_event_suggestion.description}
@@ -149,11 +162,13 @@ export default function EventSelector({
                 }
                 className="mt-1 rounded bg-primary px-3 py-1 text-primary-foreground"
               >
-                Create & Link
+                {t("eventSelector.createLink")}
               </button>
             </div>
           ) : (
-            <p className="text-muted-foreground">No matching event found.</p>
+            <p className="text-muted-foreground">
+              {t("eventSelector.noMatchingEventFound")}
+            </p>
           )}
         </div>
       )}

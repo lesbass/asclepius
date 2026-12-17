@@ -29,17 +29,51 @@ import { useDocumentList } from "@/hooks/data/useDocumentList";
 import { useLlmProviders, useOcrProviders } from "@/hooks/data";
 import ShareDialog from "@/components/share/ShareDialog";
 
+import { useTranslation } from "react-i18next";
+import { tx } from "@/i18n/useT";
 /** Fields offered by the phone sort sheet (same keys toggleSort handles). */
 const SORT_FIELDS: { key: SortKey; label: string }[] = [
-  { key: "file", label: "File" },
-  { key: "type", label: "Type" },
-  { key: "date", label: "Date" },
-  { key: "facility", label: "Facility" },
-  { key: "status", label: "Status" },
-  { key: "date_added", label: "Date added" },
+  {
+    key: "file",
+    get label() {
+      return tx("documentsPage.file");
+    },
+  },
+  {
+    key: "type",
+    get label() {
+      return tx("common.type");
+    },
+  },
+  {
+    key: "date",
+    get label() {
+      return tx("rowsTable.date");
+    },
+  },
+  {
+    key: "facility",
+    get label() {
+      return tx("metadataEditor.facility");
+    },
+  },
+  {
+    key: "status",
+    get label() {
+      return tx("common.status");
+    },
+  },
+  {
+    key: "date_added",
+    get label() {
+      return tx("documentsPage.dateAdded");
+    },
+  },
 ];
 
 export default function DocumentsPage() {
+  const { t } = useTranslation();
+
   const { selectedPatient } = usePatient();
   const { toast } = useToast();
   const confirm = useConfirm();
@@ -112,9 +146,9 @@ export default function DocumentsPage() {
   }, [documents, selectedIds]);
 
   const shareTooltip = sharePatient.conflict
-    ? "Selection spans multiple patients. A share covers one patient at a time."
+    ? t("documentsPage.selectionSpansMultiplePatientsA")
     : !sharePatient.id
-      ? "Selected documents are not assigned to a patient."
+      ? t("documentsPage.selectedDocumentsAreNotAssigned")
       : null;
   const { data: llmData } = useLlmProviders();
   const { data: ocrData } = useOcrProviders();
@@ -189,13 +223,26 @@ export default function DocumentsPage() {
     setSelectedIds(new Set());
     await reloadDocuments();
     if (failures.length === 0) {
-      toast({ title: `${label}: ${ok}/${ids.length} done` });
+      toast({
+        title: t("documentsPage.bulkDone", {
+          label,
+          ok,
+          total: ids.length,
+        }),
+      });
     } else {
       toast({
-        title: `${label}: ${ok}/${ids.length} done, ${failures.length} failed`,
+        title: t("documentsPage.bulkDoneFailed", {
+          label,
+          ok,
+          total: ids.length,
+          failed: failures.length,
+        }),
         description:
           failures.slice(0, 3).join(" • ") +
-          (failures.length > 3 ? ` (+${failures.length - 3} more)` : ""),
+          (failures.length > 3
+            ? ` (${t("documentsPage.moreFailures", { count: failures.length - 3 })})`
+            : ""),
         variant: "error",
       });
     }
@@ -204,13 +251,12 @@ export default function DocumentsPage() {
   const bulkDelete = async () => {
     const n = selectedIds.size;
     const ok = await confirm({
-      title: `Delete ${n} document${n === 1 ? "" : "s"}?`,
-      description:
-        "Files will be removed from disk and every related record (lab results, encounters, medications, etc.) will be cascaded. This cannot be undone.",
+      title: t("documentsPage.deleteDocument", { count: n }),
+      description: t("documentsPage.filesWillBeRemovedFrom"),
       variant: "destructive",
     });
     if (!ok) return;
-    await runBulk("Delete", (id) =>
+    await runBulk(t("common.delete"), (id) =>
       api.delete(`/documents/${id}`).then(() => {}),
     );
   };
@@ -221,14 +267,15 @@ export default function DocumentsPage() {
     ocrProviderId: string,
   ) => {
     if (shouldConfirmBulk(selectedIds.size)) {
-      const modeLabel = mode === "both" ? "OCR and LLM" : mode.toUpperCase();
+      const modeLabel =
+        mode === "both" ? t("documentsPage.ocrAndLlm") : mode.toUpperCase();
       const ok = await confirm(
         buildBulkConfirm({
           count: selectedIds.size,
-          verb: "Reprocess",
+          verb: t("documentStageTimeline.reprocess"),
           noun: "document",
-          description: `This will re-run ${modeLabel} on every selected document. It can take a while and may consume paid-provider tokens.`,
-          confirmText: "Reprocess",
+          description: t("documentsPage.thisWillReRunOn", { modeLabel }),
+          confirmText: t("documentStageTimeline.reprocess"),
         }),
       );
       if (!ok) return;
@@ -244,14 +291,24 @@ export default function DocumentsPage() {
       const ok = await confirm({
         title:
           longDocs.length === 1
-            ? `Reprocess ${longDocs[0].page_count}-page document?`
-            : `Reprocess ${longDocs.length} long documents?`,
+            ? t("documentsPage.reprocessPageDocument", {
+                page_count: longDocs[0].page_count ?? 0,
+              })
+            : t("documentsPage.reprocessLongDocuments", {
+                count: longDocs.length,
+              }),
         description:
           longDocs.length === 1
-            ? `"${longDocs[0].original_filename}" has ${longDocs[0].page_count} pages. Reprocessing runs OCR and the LLM on every page, which can take a while and cost tokens on a paid provider.`
-            : `${longDocs.length} of the selected documents have more than 5 pages (${totalPages} pages total). Reprocessing runs OCR and the LLM on every page, which can take a while and cost tokens on a paid provider.`,
-        confirmText: "Reprocess",
-        cancelText: "Cancel",
+            ? t("documentsPage.hasPagesReprocessingRunsOcr", {
+                original_filename: longDocs[0].original_filename,
+                page_count: longDocs[0].page_count ?? 0,
+              })
+            : t("documentsPage.ofTheSelectedDocumentsHave", {
+                count: longDocs.length,
+                totalPages,
+              }),
+        confirmText: t("documentStageTimeline.reprocess"),
+        cancelText: t("common.cancel"),
       });
       if (!ok) return;
     }
@@ -260,7 +317,9 @@ export default function DocumentsPage() {
     if (llmProviderId) payload.llm_provider_id = llmProviderId;
     if (ocrProviderId) payload.ocr_provider_id = ocrProviderId;
     await runBulk(
-      mode === "both" ? "Reprocess" : `Reprocess (${mode.toUpperCase()})`,
+      mode === "both"
+        ? t("documentStageTimeline.reprocess")
+        : t("documentsPage.reprocess", { v0: mode.toUpperCase() }),
       (id) => api.post(`/documents/${id}/reprocess`, payload).then(() => {}),
     );
   };
@@ -270,19 +329,18 @@ export default function DocumentsPage() {
       const ok = await confirm(
         buildBulkConfirm({
           count: selectedIds.size,
-          verb: "Regenerate filename on",
+          verb: t("documentsPage.regenerateFilenameOn"),
           noun: "document",
-          description:
-            "Each file is re-analyzed by the LLM and renamed on disk. This can take a while and may consume paid-provider tokens.",
-          confirmText: "Regenerate",
+          description: t("documentsPage.eachFileIsReAnalyzed"),
+          confirmText: t("documentsPage.regenerate"),
         }),
       );
       if (!ok) return;
     }
-    await runBulk("Regenerate filename", async (id) => {
+    await runBulk(t("mobileBulkBar.regenerateFilename"), async (id) => {
       const gen = await api.post(`/documents/${id}/generate-filename`);
       const suggested = gen.data?.suggested_filename;
-      if (!suggested) throw new Error("No suggestion");
+      if (!suggested) throw new Error(t("documentsPage.noSuggestion"));
       await api.post(`/documents/${id}/rename`, { filename: suggested });
     });
   };
@@ -325,7 +383,9 @@ export default function DocumentsPage() {
           className="gap-1.5"
         >
           <ArrowUpDown className="h-4 w-4" aria-hidden />
-          {activeSortField ? `Sort: ${activeSortField.label}` : "Sort"}
+          {activeSortField
+            ? `Sort: ${activeSortField.label}`
+            : t("documentsPage.sort")}
           {activeSortField &&
             (sort.sortOrder === "asc" ? (
               <ArrowUp className="h-3.5 w-3.5" aria-hidden />
@@ -344,14 +404,16 @@ export default function DocumentsPage() {
             }
           }}
         >
-          {selectionMode ? `Cancel (${selectedIds.size})` : "Select"}
+          {selectionMode
+            ? t("documentsPage.cancel", { size: selectedIds.size })
+            : t("responsiveTable.select")}
         </Button>
       </div>
 
       <Sheet
         open={sortSheetOpen}
         onOpenChange={setSortSheetOpen}
-        title="Sort by"
+        title={t("documentsPage.sortBy")}
       >
         <div className="flex flex-col">
           {SORT_FIELDS.map((f) => {
@@ -411,7 +473,9 @@ export default function DocumentsPage() {
         patientId={sharePatient.id}
         documentIds={Array.from(selectedIds)}
         patientName={sharePatient.name}
-        selectionLabel={`${selectedIds.size} document${selectedIds.size === 1 ? "" : "s"}`}
+        selectionLabel={t("documentsPage.documentCount", {
+          count: selectedIds.size,
+        })}
       />
 
       <DocumentTable
@@ -437,8 +501,11 @@ export default function DocumentsPage() {
       {total > limit && (
         <div className="flex items-center justify-between">
           <span className="text-sm text-muted-foreground">
-            Showing {page * limit + 1}-{Math.min((page + 1) * limit, total)} of{" "}
-            {total}
+            {t("documentsPage.showingOf", {
+              v0: page * limit + 1,
+              v1: Math.min((page + 1) * limit, total),
+              total,
+            })}
           </span>
           <div className="flex gap-2">
             <button
@@ -446,14 +513,14 @@ export default function DocumentsPage() {
               disabled={page === 0}
               className="rounded-md border px-3 py-1 text-sm disabled:opacity-50"
             >
-              Previous
+              {t("documentsPage.previous")}
             </button>
             <button
               onClick={() => setPage(page + 1)}
               disabled={(page + 1) * limit >= total}
               className="rounded-md border px-3 py-1 text-sm disabled:opacity-50"
             >
-              Next
+              {t("common.next")}
             </button>
           </div>
         </div>
@@ -465,7 +532,7 @@ export default function DocumentsPage() {
         <button
           type="button"
           onClick={() => setShowUpload(!showUpload)}
-          aria-label="Upload documents"
+          aria-label={t("documentsPage.uploadDocuments")}
           className="fixed bottom-5 right-4 z-fab flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-floating transition-colors duration-fast hover:bg-primary-hover active:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background md:hidden"
         >
           <Upload className="h-6 w-6" aria-hidden />

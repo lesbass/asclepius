@@ -1,3 +1,4 @@
+import { formatStatus } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import api from "@/api/client";
 import { usePolling } from "@/lib/polling";
@@ -19,7 +20,10 @@ import { useToast } from "@/contexts/ToastContext";
 import { useConfirm } from "@/contexts/ConfirmContext";
 import { useSettings } from "@/hooks/data";
 
+import { useTranslation } from "react-i18next";
 export default function PipelineTab() {
+  const { t } = useTranslation();
+
   const { data: settingsData } = useSettings();
   const [s, setS] = useState<any>(null);
   const [f, setF] = useState<any>({});
@@ -71,16 +75,15 @@ export default function PipelineTab() {
       await api.post("/documents/retry-all-failed");
       setTimeout(loadFailed, 2000);
     } catch {
-      toast({ title: "Failed to retry", variant: "error" });
+      toast({ title: t("pipelineTab.failedToRetry"), variant: "error" });
     }
     setRetryingAll(false);
   };
 
   const deleteDoc = async (docId: number) => {
     const ok = await confirm({
-      title: "Delete this document?",
-      description:
-        "The file will be removed from disk and cannot be recovered.",
+      title: t("pipelineTab.deleteThisDocument"),
+      description: t("pipelineTab.theFileWillBeRemoved"),
       variant: "destructive",
     });
     if (!ok) return;
@@ -88,7 +91,8 @@ export default function PipelineTab() {
     loadFailed();
   };
 
-  if (!s) return <div className="text-muted-foreground">Loading...</div>;
+  if (!s)
+    return <div className="text-muted-foreground">{t("common.loading")}</div>;
 
   const startPipeline = async () => {
     setStartingPipeline(true);
@@ -99,7 +103,10 @@ export default function PipelineTab() {
       setF((prev: any) => ({ ...prev, pipeline_watch_enabled: true }));
       setTimeout(() => loadStatus().catch(() => {}), 1000);
     } catch {
-      toast({ title: "Failed to start pipeline", variant: "error" });
+      toast({
+        title: t("pipelineTab.failedToStartPipeline"),
+        variant: "error",
+      });
     }
     setStartingPipeline(false);
   };
@@ -112,7 +119,7 @@ export default function PipelineTab() {
       setF((prev: any) => ({ ...prev, pipeline_watch_enabled: false }));
       setTimeout(() => loadStatus().catch(() => {}), 1000);
     } catch {
-      toast({ title: "Failed to stop pipeline", variant: "error" });
+      toast({ title: t("pipelineTab.failedToStopPipeline"), variant: "error" });
     }
     setStartingPipeline(false);
   };
@@ -127,12 +134,14 @@ export default function PipelineTab() {
           <AlertTriangle className="h-5 w-5 text-warning flex-shrink-0 mt-0.5" />
           <div className="flex-1">
             <p className="font-medium text-warning">
-              Pipeline automatically paused
+              {t("pipelineTab.pipelineAutomaticallyPaused")}
             </p>
             <p className="text-sm text-warning/90 mt-1">
-              {pipelineStatus.auto_stop_reason ||
-                "All providers appear unreachable after consecutive failures."}{" "}
-              Check your provider settings and restart when ready.
+              {t("pipelineTab.checkYourProviderSettingsAnd", {
+                v0:
+                  pipelineStatus.auto_stop_reason ||
+                  t("pipelineTab.allProvidersUnreachable"),
+              })}
             </p>
           </div>
           <button
@@ -145,7 +154,7 @@ export default function PipelineTab() {
             ) : (
               <Play className="h-3.5 w-3.5" />
             )}
-            Restart
+            {t("pipelineTab.restart")}
           </button>
         </div>
       )}
@@ -182,12 +191,14 @@ export default function PipelineTab() {
                     }`}
                   />
                   <span className="font-semibold">
-                    {isActive ? "Pipeline Running" : "Pipeline Stopped"}
+                    {isActive
+                      ? t("pipelineTab.pipelineRunning")
+                      : t("pipelineTab.pipelineStopped")}
                   </span>
                 </div>
                 {isActive && pipelineStatus.processing ? (
                   <p className="text-sm text-muted-foreground mt-0.5">
-                    Processing:{" "}
+                    {t("pipelineTab.processing")}{" "}
                     <span className="font-medium">
                       {pipelineStatus.processing}
                     </span>
@@ -199,11 +210,11 @@ export default function PipelineTab() {
                   </p>
                 ) : isActive ? (
                   <p className="text-sm text-muted-foreground mt-0.5">
-                    Watching inbox for new documents
+                    {t("pipelineTab.watchingInboxForNewDocuments")}
                   </p>
                 ) : (
                   <p className="text-sm text-muted-foreground mt-0.5">
-                    Documents in inbox will not be processed
+                    {t("pipelineTab.documentsInInboxWillNot")}
                   </p>
                 )}
               </div>
@@ -212,14 +223,16 @@ export default function PipelineTab() {
             <div className="flex items-center gap-3">
               <div className="text-right text-xs text-muted-foreground mr-2">
                 <div>
-                  Processed:{" "}
+                  {t("pipelineTab.processed")}{" "}
                   <span className="font-medium">
                     {pipelineStatus.total_processed}
                   </span>
                 </div>
                 {pipelineStatus.total_errors > 0 && (
                   <div className="text-destructive">
-                    Errors: {pipelineStatus.total_errors}
+                    {t("pipelineTab.errors", {
+                      total_errors: pipelineStatus.total_errors,
+                    })}
                   </div>
                 )}
               </div>
@@ -234,7 +247,7 @@ export default function PipelineTab() {
                   ) : (
                     <Power className="h-4 w-4" />
                   )}
-                  Stop Pipeline
+                  {t("pipelineTab.stopPipeline")}
                 </button>
               ) : (
                 <button
@@ -247,7 +260,7 @@ export default function PipelineTab() {
                   ) : (
                     <Play className="h-4 w-4" />
                   )}
-                  Start Pipeline
+                  {t("pipelineTab.startPipeline")}
                 </button>
               )}
             </div>
@@ -256,7 +269,7 @@ export default function PipelineTab() {
       )}
 
       <SettingsForm
-        title="Pipeline Settings"
+        title={t("pipelineTab.pipelineSettings")}
         saving={saving}
         saved={saved}
         onSave={() =>
@@ -285,16 +298,19 @@ export default function PipelineTab() {
         }
       >
         <SelectField
-          label="Default Processing Flow"
+          label={t("pipelineTab.defaultProcessingFlow")}
           value={f.pipeline_default_flow || "ocr_llm"}
           onChange={(v) => setF({ ...f, pipeline_default_flow: v })}
           options={[
             { value: "ocr_llm", label: "OCR + LLM (text pipeline)" },
-            { value: "vision_llm", label: "Vision-LLM (single-step)" },
+            {
+              value: "vision_llm",
+              label: t("pipelineTab.visionLlmSingleStep"),
+            },
           ]}
         />
         <NumberField
-          label="Poll Interval (seconds)"
+          label={t("pipelineTab.pollIntervalSeconds")}
           value={f.pipeline_poll_interval}
           onChange={(v) => setF({ ...f, pipeline_poll_interval: v })}
           min={1}
@@ -302,7 +318,7 @@ export default function PipelineTab() {
           step={1}
         />
         <NumberField
-          label="Retry Interval (seconds)"
+          label={t("pipelineTab.retryIntervalSeconds")}
           value={f.pipeline_retry_interval}
           onChange={(v) => setF({ ...f, pipeline_retry_interval: v })}
           min={60}
@@ -310,7 +326,7 @@ export default function PipelineTab() {
           step={60}
         />
         <NumberField
-          label="Max Retries"
+          label={t("pipelineTab.maxRetries")}
           value={f.pipeline_max_retries}
           onChange={(v) => setF({ ...f, pipeline_max_retries: v })}
           min={0}
@@ -318,7 +334,7 @@ export default function PipelineTab() {
           step={1}
         />
         <NumberField
-          label="Session TTL (hours)"
+          label={t("pipelineTab.sessionTtlHours")}
           value={f.session_ttl_hours}
           onChange={(v) => setF({ ...f, session_ttl_hours: v })}
           min={1}
@@ -331,7 +347,7 @@ export default function PipelineTab() {
       <div className="rounded-lg border p-4 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="font-medium">
-            Failed Documents
+            {t("pipelineTab.failedDocuments")}
             {failedDocs.length > 0 && (
               <span className="ml-2 rounded-full bg-destructive-soft px-2 py-0.5 text-xs font-medium text-destructive">
                 {failedDocs.length}
@@ -343,7 +359,7 @@ export default function PipelineTab() {
               onClick={loadFailed}
               className="rounded-md border px-3 py-1.5 text-xs hover:bg-accent"
             >
-              Refresh
+              {t("common.refresh")}
             </button>
             {failedDocs.length > 0 && (
               <button
@@ -352,7 +368,9 @@ export default function PipelineTab() {
                 className="flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-xs text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
               >
                 <RotateCcw className="h-3 w-3" />{" "}
-                {retryingAll ? "Retrying..." : "Retry All"}
+                {retryingAll
+                  ? t("pipelineTab.retrying")
+                  : t("pipelineTab.retryAll")}
               </button>
             )}
           </div>
@@ -360,7 +378,7 @@ export default function PipelineTab() {
 
         {failedDocs.length === 0 ? (
           <p className="text-sm text-muted-foreground py-2">
-            No failed documents. All good!
+            {t("pipelineTab.noFailedDocumentsAllGood")}
           </p>
         ) : (
           <div className="rounded-lg border divide-y max-h-[400px] overflow-y-auto">
@@ -383,11 +401,13 @@ export default function PipelineTab() {
                           : "bg-warning-soft text-warning"
                       }`}
                     >
-                      {doc.status}
+                      {formatStatus(doc.status)}
                     </span>
                     {doc.retry_count > 0 && (
                       <span className="text-[10px] text-muted-foreground">
-                        {doc.retry_count} retries
+                        {t("pipelineTab.retries", {
+                          retry_count: doc.retry_count,
+                        })}
                       </span>
                     )}
                   </div>
@@ -396,12 +416,12 @@ export default function PipelineTab() {
                       onClick={() => retryDoc(doc.id)}
                       className="flex items-center gap-1 rounded-md border px-2 py-1 text-xs hover:bg-accent"
                     >
-                      <RotateCcw className="h-3 w-3" /> Retry
+                      <RotateCcw className="h-3 w-3" /> {t("common.retry")}
                     </button>
                     <button
                       onClick={() => deleteDoc(doc.id)}
                       className="flex items-center justify-center rounded p-1 text-muted-foreground hover:text-destructive coarse:min-h-11 coarse:min-w-11"
-                      aria-label="Delete document"
+                      aria-label={t("pipelineTab.deleteDocument")}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -413,7 +433,9 @@ export default function PipelineTab() {
                   </div>
                 )}
                 <div className="text-[10px] text-muted-foreground">
-                  Last attempt: {doc.updated_at?.replace("T", " ").slice(0, 19)}
+                  {t("pipelineTab.lastAttempt", {
+                    v0: doc.updated_at?.replace("T", " ").slice(0, 19),
+                  })}
                 </div>
               </div>
             ))}

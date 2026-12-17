@@ -38,6 +38,7 @@ import { useConfirm } from "@/contexts/ConfirmContext";
 import { usePipelineStatus } from "@/contexts/PipelineStatusContext";
 import type { Document, DocumentLink } from "@/types";
 
+import { useTranslation } from "react-i18next";
 // Imaging documents (``imaging_dicom`` and ``imaging_report``) share most
 // of the layout but skip OCR / AI-edit features that don't apply to DICOM
 // bundles.
@@ -73,6 +74,8 @@ function DetailSkeleton() {
 }
 
 export default function DocumentDetailPage() {
+  const { t } = useTranslation();
+
   const { id } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -134,7 +137,10 @@ export default function DocumentDetailPage() {
       await api.post(`/documents/${id}/cancel`);
       await loadDoc();
     } catch {
-      toast({ title: "Failed to cancel processing", variant: "error" });
+      toast({
+        title: t("documentDetailPage.failedToCancelProcessing"),
+        variant: "error",
+      });
     }
   };
 
@@ -144,7 +150,7 @@ export default function DocumentDetailPage() {
       await loadDoc(false);
     } catch (e: any) {
       toast({
-        title: "Rotation failed",
+        title: t("documentDetailPage.rotationFailed"),
         description: getErrorMessage(e),
         variant: "error",
       });
@@ -158,10 +164,12 @@ export default function DocumentDetailPage() {
     const pageCount = typeof doc?.page_count === "number" ? doc.page_count : 0;
     if (pageCount > 5) {
       const ok = await confirm({
-        title: `Reprocess ${pageCount}-page document?`,
-        description: `This document has ${pageCount} pages. Reprocessing will run OCR and the LLM on every page, which can take a while and consume tokens if you're on a paid provider. Continue?`,
-        confirmText: "Reprocess",
-        cancelText: "Cancel",
+        title: t("documentDetailPage.reprocessPageDocument", { pageCount }),
+        description: t("documentDetailPage.thisDocumentHasPagesReprocessing", {
+          pageCount,
+        }),
+        confirmText: t("documentStageTimeline.reprocess"),
+        cancelText: t("common.cancel"),
       });
       if (!ok) return false;
     }
@@ -217,7 +225,7 @@ export default function DocumentDetailPage() {
       await loadDoc(false);
     } catch (e: any) {
       toast({
-        title: "Region translate failed",
+        title: t("documentDetailPage.regionTranslateFailed"),
         description: getErrorMessage(e),
         variant: "error",
       });
@@ -232,20 +240,22 @@ export default function DocumentDetailPage() {
     const studyId = doc?.imaging_studies?.[0]?.id;
     if (!studyId) return;
     const ok = await confirm({
-      title: "Unlink this report from the imaging study?",
-      description:
-        "The PDF stays in the patient's documents and the DICOM study stays in /imaging — only the link between them is removed. The study will fall back to a placeholder report; you can re-attach this (or any other PDF) from the imaging view.",
+      title: t("documentDetailPage.unlinkThisReportFromThe"),
+      description: t("documentDetailPage.thePdfStaysInThe"),
       variant: "destructive",
-      confirmText: "Unlink",
+      confirmText: t("documentDetailPage.unlink"),
     });
     if (!ok) return;
     try {
       await api.delete(`/imaging/${studyId}/report`);
       await loadDoc(false);
-      toast({ title: "Imaging study unlinked", variant: "success" });
+      toast({
+        title: t("documentDetailPage.imagingStudyUnlinked"),
+        variant: "success",
+      });
     } catch (e: any) {
       toast({
-        title: "Unlink failed",
+        title: t("documentDetailPage.unlinkFailed"),
         description: getErrorMessage(e),
         variant: "error",
       });
@@ -254,9 +264,8 @@ export default function DocumentDetailPage() {
 
   const handleDelete = async () => {
     const ok = await confirm({
-      title: "Delete this document?",
-      description:
-        "The file will be removed from disk and all related records (lab results, encounters, medications, etc.) will be cascaded. This cannot be undone.",
+      title: t("pipelineTab.deleteThisDocument"),
+      description: t("documentDetailPage.theFileWillBeRemoved"),
       variant: "destructive",
     });
     if (!ok) return;
@@ -264,7 +273,10 @@ export default function DocumentDetailPage() {
       await api.delete(`/documents/${id}`);
       navigate("/documents");
     } catch {
-      toast({ title: "Failed to delete document", variant: "error" });
+      toast({
+        title: t("documentDetailPage.failedToDeleteDocument"),
+        variant: "error",
+      });
     }
   };
 
@@ -274,10 +286,9 @@ export default function DocumentDetailPage() {
   // the hidden input's onChange below.
   const handleReplaceFile = async () => {
     const ok = await confirm({
-      title: "Replace this file?",
-      description:
-        "Pick a new file (e.g. the original PDF for a scan). The stored file is swapped and the old one deleted, but the extracted data — OCR text, fields, lab results — is kept. It is not reprocessed.",
-      confirmText: "Choose file...",
+      title: t("documentDetailPage.replaceThisFile"),
+      description: t("documentDetailPage.pickANewFileE"),
+      confirmText: t("documentDetailPage.chooseFile"),
     });
     if (!ok) return;
     replaceInputRef.current?.click();
@@ -290,11 +301,11 @@ export default function DocumentDetailPage() {
       await api.post(`/documents/${id}/replace-file`, form, {
         headers: { "Content-Type": "multipart/form-data" },
       });
-      toast({ title: "File replaced", variant: "success" });
+      toast({ title: t("documentViewer.fileReplaced"), variant: "success" });
       loadDoc(false);
     } catch (e: any) {
       toast({
-        title: "Replace failed",
+        title: t("reportSlot.replaceFailed"),
         description: getErrorMessage(e),
         variant: "error",
       });
@@ -302,7 +313,12 @@ export default function DocumentDetailPage() {
   };
 
   if (loading) return <DetailSkeleton />;
-  if (!doc) return <div className="text-destructive">Document not found</div>;
+  if (!doc)
+    return (
+      <div className="text-destructive">
+        {t("documentDetailPage.documentNotFound")}
+      </div>
+    );
 
   const docBusy =
     doc.status === "processing" || doc.status === "pending" || inPipeline;
@@ -326,8 +342,9 @@ export default function DocumentDetailPage() {
             onSave={updateDocFields}
           />
           <p className="text-sm text-muted-foreground">
-            {formatDocType(doc.doc_type)} | {getBestDate(doc) || "No date"} |{" "}
-            {doc.patient_name || "Unclassified"}
+            {formatDocType(doc.doc_type)} |{" "}
+            {getBestDate(doc) || t("documentDetailPage.noDate")} |{" "}
+            {doc.patient_name || t("nav.unclassified")}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -336,8 +353,8 @@ export default function DocumentDetailPage() {
               href={`/api/documents/${id}/file`}
               target="_blank"
               rel="noreferrer"
-              aria-label="View file"
-              title="View file"
+              aria-label={t("documentDetailPage.viewFile")}
+              title={t("documentDetailPage.viewFile")}
               className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border transition-colors duration-fast hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background coarse:h-11 coarse:w-11"
             >
               <FileText className="h-4 w-4" />
@@ -349,7 +366,7 @@ export default function DocumentDetailPage() {
                 onClick={handleCancel}
                 className="flex items-center gap-1 rounded-md border border-warning/40 px-3 py-1.5 text-sm text-warning hover:bg-warning-soft coarse:min-h-11"
               >
-                <X className="h-4 w-4" /> Cancel
+                <X className="h-4 w-4" /> {t("common.cancel")}
               </button>
               <DocumentQueueStatus docId={Number(id)} />
             </>
@@ -408,7 +425,9 @@ export default function DocumentDetailPage() {
         documentIds={[doc.id]}
         patientName={doc.patient_name}
         selectionLabel={
-          doc.original_filename || doc.doc_type || `Document #${doc.id}`
+          doc.original_filename ||
+          doc.doc_type ||
+          t("linkedDocumentsModal.document", { id: doc.id })
         }
       />
 

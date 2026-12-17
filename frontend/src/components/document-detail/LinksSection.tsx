@@ -1,3 +1,4 @@
+import { formatDocType } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import {
   FileText,
@@ -17,6 +18,7 @@ import Badge from "@/components/ui/Badge";
 import { useBreakpoint } from "@/hooks/useMediaQuery";
 import { AiOrb } from "@/components/ui/AiOrb";
 
+import { useTranslation } from "react-i18next";
 export interface LinksSectionProps {
   docId: number;
   patientId: number | null;
@@ -36,6 +38,8 @@ export default function LinksSection({
   links,
   onLinksChange,
 }: LinksSectionProps) {
+  const { t } = useTranslation();
+
   const { toast } = useToast();
   const navigate = useNavigate();
   const { isMobile } = useBreakpoint();
@@ -126,12 +130,15 @@ export default function LinksSection({
       const detail = err?.response?.data?.detail;
       if (err?.response?.status === 409) {
         toast({
-          title: detail || "These documents are already linked",
+          title: detail || t("linksSection.theseDocumentsAreAlreadyLinked"),
           variant: "warning",
         });
         setSearchResults((prev) => prev.filter((d: any) => d.id !== targetId));
       } else {
-        toast({ title: detail || "Failed to link document", variant: "error" });
+        toast({
+          title: detail || t("linksSection.failedToLinkDocument"),
+          variant: "error",
+        });
       }
     }
     requestAnimationFrame(() => window.scrollTo(0, scrollY));
@@ -142,7 +149,7 @@ export default function LinksSection({
       await api.delete(`/documents/${docId}/links/${linkId}`);
       onLinksChange(links.filter((l: any) => l.id !== linkId));
     } catch {
-      toast({ title: "Failed to remove link", variant: "error" });
+      toast({ title: t("linksSection.failedToRemoveLink"), variant: "error" });
     }
   };
 
@@ -171,7 +178,7 @@ export default function LinksSection({
         );
       } else {
         toast({
-          title: "Failed to link",
+          title: t("linksSection.failedToLink"),
           description: getErrorMessage(e),
           variant: "error",
         });
@@ -182,7 +189,7 @@ export default function LinksSection({
 
   return (
     <Section
-      title="Linked Documents"
+      title={t("linksSection.linkedDocuments")}
       icon={Link2}
       sectionId="linked-documents"
       defaultOpen={!isMobile && (links.length > 0 || relevantDocs.length > 0)}
@@ -199,7 +206,8 @@ export default function LinksSection({
               link.source_document_id === docId ? "target" : "source";
             const linkedDocId = link[`${otherSide}_document_id`];
             const linkedName =
-              link[`${otherSide}_filename`] || `Document #${linkedDocId}`;
+              link[`${otherSide}_filename`] ||
+              t("linksSection.document", { linkedDocId });
             const studyId = link[`${otherSide}_imaging_study_id`];
             const modality = link[`${otherSide}_modality`];
             const isImaging = Boolean(studyId);
@@ -225,7 +233,8 @@ export default function LinksSection({
                 {isImaging && (
                   <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-info-soft px-2 py-0.5 text-[10px] font-medium text-info">
                     <ImageIcon className="h-3 w-3" />
-                    Imaging{modality ? ` · ${modality}` : ""}
+                    {t("common.imaging")}
+                    {modality ? ` · ${modality}` : ""}
                   </span>
                 )}
                 <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
@@ -235,8 +244,8 @@ export default function LinksSection({
                   <button
                     onClick={() => unlink(link.id)}
                     className="ml-2 flex items-center justify-center rounded p-1 text-muted-foreground hover:text-destructive coarse:min-h-11 coarse:min-w-11"
-                    title="Remove link"
-                    aria-label="Remove link"
+                    title={t("linksSection.removeLink")}
+                    aria-label={t("linksSection.removeLink")}
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -246,18 +255,23 @@ export default function LinksSection({
           })}
         </div>
       ) : (
-        <p className="text-sm text-muted-foreground">No linked documents</p>
+        <p className="text-sm text-muted-foreground">
+          {t("linksSection.noLinkedDocuments")}
+        </p>
       )}
 
       {(relevantDocs.length > 0 || loadingRelevant) && (
         <div className="mt-3 pt-3 border-t">
           <h4 className="text-xs font-medium text-muted-foreground mb-2">
-            Suggested by AI
+            {t("linksSection.suggestedByAi")}
           </h4>
           {loadingRelevant ? (
             <p className="flex items-center gap-2 text-xs text-muted-foreground">
-              <AiOrb state="connecting" aria-label="Finding related documents" />
-              Analyzing document relationships...
+              <AiOrb
+                state="connecting"
+                aria-label={t("linksSection.findingRelatedDocuments")}
+              />
+              {t("linksSection.analyzingDocumentRelationships")}
             </p>
           ) : (
             <div className="space-y-2">
@@ -271,11 +285,14 @@ export default function LinksSection({
                       href={`/documents/${sg.document_id}`}
                       className="text-primary hover:underline block truncate font-medium"
                     >
-                      {sg.filename || `Document #${sg.document_id}`}
+                      {sg.filename ||
+                        t("linksSection.document2", {
+                          document_id: sg.document_id,
+                        })}
                     </a>
                     <span className="text-muted-foreground">
-                      {sg.doc_type?.replace(/_/g, " ")} |{" "}
-                      {sg.event_date || "no date"}
+                      {formatDocType(sg.doc_type)} |{" "}
+                      {sg.event_date || t("linksSection.noDate")}
                     </span>
                     {sg.reason && (
                       <p className="text-muted-foreground italic mt-0.5">
@@ -287,7 +304,7 @@ export default function LinksSection({
                     onClick={() => acceptSuggestion(sg)}
                     className="rounded bg-primary/10 px-2 py-1 text-primary hover:bg-primary/20 whitespace-nowrap"
                   >
-                    Link
+                    {t("linksSection.link")}
                   </button>
                   <button
                     onClick={() =>
@@ -296,7 +313,7 @@ export default function LinksSection({
                       )
                     }
                     className="flex items-center justify-center rounded p-1 text-muted-foreground hover:text-destructive coarse:min-h-11 coarse:min-w-11"
-                    aria-label="Dismiss suggestion"
+                    aria-label={t("linksSection.dismissSuggestion")}
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -317,7 +334,7 @@ export default function LinksSection({
             }}
             className="flex items-center gap-1 rounded-md border border-dashed px-3 py-1.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
           >
-            <Plus className="h-3 w-3" /> Link manually
+            <Plus className="h-3 w-3" /> {t("linksSection.linkManually")}
           </button>
           <SuggestLinksButton
             docId={docId}
@@ -336,7 +353,7 @@ export default function LinksSection({
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && runSearch()}
-                placeholder="Search documents..."
+                placeholder={t("linksSection.searchDocuments")}
                 className="w-full rounded-md border bg-background pl-7 pr-2 py-1.5 text-xs"
                 autoFocus
               />
@@ -346,17 +363,21 @@ export default function LinksSection({
               onChange={(e) => setLinkType(e.target.value)}
               className="rounded-md border bg-background px-2 py-1.5 text-xs"
             >
-              <option value="related">Related</option>
-              <option value="invoice_for">Invoice for</option>
-              <option value="report_for">Report for</option>
-              <option value="imaging_for">Imaging for</option>
-              <option value="follow_up">Follow-up</option>
+              <option value="related">{t("linksSection.related")}</option>
+              <option value="invoice_for">
+                {t("linksSection.invoiceFor")}
+              </option>
+              <option value="report_for">{t("linksSection.reportFor")}</option>
+              <option value="imaging_for">
+                {t("linksSection.imagingFor")}
+              </option>
+              <option value="follow_up">{t("linksSection.followUp")}</option>
             </select>
             <button
               onClick={runSearch}
               className="rounded-md bg-primary px-3 py-1.5 text-xs text-primary-foreground"
             >
-              Search
+              {t("common.search")}
             </button>
             <button
               onClick={() => {
@@ -385,8 +406,8 @@ export default function LinksSection({
                           {d.original_filename}
                         </span>
                         <span className="block text-muted-foreground">
-                          {d.doc_type?.replace(/_/g, " ") || "no type"} |{" "}
-                          {d.event_date || "no date"}
+                          {formatDocType(d.doc_type)} |{" "}
+                          {d.event_date || t("linksSection.noDate")}
                           {d.doctor_name && ` | ${d.doctor_name}`}
                           {d.facility_name && ` | ${d.facility_name}`}
                         </span>
@@ -397,7 +418,7 @@ export default function LinksSection({
                         )}
                       </div>
                       <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-primary text-[10px] whitespace-nowrap">
-                        Link
+                        {t("linksSection.link")}
                       </span>
                     </button>
                   </div>

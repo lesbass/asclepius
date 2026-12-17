@@ -63,7 +63,12 @@ describe("Sheet", () => {
   it("does not close on Escape or backdrop click when dismissible={false}", () => {
     const onOpenChange = vi.fn();
     render(
-      <Sheet open onOpenChange={onOpenChange} title="Locked" dismissible={false}>
+      <Sheet
+        open
+        onOpenChange={onOpenChange}
+        title="Locked"
+        dismissible={false}
+      >
         <p>Body</p>
       </Sheet>,
     );

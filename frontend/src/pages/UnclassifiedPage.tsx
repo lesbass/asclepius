@@ -6,7 +6,10 @@ import { AlertCircle } from "lucide-react";
 import Select from "@/components/ui/Select";
 import { formatDocType, getBestDate } from "@/lib/utils";
 
+import { useTranslation } from "react-i18next";
 export default function UnclassifiedPage() {
+  const { t } = useTranslation();
+
   const { user } = useAuth();
   const [documents, setDocuments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -28,7 +31,8 @@ export default function UnclassifiedPage() {
     setDocuments((docs) => docs.filter((d) => d.id !== docId));
   };
 
-  if (loading) return <div className="text-muted-foreground">Loading...</div>;
+  if (loading)
+    return <div className="text-muted-foreground">{t("common.loading")}</div>;
 
   return (
     <div className="space-y-4">
@@ -37,11 +41,13 @@ export default function UnclassifiedPage() {
         <span className="rounded-full bg-warning-soft px-2 py-0.5 text-xs text-warning">
           {documents.length}
         </span>
-        <span className="text-sm">unclassified</span>
+        <span className="text-sm">{t("unclassifiedPage.unclassified")}</span>
       </div>
 
       {documents.length === 0 ? (
-        <p className="text-muted-foreground">All documents are classified.</p>
+        <p className="text-muted-foreground">
+          {t("unclassifiedPage.allDocumentsAreClassified")}
+        </p>
       ) : (
         <div className="space-y-3">
           {documents.map((doc) => (
@@ -58,7 +64,7 @@ export default function UnclassifiedPage() {
                 </Link>
                 <p className="text-sm text-muted-foreground">
                   {formatDocType(doc.doc_type)} |{" "}
-                  {getBestDate(doc) || "No date"}
+                  {getBestDate(doc) || t("documentDetailPage.noDate")}
                 </p>
                 {doc.ocr_text && (
                   <p className="mt-1 max-w-lg truncate text-xs text-muted-foreground">
@@ -69,13 +75,15 @@ export default function UnclassifiedPage() {
               <Select
                 className="w-full shrink-0 md:w-56"
                 defaultValue=""
-                aria-label="Assign to patient"
+                aria-label={t("unclassifiedPage.assignToPatient")}
                 onChange={(e) => {
                   if (e.target.value)
                     assignPatient(doc.id, Number(e.target.value));
                 }}
               >
-                <option value="">Assign to patient...</option>
+                <option value="">
+                  {t("unclassifiedPage.assignToPatient2")}
+                </option>
                 {patients.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.display_name}

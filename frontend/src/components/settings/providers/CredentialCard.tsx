@@ -4,6 +4,7 @@ import AttachedModelRow from "./AttachedModelRow";
 import ModelForm from "./ModelForm";
 import { iconForType, type AttachedModel, type ModelKind } from "./types";
 
+import { useTranslation } from "react-i18next";
 export interface CredentialCardProps {
   credential: Credential;
   models: AttachedModel[];
@@ -53,6 +54,8 @@ export default function CredentialCard({
   onRemoveModel,
   onTestModel,
 }: CredentialCardProps) {
+  const { t } = useTranslation();
+
   const Icon = iconForType(c.type);
   const refs = c.references || {
     llm: 0,
@@ -74,22 +77,29 @@ export default function CredentialCard({
               {c.type}
             </span>
             <span className="text-xs text-muted-foreground">
-              max {c.max_concurrent} concurrent · {c.max_retries} retries
+              {t("credentialCard.maxConcurrentRetries", {
+                max_concurrent: c.max_concurrent,
+                max_retries: c.max_retries,
+              })}
             </span>
           </div>
           <div className="mt-0.5 text-xs text-muted-foreground truncate">
             {c.base_url || (
-              <span className="italic opacity-60">no base URL</span>
+              <span className="italic opacity-60">
+                {t("credentialCard.noBaseUrl")}
+              </span>
             )}
             {" · "}
-            {c.has_api_key ? "API key ••••••••" : "no API key"}
+            {c.has_api_key
+              ? t("credentialCard.apiKey")
+              : t("credentialCard.noApiKey")}
           </div>
         </div>
         <button
           onClick={onEditCredential}
           className="flex items-center justify-center rounded-md p-1.5 text-muted-foreground hover:text-foreground hover:bg-accent coarse:min-h-11 coarse:min-w-11"
-          title="Edit provider"
-          aria-label="Edit provider"
+          title={t("credentialCard.editProvider")}
+          aria-label={t("credentialCard.editProvider")}
         >
           <Pencil className="h-4 w-4" />
         </button>
@@ -98,10 +108,12 @@ export default function CredentialCard({
           disabled={refs.total > 0 || busy}
           title={
             refs.total > 0
-              ? `${refs.total} model(s) attached - remove them first`
-              : "Delete provider"
+              ? t("credentialCard.modelSAttachedRemoveThem", {
+                  total: refs.total,
+                })
+              : t("credentialCard.deleteProvider")
           }
-          aria-label="Delete provider"
+          aria-label={t("credentialCard.deleteProvider")}
           className="flex items-center justify-center rounded-md p-1.5 text-muted-foreground hover:text-destructive hover:bg-destructive/10 disabled:opacity-30 disabled:hover:text-muted-foreground disabled:hover:bg-transparent coarse:min-h-11 coarse:min-w-11"
         >
           <Trash2 className="h-4 w-4" />
@@ -112,7 +124,7 @@ export default function CredentialCard({
       <div className="border-t bg-background p-3 space-y-2">
         {models.length === 0 && !isAddingModel && (
           <div className="text-xs text-muted-foreground italic py-1">
-            No models attached yet.
+            {t("credentialCard.noModelsAttachedYet")}
           </div>
         )}
         {models.map((m) => {
@@ -155,7 +167,7 @@ export default function CredentialCard({
             onClick={onStartAddModel}
             className="inline-flex items-center gap-1 rounded-md border border-dashed px-3 py-1 text-xs text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors"
           >
-            <Plus className="h-3.5 w-3.5" /> Add model
+            <Plus className="h-3.5 w-3.5" /> {t("credentialCard.addModel")}
           </button>
         )}
       </div>

@@ -2,6 +2,7 @@ import { GitMerge, Sparkles } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Select from "@/components/ui/Select";
 
+import { useTranslation } from "react-i18next";
 export interface AutoMergeProposal {
   target_id: number;
   source_ids: number[];
@@ -27,6 +28,8 @@ export default function AutoMergePanel({
   onUpdateTarget,
   onToggleSource,
 }: AutoMergePanelProps) {
+  const { t } = useTranslation();
+
   const entryById: Record<number, any> = Object.fromEntries(
     entries.map((e: any) => [e.id, e]),
   );
@@ -36,15 +39,16 @@ export default function AutoMergePanel({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 text-sm font-medium">
           <Sparkles className="h-4 w-4 text-primary" />
-          AI merge proposals ({proposals.length})
+          {t("autoMergePanel.aiMergeProposals")}
+          {proposals.length})
         </div>
         <Button size="sm" variant="secondary" onClick={onClose}>
-          Close
+          {t("common.close")}
         </Button>
       </div>
       {proposals.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          No merge candidates found. All entries look distinct.
+          {t("autoMergePanel.noMergeCandidatesFoundAll")}
         </p>
       ) : (
         <div className="space-y-3">
@@ -56,13 +60,15 @@ export default function AutoMergePanel({
                 className="rounded-md border bg-background p-3 space-y-2"
               >
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                  <span className="font-medium text-foreground">Target:</span>
+                  <span className="font-medium text-foreground">
+                    {t("autoMergePanel.target")}
+                  </span>
                   <Select
                     value={p.target_id}
                     onChange={(e) =>
                       onUpdateTarget(idx, Number(e.target.value))
                     }
-                    aria-label="Merge target"
+                    aria-label={t("autoMergePanel.mergeTarget")}
                     className="w-auto min-w-0 flex-1 md:flex-none"
                   >
                     {groupIds.map((id) => (
@@ -79,11 +85,11 @@ export default function AutoMergePanel({
                 )}
                 <div className="space-y-1">
                   <div className="text-xs font-medium text-muted-foreground">
-                    Merge these into target:
+                    {t("autoMergePanel.mergeTheseIntoTarget")}
                   </div>
                   {p.source_ids.length === 0 ? (
                     <p className="text-xs text-muted-foreground">
-                      No sources selected.
+                      {t("autoMergePanel.noSourcesSelected")}
                     </p>
                   ) : (
                     p.source_ids.map((sid: number) => (
@@ -114,10 +120,15 @@ export default function AutoMergePanel({
                     onClick={() => onApply(p)}
                     disabled={p.source_ids.length === 0}
                   >
-                    <GitMerge className="h-3 w-3" /> Apply merge
+                    <GitMerge className="h-3 w-3" />{" "}
+                    {t("autoMergePanel.applyMerge")}
                   </Button>
-                  <Button size="sm" variant="secondary" onClick={() => onSkip(idx)}>
-                    Skip
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => onSkip(idx)}
+                  >
+                    {t("autoMergePanel.skip")}
                   </Button>
                 </div>
               </div>

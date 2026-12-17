@@ -5,6 +5,7 @@ import { getErrorMessage } from "@/lib/errors";
 import { useToast } from "@/contexts/ToastContext";
 import { Section } from "@/components/document-detail/DocumentDetailHelpers";
 
+import { useTranslation } from "react-i18next";
 export interface AiEditFormProps {
   docId: number | string;
   onApplied: () => Promise<void> | void;
@@ -37,6 +38,8 @@ interface PendingChoice {
 }
 
 export default function AiEditForm({ docId, onApplied }: AiEditFormProps) {
+  const { t } = useTranslation();
+
   const { toast } = useToast();
   const [instruction, setInstruction] = useState("");
   const [busy, setBusy] = useState(false);
@@ -104,20 +107,28 @@ export default function AiEditForm({ docId, onApplied }: AiEditFormProps) {
           : [];
         const queued = data.status === "queued";
         let description = queued
-          ? `Queued page${pages.length === 1 ? "" : "s"} ${pages.join(", ")} — watch the pipeline timeline below for progress.`
-          : `Re-extracted from page${pages.length === 1 ? "" : "s"} ${pages.join(", ")}`;
+          ? t("aiEditForm.queuedPageWatchThePipeline", {
+              count: pages.length,
+              pages: pages.join(", "),
+            })
+          : t("aiEditForm.reExtractedFromPage", {
+              count: pages.length,
+              pages: pages.join(", "),
+            });
         if (oor.length) {
-          description += ` (skipped out-of-range: ${oor.join(", ")})`;
+          description += ` (${t("aiEditForm.skippedOutOfRange", { pages: oor.join(", ") })})`;
         }
         toast({
-          title: queued ? "AI edit queued" : "Pages reprocessed",
+          title: queued
+            ? t("aiEditForm.aiEditQueued")
+            : t("aiEditForm.pagesReprocessed"),
           description,
           variant: "success",
         });
       }
     } catch (e: any) {
       toast({
-        title: "AI edit failed",
+        title: t("aiEditForm.aiEditFailed"),
         description: getErrorMessage(e),
         variant: "error",
       });
@@ -147,7 +158,7 @@ export default function AiEditForm({ docId, onApplied }: AiEditFormProps) {
 
   return (
     <Section
-      title="AI Edit"
+      title={t("aiEditForm.aiEdit")}
       icon={Stethoscope}
       sectionId="ai-edit"
       defaultOpen={false}
@@ -159,7 +170,7 @@ export default function AiEditForm({ docId, onApplied }: AiEditFormProps) {
             value={instruction}
             onChange={(e) => setInstruction(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && submit()}
-            placeholder='e.g. "doctor is Dr. Bianchi", "reprocess pages 41-45 for lab tests"'
+            placeholder={t("aiEditForm.eGDoctorIsDr")}
             className="flex-1 rounded-md border bg-background px-3 py-1.5 text-sm"
             disabled={busy || !!pending}
           />
@@ -168,7 +179,7 @@ export default function AiEditForm({ docId, onApplied }: AiEditFormProps) {
             disabled={busy || !!pending || !instruction.trim()}
             className="rounded-md bg-primary px-3 py-1.5 text-xs text-primary-foreground disabled:opacity-50"
           >
-            {busy ? "..." : "Apply"}
+            {busy ? "..." : t("aiEditForm.apply")}
           </button>
         </div>
 
@@ -176,20 +187,24 @@ export default function AiEditForm({ docId, onApplied }: AiEditFormProps) {
           <div className="rounded-md border bg-muted/30 p-3 text-xs space-y-3">
             <div>
               <div>
-                Reprocess page
-                {pending.pages.length === 1 ? "" : "s"}{" "}
-                <span className="font-medium">{pending.pages.join(", ")}</span>{" "}
-                of {pending.pageCount}.
+                {t("aiEditForm.reprocessPages", {
+                  count: pending.pages.length,
+                  pages: pending.pages.join(", "),
+                  pageCount: pending.pageCount,
+                })}
               </div>
               {pending.outOfRange.length > 0 && (
                 <div className="mt-1 text-muted-foreground">
-                  Out of range, skipped: {pending.outOfRange.join(", ")}
+                  {t("aiEditForm.outOfRangeSkipped", {
+                    pages: pending.outOfRange.join(", "),
+                  })}
                 </div>
               )}
               {pending.missingFromCache.length > 0 && (
                 <div className="mt-1 text-muted-foreground">
-                  Not in OCR cache: {pending.missingFromCache.join(", ")} —
-                  re-OCR is recommended.
+                  {t("aiEditForm.notInOcrCacheRe", {
+                    pages: pending.missingFromCache.join(", "),
+                  })}
                 </div>
               )}
             </div>
@@ -205,10 +220,10 @@ export default function AiEditForm({ docId, onApplied }: AiEditFormProps) {
                   className="mt-0.5"
                 />
                 <span className="flex-1">
-                  Re-run OCR on these pages
+                  {t("aiEditForm.reRunOcr")}
                   {pending.recommendReRunOcr && (
                     <span className="ml-1 text-[10px] uppercase tracking-wide text-primary">
-                      recommended
+                      {t("aiEditForm.recommended")}
                     </span>
                   )}
                 </span>
@@ -240,10 +255,10 @@ export default function AiEditForm({ docId, onApplied }: AiEditFormProps) {
                   className="mt-0.5"
                 />
                 <span className="flex-1">
-                  Use existing cached OCR
+                  {t("aiEditForm.useCachedOcr")}
                   {pending.cachedPages.length === 0 && (
                     <span className="ml-1 text-[10px] uppercase tracking-wide text-muted-foreground">
-                      no cached pages
+                      {t("aiEditForm.noCachedPages")}
                     </span>
                   )}
                 </span>
@@ -252,7 +267,7 @@ export default function AiEditForm({ docId, onApplied }: AiEditFormProps) {
 
             <div className="space-y-1">
               <div className="text-muted-foreground">
-                LLM provider for re-extraction
+                {t("aiEditForm.llmProviderForReExtraction")}
               </div>
               <select
                 value={pending.selectedLlm}
@@ -263,7 +278,9 @@ export default function AiEditForm({ docId, onApplied }: AiEditFormProps) {
                 className="w-full rounded border bg-background px-2 py-1 text-xs"
               >
                 {pending.llmProviders.length === 0 && (
-                  <option value="">(no providers configured)</option>
+                  <option value="">
+                    {t("aiEditForm.noProvidersConfigured")}
+                  </option>
                 )}
                 {pending.llmProviders.map((p) => (
                   <option key={p.id || p.name} value={p.id}>
@@ -280,7 +297,7 @@ export default function AiEditForm({ docId, onApplied }: AiEditFormProps) {
                 disabled={busy}
                 className="rounded border px-2.5 py-1 text-xs"
               >
-                Cancel
+                {t("common.cancel")}
               </button>
               <button
                 onClick={confirmChoice}
@@ -292,21 +309,17 @@ export default function AiEditForm({ docId, onApplied }: AiEditFormProps) {
                 className="rounded bg-primary px-2.5 py-1 text-xs text-primary-foreground disabled:opacity-50"
               >
                 {busy
-                  ? "Reprocessing…"
+                  ? t("aiEditForm.reprocessing")
                   : pending.reRunOcr
-                    ? "Re-OCR & extract"
-                    : "Re-extract"}
+                    ? t("aiEditForm.reOcrExtract")
+                    : t("aiEditForm.reExtract")}
               </button>
             </div>
           </div>
         )}
 
         <p className="text-[10px] text-muted-foreground">
-          Edit metadata, or re-extract specific pages by mentioning them (e.g.
-          "page 41", "pages 12-15"). Page-scoped reprocess wipes existing labs /
-          encounters / medications and re-extracts from the chosen pages only —
-          it asks first whether to re-run OCR (and which engine) or to use the
-          cached OCR text, plus which LLM should re-extract.
+          {t("aiEditForm.editMetadataOrReExtract")}
         </p>
       </div>
     </Section>

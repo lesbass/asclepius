@@ -25,27 +25,80 @@ import { useBreakpoint } from "@/hooks/useMediaQuery";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/Tabs";
 import IconButton from "@/components/ui/IconButton";
 
+import { useTranslation } from "react-i18next";
+import { tx } from "@/i18n/useT";
 // Tabs whose endpoints require admin role on the backend. Non-admins see
 // these gone from the tab bar entirely; if they hit one of these URLs
 // directly we fall back to the default visible tab.
 const TABS = [
   {
     key: "analysis",
-    label: "Document Analysis",
+    get label() {
+      return tx("settingsPage.documentAnalysis");
+    },
     icon: FileSearch,
     adminOnly: true,
   },
-  { key: "pipeline", label: "Pipeline", icon: Workflow, adminOnly: true },
-  { key: "columns", label: "Table columns", icon: Columns3, adminOnly: false },
-  { key: "language", label: "Language", icon: Languages, adminOnly: true },
-  { key: "access", label: "Access & Identity", icon: Shield, adminOnly: true },
-  { key: "email", label: "Email", icon: Mail, adminOnly: true },
-  { key: "backup", label: "Backup", icon: Download, adminOnly: true },
-  { key: "logs", label: "Logs", icon: ScrollText, adminOnly: true },
+  {
+    key: "pipeline",
+    get label() {
+      return tx("pipelineProgress.pipeline");
+    },
+    icon: Workflow,
+    adminOnly: true,
+  },
+  {
+    key: "columns",
+    get label() {
+      return tx("viewColumnsTab.tableColumns");
+    },
+    icon: Columns3,
+    adminOnly: false,
+  },
+  {
+    key: "language",
+    get label() {
+      return tx("readOnlySections.language");
+    },
+    icon: Languages,
+    adminOnly: true,
+  },
+  {
+    key: "access",
+    get label() {
+      return tx("settingsPage.accessIdentity");
+    },
+    icon: Shield,
+    adminOnly: true,
+  },
+  {
+    key: "email",
+    get label() {
+      return tx("settingsPage.email");
+    },
+    icon: Mail,
+    adminOnly: true,
+  },
+  {
+    key: "backup",
+    get label() {
+      return tx("settingsPage.backup");
+    },
+    icon: Download,
+    adminOnly: true,
+  },
+  {
+    key: "logs",
+    get label() {
+      return tx("settingsPage.logs");
+    },
+    icon: ScrollText,
+    adminOnly: true,
+  },
 ] as const;
 
 type TabKey = (typeof TABS)[number]["key"];
-const TAB_KEYS: readonly TabKey[] = TABS.map((t) => t.key);
+const TAB_KEYS: readonly TabKey[] = TABS.map((tt) => tt.key);
 const ADMIN_DEFAULT_TAB: TabKey = "analysis";
 const NON_ADMIN_DEFAULT_TAB: TabKey = "columns";
 
@@ -86,6 +139,8 @@ function TabPane({ tab }: { tab: TabKey }) {
 }
 
 export default function SettingsPage() {
+  const { t } = useTranslation();
+
   // URL-driven active tab so refresh / copy-paste / back-nav all land on the
   // correct page. Nested panes (Document Analysis sub-tabs, Access sub-tabs,
   // Normalization entity type) parse their own slot further down the pathname.
@@ -104,12 +159,12 @@ export default function SettingsPage() {
     }
   }, [slug, navigate]);
 
-  const visibleTabs = TABS.filter((t) => isAdmin || !t.adminOnly);
+  const visibleTabs = TABS.filter((tt) => isAdmin || !tt.adminOnly);
   const defaultTab: TabKey = isAdmin
     ? ADMIN_DEFAULT_TAB
     : NON_ADMIN_DEFAULT_TAB;
   const requestedTab: TabKey = isTabKey(slug) ? slug : defaultTab;
-  const requestedMeta = TABS.find((t) => t.key === requestedTab);
+  const requestedMeta = TABS.find((tt) => tt.key === requestedTab);
   const allowed = !!requestedMeta && (isAdmin || !requestedMeta.adminOnly);
   const activeTab: TabKey = allowed ? requestedTab : defaultTab;
 
@@ -140,13 +195,13 @@ export default function SettingsPage() {
     if (!showPane) {
       return <SettingsMenuList entries={visibleTabs} />;
     }
-    const activeMeta = TABS.find((t) => t.key === activeTab)!;
+    const activeMeta = TABS.find((tt) => tt.key === activeTab)!;
     return (
       <div>
         <div className="sticky top-0 z-sticky -mx-4 bg-background/95 px-4 py-2 backdrop-blur-sm">
           <div className="flex items-center gap-2">
             <IconButton
-              label="Back to settings"
+              label={t("settingsPage.backToSettings")}
               onClick={() => navigate("/settings")}
             >
               <ArrowLeft className="h-5 w-5" />
@@ -173,20 +228,20 @@ export default function SettingsPage() {
           horizontally instead of squeezing (the old flex-1 crushed all
           eight labels at narrow widths). */}
       <TabsList>
-        {visibleTabs.map((t) => {
-          const Icon = t.icon;
+        {visibleTabs.map((tt) => {
+          const Icon = tt.icon;
           return (
-            <TabsTrigger key={t.key} value={t.key}>
+            <TabsTrigger key={tt.key} value={tt.key}>
               <Icon className="h-4 w-4" />
-              {t.label}
+              {tt.label}
             </TabsTrigger>
           );
         })}
       </TabsList>
 
-      {visibleTabs.map((t) => (
-        <TabsContent key={t.key} value={t.key}>
-          <TabPane tab={t.key} />
+      {visibleTabs.map((tt) => (
+        <TabsContent key={tt.key} value={tt.key}>
+          <TabPane tab={tt.key} />
         </TabsContent>
       ))}
     </Tabs>

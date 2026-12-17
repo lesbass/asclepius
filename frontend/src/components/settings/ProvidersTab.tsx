@@ -19,7 +19,10 @@ import CredentialDialog from "./providers/CredentialDialog";
 import CredentialCard, { modelKey } from "./providers/CredentialCard";
 import type { AttachedModel, ModelKind } from "./providers/types";
 
+import { useTranslation, Trans } from "react-i18next";
 export default function ProvidersTab() {
+  const { t } = useTranslation();
+
   const { toast } = useToast();
   const {
     data: credData,
@@ -52,7 +55,11 @@ export default function ProvidersTab() {
   };
 
   useEffect(() => {
-    if (credErr) toast({ title: "Failed to load providers", variant: "error" });
+    if (credErr)
+      toast({
+        title: t("providersTab.failedToLoadProviders"),
+        variant: "error",
+      });
   }, [credErr, toast]);
 
   // Group attached models by credential_id.
@@ -93,11 +100,11 @@ export default function ProvidersTab() {
       // renaming "fredrezones55/chandra-ocr-2" to "Chandra" actually sticks.
       const label =
         p.type === "llm_vision"
-          ? p.name || p.llm_model || "LLM vision OCR"
+          ? p.name || p.llm_model || t("providersTab.llmVisionOcr")
           : p.type === "google_vision"
-            ? p.name || "Google Vision OCR"
+            ? p.name || t("providersTab.googleVisionOcr")
             : p.type === "tesseract_remote"
-              ? p.name || "Tesseract remote"
+              ? p.name || t("providersTab.tesseractRemote")
               : p.name || p.type;
       arr.push({
         kind: "ocr",
@@ -133,7 +140,9 @@ export default function ProvidersTab() {
     if (!cred) return;
     if ((cred.references?.total || 0) > 0) {
       toast({
-        title: `"${cred.name}" has attached models; remove them first`,
+        title: t("providersTab.hasAttachedModelsRemoveThem", {
+          name: cred.name,
+        }),
         variant: "error",
       });
       return;
@@ -145,7 +154,7 @@ export default function ProvidersTab() {
       await reloadAll();
     } catch (e: any) {
       toast({
-        title: "Failed to delete provider",
+        title: t("providersTab.failedToDeleteProvider"),
         description: getErrorMessage(e, ""),
         variant: "error",
       });
@@ -292,17 +301,20 @@ export default function ProvidersTab() {
       const resp = await api.post(path, { provider_id: m.entry_id });
       const data = resp.data ?? {};
       if (data.ok) {
-        return { ok: true, message: data.detail || "Connection OK" };
+        return {
+          ok: true,
+          message: data.detail || t("providersTab.connectionOk"),
+        };
       }
-      return { ok: false, message: data.error || "Test failed" };
+      return { ok: false, message: data.error || t("providersTab.testFailed") };
     } catch (e: any) {
       const message =
         e?.response?.data?.error ||
         e?.response?.data?.detail ||
         e?.message ||
-        "Network error";
+        t("providersTab.networkError");
       toast({
-        title: `Test failed for "${m.name}"`,
+        title: t("providersTab.testFailedFor", { name: m.name }),
         description: message,
         variant: "error",
       });
@@ -339,17 +351,19 @@ export default function ProvidersTab() {
   return (
     <div className="space-y-4">
       <div className="text-sm text-muted-foreground">
-        A <strong>provider</strong> is a connection (credentials + concurrency +
-        retry policy). Under each provider, list the models it exposes - LLM,
-        Vision, or OCR. Ranking and task assignment happens on the
-        <strong> Priority</strong> tab.
+        <Trans
+          i18nKey="providersTab.intro"
+          components={{ strong: <strong /> }}
+        />
       </div>
 
       {credentials.length === 0 && (
         <div className="rounded-lg border border-dashed p-8 text-center text-muted-foreground">
           <KeyRound className="h-8 w-8 mx-auto mb-2 opacity-50" />
-          <p className="font-medium">No providers configured</p>
-          <p className="text-sm mt-1">Add a provider to get started.</p>
+          <p className="font-medium">
+            {t("providersTab.noProvidersConfigured")}
+          </p>
+          <p className="text-sm mt-1">{t("providersTab.addAProviderToGet")}</p>
         </div>
       )}
 
@@ -389,7 +403,7 @@ export default function ProvidersTab() {
         onClick={() => setEditingCred({})}
         className="flex items-center gap-2 rounded-md border border-dashed px-4 py-2 text-sm text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-colors coarse:min-h-11"
       >
-        <Plus className="h-4 w-4" /> Add Provider
+        <Plus className="h-4 w-4" /> {t("providersTab.addProvider")}
       </button>
 
       {editingCred && (

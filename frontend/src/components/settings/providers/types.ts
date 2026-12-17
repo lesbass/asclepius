@@ -6,11 +6,16 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { tx } from "@/i18n/useT";
 export const CREDENTIAL_TYPES = [
   {
     value: "ollama",
-    label: "Ollama",
-    description: "Local LLM via Ollama",
+    get label() {
+      return tx("types.ollama");
+    },
+    get description() {
+      return tx("types.localLlmViaOllama");
+    },
     icon: HardDrive,
     needs_url: true,
     needs_key: false,
@@ -25,8 +30,12 @@ export const CREDENTIAL_TYPES = [
   },
   {
     value: "claude",
-    label: "Anthropic (Claude)",
-    description: "Claude API",
+    get label() {
+      return tx("types.anthropicClaude");
+    },
+    get description() {
+      return tx("types.claudeApi");
+    },
     icon: Cloud,
     needs_url: false,
     needs_key: true,
@@ -41,16 +50,24 @@ export const CREDENTIAL_TYPES = [
   },
   {
     value: "google_vision",
-    label: "Google Vision",
-    description: "Google Cloud Vision OCR",
+    get label() {
+      return tx("types.googleVision");
+    },
+    get description() {
+      return tx("types.googleCloudVisionOcr");
+    },
     icon: Cloud,
     needs_url: false,
     needs_key: true,
   },
   {
     value: "tesseract_remote",
-    label: "Tesseract (Remote)",
-    description: "Remote Tesseract OCR server",
+    get label() {
+      return tx("types.tesseractRemote");
+    },
+    get description() {
+      return tx("types.remoteTesseractOcrServer");
+    },
     icon: Server,
     needs_url: true,
     needs_key: false,

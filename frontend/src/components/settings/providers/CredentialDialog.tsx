@@ -6,6 +6,7 @@ import Sheet from "@/components/ui/Sheet";
 import Button from "@/components/ui/Button";
 import { CREDENTIAL_TYPES } from "./types";
 
+import { useTranslation } from "react-i18next";
 export interface CredentialDialogProps {
   initial: Partial<Credential>;
   onSave: (c: Credential) => Promise<void> | void;
@@ -24,6 +25,8 @@ export default function CredentialDialog({
   onSave,
   onClose,
 }: CredentialDialogProps) {
+  const { t } = useTranslation();
+
   const [name, setName] = useState(initial.name || "");
   const [type, setType] = useState(initial.type || "ollama");
   const [baseUrl, setBaseUrl] = useState(initial.base_url || "");
@@ -43,24 +46,22 @@ export default function CredentialDialog({
   const [saving, setSaving] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
-  const typeInfo = CREDENTIAL_TYPES.find((t) => t.value === type);
+  const typeInfo = CREDENTIAL_TYPES.find((tt) => tt.value === type);
   const hasSavedKey = !!initial.has_api_key;
 
   const handleSave = async () => {
     setErr(null);
     if (!name.trim()) {
-      setErr("Name is required");
+      setErr(t("credentialDialog.nameIsRequired"));
       return;
     }
     if (typeInfo?.needs_url && !baseUrl.trim()) {
-      setErr("Base URL is required for this type");
+      setErr(t("credentialDialog.baseUrlIsRequiredFor"));
       return;
     }
     const backoff = parseBackoff(retryBackoff);
     if (backoff.length === 0) {
-      setErr(
-        "Retry backoff must be a comma-separated list of non-negative integers",
-      );
+      setErr(t("credentialDialog.retryBackoffMustBeA"));
       return;
     }
     setSaving(true);
@@ -77,7 +78,7 @@ export default function CredentialDialog({
       });
       onClose();
     } catch (e: any) {
-      setErr(getErrorMessage(e, "Failed to save"));
+      setErr(getErrorMessage(e, t("labResultsEditor.failedToSave")));
     } finally {
       setSaving(false);
     }
@@ -89,31 +90,35 @@ export default function CredentialDialog({
       onOpenChange={(o) => {
         if (!o) onClose();
       }}
-      title={initial.id ? "Edit provider" : "New provider"}
+      title={
+        initial.id
+          ? t("credentialCard.editProvider")
+          : t("credentialDialog.newProvider")
+      }
       contentClassName="sm:max-w-md"
     >
       <div className="space-y-3">
         <label className="space-y-1 block">
-          <span className="text-sm font-medium">Name</span>
+          <span className="text-sm font-medium">{t("common.name")}</span>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Home Ollama"
+            placeholder={t("credentialDialog.eGHomeOllama")}
             className="w-full rounded-md border bg-background px-3 py-2 text-sm"
           />
         </label>
 
         <label className="space-y-1 block">
-          <span className="text-sm font-medium">Type</span>
+          <span className="text-sm font-medium">{t("common.type")}</span>
           <select
             value={type}
             onChange={(e) => setType(e.target.value)}
             className="w-full rounded-md border bg-background px-3 py-2 text-sm"
           >
-            {CREDENTIAL_TYPES.map((t) => (
-              <option key={t.value} value={t.value}>
-                {t.label}
+            {CREDENTIAL_TYPES.map((tt) => (
+              <option key={tt.value} value={tt.value}>
+                {tt.label}
               </option>
             ))}
           </select>
@@ -126,7 +131,9 @@ export default function CredentialDialog({
 
         {typeInfo?.needs_url && (
           <label className="space-y-1 block">
-            <span className="text-sm font-medium">Base URL</span>
+            <span className="text-sm font-medium">
+              {t("credentialDialog.baseUrl")}
+            </span>
             <input
               type="text"
               autoComplete="off"
@@ -151,7 +158,9 @@ export default function CredentialDialog({
 
         {(typeInfo?.needs_key || type === "openai") && (
           <label className="space-y-1 block">
-            <span className="text-sm font-medium">API Key</span>
+            <span className="text-sm font-medium">
+              {t("credentialDialog.apiKey")}
+            </span>
             <input
               type="password"
               autoComplete="new-password"
@@ -162,8 +171,8 @@ export default function CredentialDialog({
               onChange={(e) => setApiKey(e.target.value)}
               placeholder={
                 hasSavedKey
-                  ? "configured (leave blank to keep)"
-                  : "Enter API key"
+                  ? t("credentialDialog.configuredLeaveBlankToKeep")
+                  : t("credentialDialog.enterApiKey")
               }
               className="w-full rounded-md border bg-background px-3 py-2 text-sm"
             />
@@ -171,7 +180,9 @@ export default function CredentialDialog({
         )}
 
         <label className="space-y-1 block">
-          <span className="text-sm font-medium">Max concurrent requests</span>
+          <span className="text-sm font-medium">
+            {t("credentialDialog.maxConcurrentRequests")}
+          </span>
           <input
             type="number"
             min={1}
@@ -184,13 +195,15 @@ export default function CredentialDialog({
             className="w-full rounded-md border bg-background px-3 py-2 text-sm"
           />
           <span className="block text-xs text-muted-foreground">
-            Shared across every model that uses this provider.
+            {t("credentialDialog.sharedAcrossEveryModelThat")}
           </span>
         </label>
 
         <div className="grid grid-cols-2 gap-3">
           <label className="space-y-1 block">
-            <span className="text-sm font-medium">Max retries</span>
+            <span className="text-sm font-medium">
+              {t("credentialDialog.maxRetries")}
+            </span>
             <input
               type="number"
               min={0}
@@ -204,7 +217,9 @@ export default function CredentialDialog({
             />
           </label>
           <label className="space-y-1 block">
-            <span className="text-sm font-medium">Retry backoff (s)</span>
+            <span className="text-sm font-medium">
+              {t("credentialDialog.retryBackoffS")}
+            </span>
             <input
               type="text"
               value={retryBackoff}
@@ -215,8 +230,7 @@ export default function CredentialDialog({
           </label>
         </div>
         <span className="block text-xs text-muted-foreground -mt-1">
-          Transient-failure policy for this connection. Claude / OpenAI rate
-          limits and Ollama timeouts can differ; tune per provider.
+          {t("credentialDialog.transientFailurePolicyForThis")}
         </span>
 
         {err && (
@@ -227,7 +241,7 @@ export default function CredentialDialog({
 
         <div className="flex justify-end gap-2 pt-2">
           <Button variant="secondary" onClick={onClose}>
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button
             onClick={handleSave}
@@ -235,7 +249,7 @@ export default function CredentialDialog({
             className="px-4 py-1.5"
           >
             <Save className="h-3.5 w-3.5" />
-            {saving ? "Saving..." : "Save"}
+            {saving ? t("labResultsEditor.saving") : t("common.save")}
           </Button>
         </div>
       </div>

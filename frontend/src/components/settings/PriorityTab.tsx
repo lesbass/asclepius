@@ -30,6 +30,7 @@ import {
   useOcrProviders,
 } from "@/hooks/data";
 
+import { useTranslation, Trans } from "react-i18next";
 // ─── Generic priority section ─────────────────────────────────────
 
 type AnyEntry = {
@@ -63,6 +64,8 @@ function PrioritySection<T extends AnyEntry>({
   onToggle,
   emptyMessage,
 }: SectionProps<T>) {
+  const { t } = useTranslation();
+
   const move = async (idx: number, dir: "up" | "down") => {
     const copy = [...items];
     const swap = dir === "up" ? idx - 1 : idx + 1;
@@ -78,7 +81,10 @@ function PrioritySection<T extends AnyEntry>({
         <Icon className="h-4 w-4 text-muted-foreground" />
         <span className="text-sm font-medium">{title}</span>
         <span className="text-xs text-muted-foreground">
-          ({items.filter((i) => i.enabled).length}/{items.length} enabled)
+          {t("priorityTab.enabled", {
+            count: items.filter((i) => i.enabled).length,
+            count2: items.length,
+          })}
         </span>
       </div>
       <div className="p-2 space-y-1">
@@ -98,8 +104,8 @@ function PrioritySection<T extends AnyEntry>({
                 <button
                   onClick={() => move(idx, "up")}
                   disabled={idx === 0}
-                  aria-label="Move up"
-                  title="Move up"
+                  aria-label={t("priorityTab.moveUp")}
+                  title={t("priorityTab.moveUp")}
                   className="flex items-center justify-center rounded-md p-0.5 text-muted-foreground hover:text-foreground hover:bg-accent disabled:opacity-20 coarse:min-h-11 coarse:min-w-11"
                 >
                   <ChevronUp className="h-3.5 w-3.5" />
@@ -107,8 +113,8 @@ function PrioritySection<T extends AnyEntry>({
                 <button
                   onClick={() => move(idx, "down")}
                   disabled={idx === items.length - 1}
-                  aria-label="Move down"
-                  title="Move down"
+                  aria-label={t("priorityTab.moveDown")}
+                  title={t("priorityTab.moveDown")}
                   className="flex items-center justify-center rounded-md p-0.5 text-muted-foreground hover:text-foreground hover:bg-accent disabled:opacity-20 coarse:min-h-11 coarse:min-w-11"
                 >
                   <ChevronDown className="h-3.5 w-3.5" />
@@ -120,11 +126,11 @@ function PrioritySection<T extends AnyEntry>({
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 text-sm">
                   <span className="truncate font-medium">
-                    {p.name || p.model || "Untitled"}
+                    {p.name || p.model || t("priorityTab.untitled")}
                   </span>
                   {cred && (
                     <span className="text-xs text-muted-foreground truncate">
-                      via {cred.name}
+                      {t("priorityTab.via", { name: cred.name })}
                     </span>
                   )}
                 </div>
@@ -136,8 +142,8 @@ function PrioritySection<T extends AnyEntry>({
                 onClick={() => onToggle(p.id)}
                 title={
                   p.enabled
-                    ? "Enabled — click to disable"
-                    : "Disabled — click to enable"
+                    ? t("priorityTab.enabledClickToDisable")
+                    : t("priorityTab.disabledClickToEnable")
                 }
                 className={`flex items-center justify-center rounded-md p-1.5 transition-colors coarse:min-h-11 coarse:min-w-11 ${p.enabled ? "text-success hover:bg-success-soft" : "text-muted-foreground hover:bg-accent"}`}
               >
@@ -162,6 +168,8 @@ function GeneralLlmCard({
   credentials: Credential[];
   llm: LlmProvider[];
 }) {
+  const { t } = useTranslation();
+
   const { toast } = useToast();
   const [settings, setSettings] = useState<GeneralLlmSettings>({
     credential_id: "",
@@ -189,7 +197,7 @@ function GeneralLlmCard({
       setTimeout(() => setSaved(false), 2500);
     } catch (e: any) {
       toast({
-        title: "Failed to save General LLM",
+        title: t("priorityTab.failedToSaveGeneralLlm"),
         description: getErrorMessage(e, ""),
         variant: "error",
       });
@@ -213,26 +221,26 @@ function GeneralLlmCard({
     <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 space-y-3">
       <div className="flex items-center gap-2">
         <Sparkles className="h-4 w-4 text-primary" />
-        <span className="text-sm font-medium">General LLM</span>
+        <span className="text-sm font-medium">
+          {t("priorityTab.generalLlm")}
+        </span>
         <span className="text-xs text-muted-foreground">
-          — used for chat, auto-merge, auto-rename, link suggestions, event
-          extraction, document-edit AI
+          {t("priorityTab.usedForChatAutoMerge")}
         </span>
       </div>
 
       {!isConfigured && (
         <div className="flex items-start gap-2 rounded-md border border-warning/25 bg-warning-soft p-2 text-xs text-warning">
           <AlertTriangle className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" />
-          <span>
-            Not configured — those features will return 503 until you pick a
-            provider and model.
-          </span>
+          <span>{t("priorityTab.notConfiguredThoseFeaturesWill")}</span>
         </div>
       )}
 
       <div className="grid gap-2 md:grid-cols-[1fr_1fr_auto] items-end">
         <label className="space-y-1 block">
-          <span className="text-xs font-medium">Provider</span>
+          <span className="text-xs font-medium">
+            {t("priorityTab.provider")}
+          </span>
           <select
             value={settings.credential_id}
             onChange={(e) => {
@@ -245,7 +253,7 @@ function GeneralLlmCard({
             }}
             className="w-full rounded-md border bg-background px-2 py-1.5 text-sm"
           >
-            <option value="">— pick a provider —</option>
+            <option value="">{t("priorityTab.pickAProvider")}</option>
             {filteredCreds.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name} ({c.type})
@@ -254,7 +262,7 @@ function GeneralLlmCard({
           </select>
         </label>
         <label className="space-y-1 block">
-          <span className="text-xs font-medium">Model</span>
+          <span className="text-xs font-medium">{t("priorityTab.model")}</span>
           <select
             value={settings.model}
             onChange={(e) =>
@@ -280,11 +288,17 @@ function GeneralLlmCard({
           </select>
           {settings.credential_id && modelsForChosen.length === 0 && (
             <span className="block text-[11px] text-warning">
-              Add an LLM model to this provider under{" "}
-              <Link to="/settings/analysis/providers" className="underline">
-                Providers
-              </Link>
-              .
+              <Trans
+                i18nKey="priorityTab.addLlmModel"
+                components={{
+                  link: (
+                    <Link
+                      to="/settings/analysis/providers"
+                      className="underline"
+                    />
+                  ),
+                }}
+              />
             </span>
           )}
         </label>
@@ -298,18 +312,30 @@ function GeneralLlmCard({
           ) : (
             <Save className="h-3.5 w-3.5" />
           )}
-          {saved ? "Saved" : saving ? "Saving…" : "Save"}
+          {saved
+            ? t("languageTab.saved")
+            : saving
+              ? t("promptsTab.saving")
+              : t("common.save")}
         </button>
       </div>
 
       {chosen && (
         <div className="text-xs text-muted-foreground">
-          Inherits <strong>{chosen.max_concurrent}</strong> concurrent requests
-          / <strong>{chosen.max_retries}</strong> retries from provider{" "}
-          <Link to="/settings/analysis/providers" className="underline">
-            {chosen.name}
-          </Link>
-          .
+          <Trans
+            i18nKey="priorityTab.inherits"
+            values={{
+              concurrent: chosen.max_concurrent,
+              retries: chosen.max_retries,
+              name: chosen.name,
+            }}
+            components={{
+              strong: <strong />,
+              link: (
+                <Link to="/settings/analysis/providers" className="underline" />
+              ),
+            }}
+          />
         </div>
       )}
     </div>
@@ -325,6 +351,8 @@ function TranslationDefaultsCard({
   llm: LlmProvider[];
   ocr: OcrProvider[];
 }) {
+  const { t } = useTranslation();
+
   const { toast } = useToast();
   const [ocrId, setOcrId] = useState("");
   const [llmId, setLlmId] = useState("");
@@ -354,7 +382,7 @@ function TranslationDefaultsCard({
       setTimeout(() => setSaved(false), 2500);
     } catch (e: any) {
       toast({
-        title: "Failed to save translation defaults",
+        title: t("priorityTab.failedToSaveTranslationDefaults"),
         description: getErrorMessage(e, ""),
         variant: "error",
       });
@@ -366,21 +394,25 @@ function TranslationDefaultsCard({
     <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 space-y-3">
       <div className="flex items-center gap-2">
         <Languages className="h-4 w-4 text-primary" />
-        <span className="text-sm font-medium">Translation defaults</span>
+        <span className="text-sm font-medium">
+          {t("priorityTab.translationDefaults")}
+        </span>
         <span className="text-xs text-muted-foreground">
-          — used when admins or doctors translate a document or region
+          {t("priorityTab.usedWhenAdminsOrDoctors")}
         </span>
       </div>
 
       <div className="grid gap-2 md:grid-cols-[1fr_1fr_auto] items-end">
         <label className="space-y-1 block">
-          <span className="text-xs font-medium">OCR provider</span>
+          <span className="text-xs font-medium">
+            {t("priorityTab.ocrProvider")}
+          </span>
           <select
             value={ocrId}
             onChange={(e) => setOcrId(e.target.value)}
             className="w-full rounded-md border bg-background px-2 py-1.5 text-sm"
           >
-            <option value="">— first enabled —</option>
+            <option value="">{t("priorityTab.firstEnabled")}</option>
             {ocr.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name || p.id}
@@ -389,13 +421,15 @@ function TranslationDefaultsCard({
           </select>
         </label>
         <label className="space-y-1 block">
-          <span className="text-xs font-medium">LLM provider</span>
+          <span className="text-xs font-medium">
+            {t("priorityTab.llmProvider")}
+          </span>
           <select
             value={llmId}
             onChange={(e) => setLlmId(e.target.value)}
             className="w-full rounded-md border bg-background px-2 py-1.5 text-sm"
           >
-            <option value="">— first enabled —</option>
+            <option value="">{t("priorityTab.firstEnabled")}</option>
             {llm.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name || p.id}
@@ -413,37 +447,34 @@ function TranslationDefaultsCard({
           ) : (
             <Save className="h-3.5 w-3.5" />
           )}
-          {saved ? "Saved" : saving ? "Saving…" : "Save"}
+          {saved
+            ? t("languageTab.saved")
+            : saving
+              ? t("promptsTab.saving")
+              : t("common.save")}
         </button>
       </div>
       <details className="text-xs text-muted-foreground">
         <summary className="cursor-pointer select-none text-foreground/80 hover:text-foreground">
-          How these defaults are used
+          {t("priorityTab.howTheseDefaultsAreUsed")}
         </summary>
         <div className="mt-2 space-y-1">
           <p>
-            These providers are used for every translate action <em>unless</em>
-            something more specific is set. From most-specific to least:
+            <Trans
+              i18nKey="priorityTab.translateProvidersIntro"
+              components={{ em: <em /> }}
+            />
           </p>
           <ol className="list-decimal pl-5 space-y-0.5">
+            <li>{t("priorityTab.aOneOffPickFrom")}</li>
+            <li>{t("priorityTab.thePerSharePreferenceSaved")}</li>
             <li>
-              A one-off pick from the admin Translate dropdown on a document.
+              <strong>{t("priorityTab.theseSettings")}</strong>
+              {t("priorityTab.usedWheneverNeitherOfThe")}
             </li>
-            <li>
-              The per-share preference saved when creating a doctor share.
-            </li>
-            <li>
-              <strong>These settings</strong>, used whenever neither of the
-              above applies.
-            </li>
-            <li>
-              The first enabled entry in the priority list, as a final fallback.
-            </li>
+            <li>{t("priorityTab.theFirstEnabledEntryIn")}</li>
           </ol>
-          <p>
-            Set these to pin a specific OCR / LLM for translation across the
-            board, without remembering to pick it every time.
-          </p>
+          <p>{t("priorityTab.setTheseToPinA")}</p>
         </div>
       </details>
     </div>
@@ -453,6 +484,8 @@ function TranslationDefaultsCard({
 // ─── Main tab ─────────────────────────────────────────────────────
 
 export default function PriorityTab() {
+  const { t } = useTranslation();
+
   const { toast } = useToast();
   const {
     data: credData,
@@ -471,7 +504,8 @@ export default function PriorityTab() {
   const ocr = useMemo(() => asSorted(ocrData), [ocrData]) as OcrProvider[];
 
   useEffect(() => {
-    if (credErr) toast({ title: "Failed to load routing", variant: "error" });
+    if (credErr)
+      toast({ title: t("priorityTab.failedToLoadRouting"), variant: "error" });
   }, [credErr, toast]);
 
   const reloadAll = async () => {
@@ -499,12 +533,15 @@ export default function PriorityTab() {
   return (
     <div className="space-y-4">
       <div className="text-sm text-muted-foreground">
-        <strong>Priority</strong> controls which model is tried first for each
-        task. Providers are defined under{" "}
-        <Link to="/settings/analysis/providers" className="underline">
-          Providers
-        </Link>
-        .
+        <Trans
+          i18nKey="priorityTab.priorityIntro"
+          components={{
+            strong: <strong />,
+            link: (
+              <Link to="/settings/analysis/providers" className="underline" />
+            ),
+          }}
+        />
       </div>
 
       <GeneralLlmCard credentials={credentials} llm={llm} />
@@ -512,7 +549,7 @@ export default function PriorityTab() {
       <TranslationDefaultsCard llm={llm} ocr={ocr} />
 
       <PrioritySection
-        title="LLM priority (document extraction, classification)"
+        title={t("priorityTab.llmPriorityDocumentExtractionClassification")}
         icon={Brain}
         items={llm}
         credentials={credentials}
@@ -523,11 +560,11 @@ export default function PriorityTab() {
             llm.map((p) => (p.id === id ? { ...p, enabled: !p.enabled } : p)),
           )
         }
-        emptyMessage="No LLM models — add one under Providers."
+        emptyMessage={t("priorityTab.noLlmModelsAddOne")}
       />
 
       <PrioritySection
-        title="Vision-LLM priority (single-pass page extraction)"
+        title={t("priorityTab.visionLlmPrioritySinglePass")}
         icon={Eye}
         items={vision}
         credentials={credentials}
@@ -540,11 +577,11 @@ export default function PriorityTab() {
             ),
           )
         }
-        emptyMessage="No Vision-LLM models configured."
+        emptyMessage={t("priorityTab.noVisionLlmModelsConfigured")}
       />
 
       <PrioritySection
-        title="OCR priority"
+        title={t("priorityTab.ocrPriority")}
         icon={ScanText}
         items={ocr}
         credentials={credentials}
@@ -557,7 +594,7 @@ export default function PriorityTab() {
             ocr.map((p) => (p.id === id ? { ...p, enabled: !p.enabled } : p)),
           )
         }
-        emptyMessage="No OCR engines configured."
+        emptyMessage={t("priorityTab.noOcrEnginesConfigured")}
       />
     </div>
   );

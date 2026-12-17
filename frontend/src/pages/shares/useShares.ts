@@ -4,6 +4,7 @@ import { getErrorMessage } from "@/lib/errors";
 import { useToast } from "@/contexts/ToastContext";
 import type { ShareSummary } from "./types";
 
+import i18n from "@/i18n";
 /**
  * Owns the doctor-share list the SharesPage renders: the array of shares,
  * the loading flag, and the ``refresh`` refetch. Extracted verbatim from
@@ -21,7 +22,7 @@ export function useShares() {
       setShares(res.data);
     } catch (err: any) {
       toast({
-        title: "Could not load shares",
+        title: i18n.t("useShares.couldNotLoadShares"),
         description: getErrorMessage(err),
         variant: "error",
       });

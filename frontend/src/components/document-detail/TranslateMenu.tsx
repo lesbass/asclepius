@@ -6,6 +6,7 @@ import ProviderSelect, { type Provider } from "@/components/ui/ProviderSelect";
 import Button from "@/components/ui/Button";
 import Sheet from "@/components/ui/Sheet";
 
+import { useTranslation } from "react-i18next";
 export interface TranslateOptionsPanelProps {
   docId: number | string;
   hasOcrText: boolean;
@@ -40,6 +41,8 @@ export function TranslateOptionsPanel({
   onStartRegionSelection,
   onClose,
 }: TranslateOptionsPanelProps) {
+  const { t } = useTranslation();
+
   const docDisabled = !hasOcrText;
   const regionDisabled = !canSelectRegion;
   const [tab, setTab] = useState<Tab>(docDisabled ? "region" : "doc");
@@ -89,11 +92,11 @@ export function TranslateOptionsPanel({
           } disabled:opacity-40 disabled:cursor-not-allowed`}
           title={
             docDisabled
-              ? "Document has no OCR text yet."
-              : "Translate the entire document body"
+              ? t("translateMenu.documentHasNoOcrText")
+              : t("translateMenu.translateTheEntireDocumentBody")
           }
         >
-          <FileText className="h-3 w-3" /> Whole document
+          <FileText className="h-3 w-3" /> {t("translateMenu.wholeDocument")}
         </button>
         <button
           type="button"
@@ -106,28 +109,27 @@ export function TranslateOptionsPanel({
           } disabled:opacity-40 disabled:cursor-not-allowed`}
           title={
             regionDisabled
-              ? "No PDF file to crop a region from."
+              ? t("translateMenu.noPdfFileToCrop")
               : "OCR + translate a rectangle on the page"
           }
         >
-          <Crop className="h-3 w-3" /> Region on PDF
+          <Crop className="h-3 w-3" /> {t("translateMenu.regionOnPdf")}
         </button>
       </div>
 
       {tab === "doc" ? (
         <>
           <p className="text-xs text-muted-foreground">
-            Translate the document body to English. Only prose is translated;
-            names, dates, codes, and values stay as-is.
+            {t("translateMenu.translateTheDocumentBodyTo")}
           </p>
           {llmProviders.length === 0 ? (
             <p className="text-xs text-warning">
-              No text LLM providers enabled. Add one under Settings.
+              {t("translateMenu.noTextLlmProvidersEnabled")}
             </p>
           ) : (
             <div>
               <p className="text-xs font-medium text-muted-foreground mb-1">
-                LLM Provider
+                {t("common.llmProvider")}
               </p>
               <ProviderSelect
                 kind="llm"
@@ -142,23 +144,22 @@ export function TranslateOptionsPanel({
             disabled={llmProviders.length === 0 || docDisabled}
             className="w-full"
           >
-            Start Translation
+            {t("translateMenu.startTranslation")}
           </Button>
         </>
       ) : (
         <>
           <p className="text-xs text-muted-foreground">
-            OCR and translate a portion of the PDF. After clicking below, click
-            and drag on the page to select a region.
+            {t("translateMenu.ocrAndTranslateAPortion")}
           </p>
           {ocrProviders.length === 0 ? (
             <p className="text-xs text-warning">
-              No OCR providers enabled. Add one under Settings.
+              {t("translateMenu.noOcrProvidersEnabledAdd")}
             </p>
           ) : (
             <div>
               <p className="text-xs font-medium text-muted-foreground mb-1">
-                OCR Engine
+                {t("translateMenu.ocrEngine")}
               </p>
               <ProviderSelect
                 kind="ocr"
@@ -170,12 +171,12 @@ export function TranslateOptionsPanel({
           )}
           {llmProviders.length === 0 ? (
             <p className="text-xs text-warning">
-              No text LLM providers enabled. Add one under Settings.
+              {t("translateMenu.noTextLlmProvidersEnabled")}
             </p>
           ) : (
             <div>
               <p className="text-xs font-medium text-muted-foreground mb-1">
-                LLM Provider
+                {t("common.llmProvider")}
               </p>
               <ProviderSelect
                 kind="llm"
@@ -194,7 +195,8 @@ export function TranslateOptionsPanel({
             }
             className="w-full"
           >
-            <Crop className="h-3.5 w-3.5" /> Select region on PDF
+            <Crop className="h-3.5 w-3.5" />{" "}
+            {t("translateMenu.selectRegionOnPdf")}
           </Button>
         </>
       )}
@@ -229,11 +231,13 @@ export default function TranslateSheet({
   onTranslated,
   onStartRegionSelection,
 }: TranslateSheetProps) {
+  const { t } = useTranslation();
+
   return (
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
-      title="Translate document"
+      title={t("translateMenu.translateDocument")}
       contentClassName="sm:max-w-md"
     >
       <TranslateOptionsPanel

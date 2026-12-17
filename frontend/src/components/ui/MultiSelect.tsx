@@ -3,6 +3,7 @@ import { Check, ChevronDown, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import PickerShell, { PickerOption } from "@/components/ui/PickerShell";
 
+import { useTranslation } from "react-i18next";
 export interface MultiSelectOption {
   value: string;
   label: string;
@@ -29,6 +30,8 @@ export default function MultiSelect({
   onChange,
   searchable = true,
 }: MultiSelectProps) {
+  const { t } = useTranslation();
+
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
 
@@ -66,7 +69,7 @@ export default function MultiSelect({
     <PickerShell
       open={open}
       onOpenChange={handleOpenChange}
-      title={`Filter by ${label.toLowerCase()}`}
+      title={t("multiSelect.filterBy", { label: label.toLowerCase() })}
       searchable={searchable}
       search={search}
       onSearchChange={setSearch}
@@ -97,7 +100,7 @@ export default function MultiSelect({
           {hasActive && (
             <span
               role="button"
-              aria-label="Clear filter"
+              aria-label={t("multiSelect.clearFilter")}
               onClick={(e) => {
                 e.stopPropagation();
                 clearAll();
@@ -116,7 +119,7 @@ export default function MultiSelect({
             onClick={selectAll}
             className="rounded px-1.5 py-0.5 text-primary hover:bg-accent coarse:py-1.5"
           >
-            Select all
+            {t("multiSelect.selectAll")}
           </button>
           <span className="text-muted-foreground">|</span>
           <button
@@ -124,7 +127,7 @@ export default function MultiSelect({
             onClick={clearAll}
             className="rounded px-1.5 py-0.5 text-primary hover:bg-accent coarse:py-1.5"
           >
-            Clear
+            {t("common.clear")}
           </button>
           {search && filtered.length > 0 && (
             <>
@@ -134,7 +137,7 @@ export default function MultiSelect({
                 onClick={addSearchResults}
                 className="rounded px-1.5 py-0.5 text-primary hover:bg-accent coarse:py-1.5"
               >
-                Add results to selection
+                {t("multiSelect.addResultsToSelection")}
               </button>
             </>
           )}
@@ -143,7 +146,7 @@ export default function MultiSelect({
     >
       {filtered.length === 0 ? (
         <div className="px-3 py-2 text-sm text-muted-foreground">
-          No matches
+          {t("multiSelect.noMatches")}
         </div>
       ) : (
         filtered.map((option) => {

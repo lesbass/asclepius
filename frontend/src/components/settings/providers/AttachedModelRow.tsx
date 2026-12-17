@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import type { AttachedModel } from "./types";
 
+import { useTranslation } from "react-i18next";
 export interface AttachedModelRowProps {
   model: AttachedModel;
   onToggle: () => void;
@@ -29,6 +30,8 @@ export default function AttachedModelRow({
   onRemove,
   onTest,
 }: AttachedModelRowProps) {
+  const { t } = useTranslation();
+
   const KindIcon =
     m.kind === "vision" ? Eye : m.kind === "ocr" ? ScanText : Brain;
   // Mirrors PROVIDER_BADGE_CLASSES in lib/statusTokens.ts (llm/vision/ocr).
@@ -111,10 +114,14 @@ export default function AttachedModelRow({
       <button
         onClick={onToggle}
         title={
-          m.enabled ? "Enabled, click to disable" : "Disabled, click to enable"
+          m.enabled
+            ? t("attachedModelRow.enabledClickToDisable")
+            : t("attachedModelRow.disabledClickToEnable")
         }
         aria-label={
-          m.enabled ? "Enabled, click to disable" : "Disabled, click to enable"
+          m.enabled
+            ? t("attachedModelRow.enabledClickToDisable")
+            : t("attachedModelRow.disabledClickToEnable")
         }
         className={`flex items-center justify-center rounded-md p-1 ${m.enabled ? "text-success" : "text-muted-foreground"} hover:bg-accent coarse:min-h-11 coarse:min-w-11`}
       >
@@ -127,8 +134,8 @@ export default function AttachedModelRow({
       <button
         onClick={handleTest}
         disabled={testing}
-        title="Test connection"
-        aria-label="Test connection"
+        title={t("attachedModelRow.testConnection")}
+        aria-label={t("attachedModelRow.testConnection")}
         className="flex items-center justify-center rounded-md p-1 text-muted-foreground hover:text-foreground hover:bg-accent disabled:opacity-50 coarse:min-h-11 coarse:min-w-11"
       >
         {testing ? (
@@ -139,15 +146,15 @@ export default function AttachedModelRow({
       </button>
       <button
         onClick={onEdit}
-        title="Edit model"
-        aria-label="Edit model"
+        title={t("attachedModelRow.editModel")}
+        aria-label={t("attachedModelRow.editModel")}
         className="flex items-center justify-center rounded-md p-1 text-muted-foreground hover:text-foreground hover:bg-accent coarse:min-h-11 coarse:min-w-11"
       >
         <Pencil className="h-3.5 w-3.5" />
       </button>
       <button
         onClick={onRemove}
-        aria-label="Remove model"
+        aria-label={t("attachedModelRow.removeModel")}
         className="flex items-center justify-center rounded-md p-1 text-muted-foreground hover:text-destructive hover:bg-destructive/10 coarse:min-h-11 coarse:min-w-11"
       >
         <Trash2 className="h-3.5 w-3.5" />

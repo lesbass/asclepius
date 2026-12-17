@@ -3,6 +3,7 @@ import IconButton from "@/components/ui/IconButton";
 import MetricsStrip, { PipelineChip } from "@/components/layout/MetricsStrip";
 import PatientSelector from "@/components/PatientSelector";
 
+import { useTranslation } from "react-i18next";
 export interface TopBarProps {
   title: string;
   /** Below lg: opens the NavDrawer. */
@@ -22,10 +23,12 @@ export default function TopBar({
   onOpenDrawer,
   onToggleSidebar,
 }: TopBarProps) {
+  const { t } = useTranslation();
+
   return (
     <header className="flex min-h-14 items-center gap-2 border-b bg-surface px-2 pt-safe text-surface-foreground sm:px-4">
       <IconButton
-        label="Open navigation"
+        label={t("topBar.openNavigation")}
         size="lg"
         className="lg:hidden"
         onClick={onOpenDrawer}
@@ -33,7 +36,7 @@ export default function TopBar({
         <Menu className="h-5 w-5" />
       </IconButton>
       <IconButton
-        label="Toggle sidebar"
+        label={t("topBar.toggleSidebar")}
         size="md"
         className="hidden lg:inline-flex"
         onClick={onToggleSidebar}

@@ -13,6 +13,8 @@ import {
 } from "./SettingsFormHelpers";
 import { useSettings } from "@/hooks/data";
 
+import { useTranslation } from "react-i18next";
+import { tx } from "@/i18n/useT";
 // Two TLS modes we map to two booleans on the wire. "none" only makes
 // sense for localhost SMTP testing — the backend refuses to send
 // plaintext to non-local hosts so picking "none" against a real server
@@ -21,8 +23,18 @@ type TlsMode = "starttls" | "tls" | "none";
 
 const TLS_OPTIONS: { value: TlsMode; label: string }[] = [
   { value: "starttls", label: "STARTTLS (port 587)" },
-  { value: "tls", label: "Implicit TLS (port 465)" },
-  { value: "none", label: "None (localhost only)" },
+  {
+    value: "tls",
+    get label() {
+      return tx("smtpTab.implicitTlsPort465");
+    },
+  },
+  {
+    value: "none",
+    get label() {
+      return tx("smtpTab.noneLocalhostOnly");
+    },
+  },
 ];
 
 const PLACEHOLDERS = [
@@ -34,6 +46,8 @@ const PLACEHOLDERS = [
 ];
 
 export default function SmtpTab() {
+  const { t } = useTranslation();
+
   const { toast } = useToast();
   const { saving, saved, save } = useSettingsSave();
   const { data: settingsData, refetch } = useSettings();
@@ -61,10 +75,10 @@ export default function SmtpTab() {
       smtp_password: "",
       tls_mode: tlsMode,
       smtp_from_address: smtp.from_address || "",
-      smtp_from_name: smtp.from_name || "Asclepius",
+      smtp_from_name: smtp.from_name || t("common.asclepius"),
       smtp_timeout_seconds: smtp.timeout_seconds ?? 15,
       share_email_otp_subject:
-        share.email_otp_subject || "Your access code for medical records",
+        share.email_otp_subject || t("smtpTab.yourAccessCodeForMedical"),
       share_email_otp_body: share.email_otp_body || "",
       share_lockout_after_failed: share.share_lockout_after_failed ?? 3,
       share_lockout_minutes: share.share_lockout_minutes ?? 15,
@@ -78,7 +92,8 @@ export default function SmtpTab() {
     });
   }, [settingsData]);
 
-  if (!f || !s) return <div className="text-muted-foreground">Loading...</div>;
+  if (!f || !s)
+    return <div className="text-muted-foreground">{t("common.loading")}</div>;
 
   const smtpInitial = s.smtp || {};
   const shareInitial = s.share || {};
@@ -111,7 +126,7 @@ export default function SmtpTab() {
           ? f.smtp_from_address
           : undefined,
       smtp_from_name:
-        f.smtp_from_name !== (smtpInitial.from_name || "Asclepius")
+        f.smtp_from_name !== (smtpInitial.from_name || t("common.asclepius"))
           ? f.smtp_from_name
           : undefined,
       smtp_timeout_seconds:
@@ -161,7 +176,7 @@ export default function SmtpTab() {
   const onTest = async () => {
     if (!testTo.trim()) {
       toast({
-        title: "Enter a recipient address first",
+        title: t("smtpTab.enterARecipientAddressFirst"),
         variant: "error",
       });
       return;
@@ -169,10 +184,13 @@ export default function SmtpTab() {
     setTesting(true);
     try {
       await api.post("/settings/smtp/test", { to: testTo.trim() });
-      toast({ title: `Test email sent to ${testTo}`, variant: "success" });
+      toast({
+        title: t("smtpTab.testEmailSentTo", { testTo }),
+        variant: "success",
+      });
     } catch (err: any) {
       toast({
-        title: "Test send failed",
+        title: t("smtpTab.testSendFailed"),
         description: getErrorMessage(err),
         variant: "error",
       });
@@ -190,71 +208,73 @@ export default function SmtpTab() {
     .replace("{recipient_label}", "Dr. Maria Rossi")
     .replace("{expires_minutes}", "10")
     .replace("{share_label}", "")
-    .replace("{from_name}", f.smtp_from_name || "Asclepius");
+    .replace("{from_name}", f.smtp_from_name || t("common.asclepius"));
 
   return (
     <div className="space-y-6">
       <SettingsForm
-        title="SMTP transport"
+        title={t("smtpTab.smtpTransport")}
         saving={saving}
         saved={saved}
         onSave={onSave}
       >
         <ToggleField
-          label="Enable SMTP"
+          label={t("smtpTab.enableSmtp")}
           value={f.smtp_enabled}
           onChange={(v) => setF({ ...f, smtp_enabled: v })}
-          description="When off, the email-OTP share delivery is unavailable and the share dialog disables that option."
+          description={t("smtpTab.whenOffTheEmailOtp")}
         />
         <TextField
-          label="Host"
+          label={t("smtpTab.host")}
           value={f.smtp_host}
           onChange={(v) => setF({ ...f, smtp_host: v })}
           placeholder="smtp.example.com"
         />
         <NumberField
-          label="Port"
+          label={t("smtpTab.port")}
           value={f.smtp_port}
           onChange={(v) =>
             setF({ ...f, smtp_port: Math.max(1, Math.floor(v)) })
           }
           min={1}
           max={65535}
-          description="587 for STARTTLS, 465 for implicit TLS."
+          description={t("smtpTab.587ForStarttls465For")}
         />
         <SelectField
-          label="TLS mode"
+          label={t("smtpTab.tlsMode")}
           value={f.tls_mode}
           onChange={(v) => setF({ ...f, tls_mode: v as TlsMode })}
           options={TLS_OPTIONS}
         />
         <TextField
-          label="Username"
+          label={t("common.username")}
           value={f.smtp_username}
           onChange={(v) => setF({ ...f, smtp_username: v })}
         />
         <TextField
-          label="Password"
+          label={t("common.password")}
           value={f.smtp_password}
           onChange={(v) => setF({ ...f, smtp_password: v })}
           type="password"
-          placeholder={smtpInitial.has_password ? "configured" : "Not set"}
-          description="Leave blank to keep the current password."
+          placeholder={
+            smtpInitial.has_password ? "configured" : t("oidcTab.notSet")
+          }
+          description={t("smtpTab.leaveBlankToKeepThe")}
         />
         <TextField
-          label="From address"
+          label={t("smtpTab.fromAddress")}
           value={f.smtp_from_address}
           onChange={(v) => setF({ ...f, smtp_from_address: v })}
-          placeholder="noreply@example.com"
+          placeholder={t("smtpTab.noreplyExampleCom")}
         />
         <TextField
-          label="From name"
+          label={t("smtpTab.fromName")}
           value={f.smtp_from_name}
           onChange={(v) => setF({ ...f, smtp_from_name: v })}
-          placeholder="Asclepius"
+          placeholder={t("common.asclepius")}
         />
         <NumberField
-          label="Send timeout (seconds)"
+          label={t("smtpTab.sendTimeoutSeconds")}
           value={f.smtp_timeout_seconds}
           onChange={(v) =>
             setF({ ...f, smtp_timeout_seconds: Math.max(1, Math.floor(v)) })
@@ -265,17 +285,16 @@ export default function SmtpTab() {
       </SettingsForm>
 
       <div className="rounded-lg border p-4 space-y-3">
-        <h3 className="font-medium">Send test email</h3>
+        <h3 className="font-medium">{t("smtpTab.sendTestEmail")}</h3>
         <p className="text-xs text-muted-foreground">
-          Sends a fixed diagnostic message via the current SMTP settings. Useful
-          right after entering a password or changing TLS mode.
+          {t("smtpTab.sendsAFixedDiagnosticMessage")}
         </p>
         <div className="flex flex-wrap gap-2">
           <input
             type="email"
             value={testTo}
             onChange={(e) => setTestTo(e.target.value)}
-            placeholder="you@example.com"
+            placeholder={t("smtpTab.youExampleCom")}
             className="min-w-0 flex-1 rounded-md border bg-background px-3 py-2 text-base sm:text-sm coarse:min-h-11"
           />
           <button
@@ -288,24 +307,24 @@ export default function SmtpTab() {
             ) : (
               <Send className="h-4 w-4" />
             )}
-            {testing ? "Sending..." : "Send test"}
+            {testing ? t("smtpTab.sending") : t("smtpTab.sendTest")}
           </button>
         </div>
       </div>
 
       <SettingsForm
-        title="Email OTP template"
+        title={t("smtpTab.emailOtpTemplate")}
         saving={saving}
         saved={saved}
         onSave={onSave}
       >
         <TextField
-          label="Subject"
+          label={t("smtpTab.subject")}
           value={f.share_email_otp_subject}
           onChange={(v) => setF({ ...f, share_email_otp_subject: v })}
         />
         <label className="space-y-1">
-          <span className="text-sm font-medium">Body</span>
+          <span className="text-sm font-medium">{t("smtpTab.body")}</span>
           <textarea
             value={f.share_email_otp_body}
             onChange={(e) =>
@@ -316,7 +335,9 @@ export default function SmtpTab() {
           />
         </label>
         <div className="rounded-md border bg-muted/30 p-2 text-xs">
-          <span className="text-muted-foreground mr-2">Placeholders:</span>
+          <span className="text-muted-foreground mr-2">
+            {t("smtpTab.placeholders")}
+          </span>
           {PLACEHOLDERS.map((p) => (
             <code
               key={p}
@@ -328,14 +349,14 @@ export default function SmtpTab() {
         </div>
         <div className="rounded-md border bg-background p-3">
           <div className="text-xs text-muted-foreground mb-1">
-            Preview (example values)
+            {t("smtpTab.previewExampleValues")}
           </div>
           <pre className="text-xs whitespace-pre-wrap font-mono">
             {previewBody || "(empty)"}
           </pre>
         </div>
         <NumberField
-          label="Lock share after every N consecutive failed OTP attempts"
+          label={t("smtpTab.lockShareAfterEveryN")}
           value={f.share_lockout_after_failed}
           onChange={(v) =>
             setF({
@@ -345,10 +366,10 @@ export default function SmtpTab() {
           }
           min={1}
           max={20}
-          description="Applies to BOTH manual and email-OTP shares. Every N consecutive wrong codes lock code requests and verification for the lock duration below; a correct code resets the count."
+          description={t("smtpTab.appliesToBothManualAnd")}
         />
         <NumberField
-          label="Lock duration (minutes)"
+          label={t("smtpTab.lockDurationMinutes")}
           value={f.share_lockout_minutes}
           onChange={(v) =>
             setF({
@@ -358,36 +379,42 @@ export default function SmtpTab() {
           }
           min={1}
           max={1440}
-          description="How long a locked share refuses code requests and verification."
+          description={t("smtpTab.howLongALockedShare")}
         />
         <NumberField
-          label="Revoke share after N consecutive failed OTP attempts"
+          label={t("smtpTab.revokeShareAfterNConsecutive")}
           value={f.share_revoke_after_failed}
           onChange={(v) =>
             setF({
               ...f,
-              share_revoke_after_failed: Math.min(100, Math.max(1, Math.floor(v))),
+              share_revoke_after_failed: Math.min(
+                100,
+                Math.max(1, Math.floor(v)),
+              ),
             })
           }
           min={1}
           max={100}
-          description="At this count the share is revoked for good and all its sessions end."
+          description={t("smtpTab.atThisCountTheShare")}
         />
         <NumberField
-          label="Largest translatable region (% of the page)"
+          label={t("smtpTab.largestTranslatableRegionOfThe")}
           value={f.share_region_max_area_pct}
           onChange={(v) =>
             setF({
               ...f,
-              share_region_max_area_pct: Math.min(100, Math.max(1, Math.floor(v))),
+              share_region_max_area_pct: Math.min(
+                100,
+                Math.max(1, Math.floor(v)),
+              ),
             })
           }
           min={1}
           max={100}
-          description="Doctors can frame at most this share of a page for translation. 100 allows whole pages and shows the doctor a 'Translate current page' option."
+          description={t("smtpTab.doctorsCanFrameAtMost")}
         />
         <NumberField
-          label="Email OTP daily cap per share"
+          label={t("smtpTab.emailOtpDailyCapPer")}
           value={f.share_email_otp_daily_cap}
           onChange={(v) =>
             setF({
@@ -397,10 +424,10 @@ export default function SmtpTab() {
           }
           min={1}
           max={500}
-          description="Hard ceiling on automated emails per share per 24 h. Belt-and-braces against inbox flooding via a leaked URL."
+          description={t("smtpTab.hardCeilingOnAutomatedEmails")}
         />
         <NumberField
-          label="Email OTP resend cooldown (seconds)"
+          label={t("smtpTab.emailOtpResendCooldownSeconds")}
           value={f.share_email_otp_resend_cooldown_seconds}
           onChange={(v) =>
             setF({
@@ -413,7 +440,7 @@ export default function SmtpTab() {
           }
           min={0}
           max={600}
-          description="Minimum gap between two request-otp calls on the same share."
+          description={t("smtpTab.minimumGapBetweenTwoRequest")}
         />
       </SettingsForm>
     </div>

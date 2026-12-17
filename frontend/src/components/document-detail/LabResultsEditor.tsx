@@ -10,6 +10,7 @@ import { useLabTests } from "@/hooks/data";
 import { useBreakpoint } from "@/hooks/useMediaQuery";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 
+import { useTranslation } from "react-i18next";
 type LabRow = {
   id?: number;
   test_name_original?: string | null;
@@ -44,9 +45,9 @@ const blankDraft = (): LabRow => ({
 
 // Number inputs return "" for empty; normalize to null, and parse numerics.
 const numOrNull = (v: string): number | null => {
-  const t = v.trim();
-  if (t === "") return null;
-  const n = Number(t);
+  const tt = v.trim();
+  if (tt === "") return null;
+  const n = Number(tt);
   return Number.isFinite(n) ? n : null;
 };
 
@@ -59,6 +60,8 @@ function TestPicker({
   canonicalId: number | null | undefined;
   onPick: (v: { name: string; normId: number | null }) => void;
 }) {
+  const { t } = useTranslation();
+
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState(value || "");
   const { data: labTests, loading } = useLabTests();
@@ -102,7 +105,7 @@ function TestPicker({
             onPick({ name: e.target.value, normId: null });
           }}
           onFocus={() => setOpen(true)}
-          placeholder="Search or create test..."
+          placeholder={t("labResultsEditor.searchOrCreateTest")}
           className="w-full rounded border bg-background pl-7 pr-2 py-1 text-sm"
         />
       </div>
@@ -110,13 +113,13 @@ function TestPicker({
         <div className="absolute left-0 right-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-md border bg-background shadow-lg">
           {loading ? (
             <div className="px-3 py-2 text-xs text-muted-foreground">
-              Loading...
+              {t("common.loading")}
             </div>
           ) : (
             <>
               {options.length === 0 && !canCreate && (
                 <div className="px-3 py-2 text-xs text-muted-foreground">
-                  No matches. Type a name to create one.
+                  {t("labResultsEditor.noMatchesTypeAName")}
                 </div>
               )}
               {options.slice(0, 50).map((opt: any) => {
@@ -152,7 +155,8 @@ function TestPicker({
                   className="flex w-full items-center gap-2 border-t px-3 py-1.5 text-left text-xs text-primary hover:bg-primary/10"
                 >
                   <Plus className="h-3 w-3" />
-                  Use: <span className="font-medium">"{query.trim()}"</span>
+                  {t("labResultsEditor.use")}{" "}
+                  <span className="font-medium">"{query.trim()}"</span>
                 </button>
               )}
             </>
@@ -174,6 +178,8 @@ interface EditorProps {
  * between the md+ table (wrapped in a colSpan row) and the <md stacked
  * card list, which renders it directly. */
 function EditorForm({ docId, row, onCancel, onSaved }: EditorProps) {
+  const { t } = useTranslation();
+
   const { toast } = useToast();
   const [draft, setDraft] = useState<LabRow>(row);
   const [saving, setSaving] = useState(false);
@@ -183,7 +189,10 @@ function EditorForm({ docId, row, onCancel, onSaved }: EditorProps) {
   const save = async () => {
     const name = (draft.test_name_original || "").trim();
     if (!name) {
-      toast({ title: "Test name is required", variant: "error" });
+      toast({
+        title: t("labResultsEditor.testNameIsRequired"),
+        variant: "error",
+      });
       return;
     }
     setSaving(true);
@@ -208,9 +217,9 @@ function EditorForm({ docId, row, onCancel, onSaved }: EditorProps) {
       }
       onSaved();
     } catch (err: any) {
-      const d = getErrorMessage(err, "Failed to save");
+      const d = getErrorMessage(err, t("labResultsEditor.failedToSave"));
       toast({
-        title: typeof d === "string" ? d : "Failed to save",
+        title: typeof d === "string" ? d : t("labResultsEditor.failedToSave"),
         variant: "error",
       });
     } finally {
@@ -220,140 +229,152 @@ function EditorForm({ docId, row, onCancel, onSaved }: EditorProps) {
 
   return (
     <div className="rounded border bg-muted/30 p-3 space-y-2">
-          <div className="grid gap-2 sm:grid-cols-2">
-            <label className="text-xs">
-              <span className="text-muted-foreground block mb-1">Test</span>
-              <TestPicker
-                value={draft.test_name_original || ""}
-                canonicalId={draft.norm_lab_test_id}
-                onPick={({ name, normId }) =>
-                  set({ test_name_original: name, norm_lab_test_id: normId })
-                }
-              />
-            </label>
-            <label className="text-xs">
-              <span className="text-muted-foreground block mb-1">Date</span>
-              <input
-                type="date"
-                value={draft.test_date || ""}
-                onChange={(e) => set({ test_date: e.target.value || null })}
-                className="w-full rounded border bg-background px-2 py-1 text-sm"
-              />
-            </label>
-            <label className="text-xs">
-              <span className="text-muted-foreground block mb-1">
-                Value (numeric)
-              </span>
-              <input
-                type="number"
-                step="any"
-                value={draft.value ?? ""}
-                onChange={(e) => set({ value: numOrNull(e.target.value) })}
-                className="w-full rounded border bg-background px-2 py-1 text-sm"
-              />
-            </label>
-            <label className="text-xs">
-              <span className="text-muted-foreground block mb-1">
-                Value (text)
-              </span>
-              <input
-                type="text"
-                value={draft.value_text || ""}
-                onChange={(e) => set({ value_text: e.target.value })}
-                placeholder="e.g. Positive, Negative"
-                className="w-full rounded border bg-background px-2 py-1 text-sm"
-              />
-            </label>
-            <label className="text-xs">
-              <span className="text-muted-foreground block mb-1">Unit</span>
-              <input
-                type="text"
-                value={draft.unit || ""}
-                onChange={(e) => set({ unit: e.target.value })}
-                className="w-full rounded border bg-background px-2 py-1 text-sm"
-              />
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              <label className="text-xs">
-                <span className="text-muted-foreground block mb-1">
-                  Ref low
-                </span>
-                <input
-                  type="number"
-                  step="any"
-                  value={draft.reference_range_low ?? ""}
-                  onChange={(e) =>
-                    set({ reference_range_low: numOrNull(e.target.value) })
-                  }
-                  className="w-full rounded border bg-background px-2 py-1 text-sm"
-                />
-              </label>
-              <label className="text-xs">
-                <span className="text-muted-foreground block mb-1">
-                  Ref high
-                </span>
-                <input
-                  type="number"
-                  step="any"
-                  value={draft.reference_range_high ?? ""}
-                  onChange={(e) =>
-                    set({ reference_range_high: numOrNull(e.target.value) })
-                  }
-                  className="w-full rounded border bg-background px-2 py-1 text-sm"
-                />
-              </label>
-            </div>
-            <label className="text-xs">
-              <span className="text-muted-foreground block mb-1">
-                Sample type
-              </span>
-              <input
-                type="text"
-                value={draft.sample_type || ""}
-                onChange={(e) => set({ sample_type: e.target.value })}
-                placeholder="e.g. serum, urine"
-                className="w-full rounded border bg-background px-2 py-1 text-sm"
-              />
-            </label>
-            <label className="text-xs">
-              <span className="text-muted-foreground block mb-1">Panel</span>
-              <input
-                type="text"
-                value={draft.panel_name || ""}
-                onChange={(e) => set({ panel_name: e.target.value })}
-                placeholder="e.g. CBC, Lipid"
-                className="w-full rounded border bg-background px-2 py-1 text-sm"
-              />
-            </label>
-          </div>
-          <div className="flex items-center justify-between">
-            <label className="flex items-center gap-2 text-xs">
-              <input
-                type="checkbox"
-                checked={!!draft.is_abnormal}
-                onChange={(e) => set({ is_abnormal: e.target.checked })}
-              />
-              <span>Abnormal</span>
-            </label>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={onCancel}
-                disabled={saving}
-                className="rounded border px-3 py-1 text-xs coarse:min-h-11"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={save}
-                disabled={saving}
-                className="rounded bg-primary px-3 py-1 text-xs text-primary-foreground disabled:opacity-50 coarse:min-h-11"
-              >
-                {saving ? "Saving..." : draft.id ? "Save" : "Add"}
-              </button>
-            </div>
-          </div>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <label className="text-xs">
+          <span className="text-muted-foreground block mb-1">
+            {t("labResultsEditor.test")}
+          </span>
+          <TestPicker
+            value={draft.test_name_original || ""}
+            canonicalId={draft.norm_lab_test_id}
+            onPick={({ name, normId }) =>
+              set({ test_name_original: name, norm_lab_test_id: normId })
+            }
+          />
+        </label>
+        <label className="text-xs">
+          <span className="text-muted-foreground block mb-1">
+            {t("labResultsEditor.date")}
+          </span>
+          <input
+            type="date"
+            value={draft.test_date || ""}
+            onChange={(e) => set({ test_date: e.target.value || null })}
+            className="w-full rounded border bg-background px-2 py-1 text-sm"
+          />
+        </label>
+        <label className="text-xs">
+          <span className="text-muted-foreground block mb-1">
+            {t("labResultsEditor.valueNumeric")}
+          </span>
+          <input
+            type="number"
+            step="any"
+            value={draft.value ?? ""}
+            onChange={(e) => set({ value: numOrNull(e.target.value) })}
+            className="w-full rounded border bg-background px-2 py-1 text-sm"
+          />
+        </label>
+        <label className="text-xs">
+          <span className="text-muted-foreground block mb-1">
+            {t("labResultsEditor.valueText")}
+          </span>
+          <input
+            type="text"
+            value={draft.value_text || ""}
+            onChange={(e) => set({ value_text: e.target.value })}
+            placeholder={t("labResultsEditor.eGPositiveNegative")}
+            className="w-full rounded border bg-background px-2 py-1 text-sm"
+          />
+        </label>
+        <label className="text-xs">
+          <span className="text-muted-foreground block mb-1">
+            {t("labResultsEditor.unit")}
+          </span>
+          <input
+            type="text"
+            value={draft.unit || ""}
+            onChange={(e) => set({ unit: e.target.value })}
+            className="w-full rounded border bg-background px-2 py-1 text-sm"
+          />
+        </label>
+        <div className="grid grid-cols-2 gap-2">
+          <label className="text-xs">
+            <span className="text-muted-foreground block mb-1">
+              {t("labResultsEditor.refLow")}
+            </span>
+            <input
+              type="number"
+              step="any"
+              value={draft.reference_range_low ?? ""}
+              onChange={(e) =>
+                set({ reference_range_low: numOrNull(e.target.value) })
+              }
+              className="w-full rounded border bg-background px-2 py-1 text-sm"
+            />
+          </label>
+          <label className="text-xs">
+            <span className="text-muted-foreground block mb-1">
+              {t("labResultsEditor.refHigh")}
+            </span>
+            <input
+              type="number"
+              step="any"
+              value={draft.reference_range_high ?? ""}
+              onChange={(e) =>
+                set({ reference_range_high: numOrNull(e.target.value) })
+              }
+              className="w-full rounded border bg-background px-2 py-1 text-sm"
+            />
+          </label>
+        </div>
+        <label className="text-xs">
+          <span className="text-muted-foreground block mb-1">
+            {t("labResultsEditor.sampleType")}
+          </span>
+          <input
+            type="text"
+            value={draft.sample_type || ""}
+            onChange={(e) => set({ sample_type: e.target.value })}
+            placeholder={t("labResultsEditor.eGSerumUrine")}
+            className="w-full rounded border bg-background px-2 py-1 text-sm"
+          />
+        </label>
+        <label className="text-xs">
+          <span className="text-muted-foreground block mb-1">
+            {t("labResultsEditor.panel")}
+          </span>
+          <input
+            type="text"
+            value={draft.panel_name || ""}
+            onChange={(e) => set({ panel_name: e.target.value })}
+            placeholder={t("labResultsEditor.eGCbcLipid")}
+            className="w-full rounded border bg-background px-2 py-1 text-sm"
+          />
+        </label>
+      </div>
+      <div className="flex items-center justify-between">
+        <label className="flex items-center gap-2 text-xs">
+          <input
+            type="checkbox"
+            checked={!!draft.is_abnormal}
+            onChange={(e) => set({ is_abnormal: e.target.checked })}
+          />
+          <span>{t("labResultsEditor.abnormal")}</span>
+        </label>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={saving}
+            className="rounded border px-3 py-1 text-xs coarse:min-h-11"
+          >
+            {t("common.cancel")}
+          </button>
+          <button
+            type="button"
+            onClick={save}
+            disabled={saving}
+            className="rounded bg-primary px-3 py-1 text-xs text-primary-foreground disabled:opacity-50 coarse:min-h-11"
+          >
+            {saving
+              ? t("labResultsEditor.saving")
+              : draft.id
+                ? t("common.save")
+                : t("normalizationRow.add")}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -382,6 +403,8 @@ export default function LabResultsEditor({
   labResults: LabRow[];
   onChange: () => void;
 }) {
+  const { t } = useTranslation();
+
   const { toast } = useToast();
   const confirm = useConfirm();
   const { isMobile } = useBreakpoint();
@@ -396,7 +419,7 @@ export default function LabResultsEditor({
   const startAdd = () => {
     if (!patientId) {
       toast({
-        title: "Assign a patient to this document first",
+        title: t("labResultsEditor.assignAPatientToThis"),
         variant: "error",
       });
       return;
@@ -411,7 +434,7 @@ export default function LabResultsEditor({
 
   const del = async (id: number) => {
     const ok = await confirm({
-      title: "Delete this lab result?",
+      title: t("labResultsEditor.deleteThisLabResult"),
       variant: "destructive",
     });
     if (!ok) return;
@@ -419,9 +442,9 @@ export default function LabResultsEditor({
       await api.delete(`/lab-results/${id}`);
       onChange();
     } catch (err: any) {
-      const d = getErrorMessage(err, "Failed to delete");
+      const d = getErrorMessage(err, t("labResultsEditor.failedToDelete"));
       toast({
-        title: typeof d === "string" ? d : "Failed to delete",
+        title: typeof d === "string" ? d : t("labResultsEditor.failedToDelete"),
         variant: "error",
       });
     }
@@ -429,7 +452,7 @@ export default function LabResultsEditor({
 
   return (
     <Section
-      title="Lab Results"
+      title={t("labResultsEditor.labResults")}
       icon={TestTube}
       sectionId="lab-results"
       defaultOpen={!isMobile && (labResults?.length ?? 0) > 0}
@@ -441,11 +464,21 @@ export default function LabResultsEditor({
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b">
-              <th className="py-1 text-left font-medium">Test</th>
-              <th className="py-1 text-left font-medium">Value</th>
-              <th className="py-1 text-left font-medium">Unit</th>
-              <th className="py-1 text-left font-medium">Ref</th>
-              <th className="py-1 text-left font-medium">Date</th>
+              <th className="py-1 text-left font-medium">
+                {t("labResultsEditor.test")}
+              </th>
+              <th className="py-1 text-left font-medium">
+                {t("common.value")}
+              </th>
+              <th className="py-1 text-left font-medium">
+                {t("labResultsEditor.unit")}
+              </th>
+              <th className="py-1 text-left font-medium">
+                {t("labResultsEditor.ref")}
+              </th>
+              <th className="py-1 text-left font-medium">
+                {t("labResultsEditor.date")}
+              </th>
               <th className="py-1 w-16"></th>
             </tr>
           </thead>
@@ -495,8 +528,8 @@ export default function LabResultsEditor({
                         type="button"
                         onClick={() => setEditingId(lr.id!)}
                         className="flex items-center justify-center rounded border p-1 hover:bg-accent coarse:min-h-11 coarse:min-w-11"
-                        title="Edit"
-                        aria-label="Edit lab result"
+                        title={t("common.edit")}
+                        aria-label={t("labResultsEditor.editLabResult")}
                       >
                         <Pencil className="h-3 w-3" />
                       </button>
@@ -504,8 +537,8 @@ export default function LabResultsEditor({
                         type="button"
                         onClick={() => del(lr.id!)}
                         className="flex items-center justify-center rounded border p-1 hover:bg-accent text-destructive coarse:min-h-11 coarse:min-w-11"
-                        title="Delete"
-                        aria-label="Delete lab result"
+                        title={t("common.delete")}
+                        aria-label={t("labResultsEditor.deleteLabResult")}
                       >
                         <Trash2 className="h-3 w-3" />
                       </button>
@@ -528,7 +561,7 @@ export default function LabResultsEditor({
                   colSpan={6}
                   className="py-3 text-center text-xs text-muted-foreground"
                 >
-                  No lab results yet.
+                  {t("labResultsEditor.noLabResultsYet")}
                 </td>
               </tr>
             )}
@@ -559,7 +592,7 @@ export default function LabResultsEditor({
                 </span>
                 {lr.is_abnormal && (
                   <Badge variant="destructive" size="sm">
-                    Abnormal
+                    {t("labResultsEditor.abnormal")}
                   </Badge>
                 )}
               </div>
@@ -578,10 +611,10 @@ export default function LabResultsEditor({
                 {lr.reference_range_low != null &&
                   lr.reference_range_high != null && (
                     <span className="text-muted-foreground">
-                      {" "}
-                      · Ref {lr.reference_range_low}
-                      {"–"}
-                      {lr.reference_range_high}
+                      {t("labResultsEditor.ref2", {
+                        reference_range_low: lr.reference_range_low,
+                        reference_range_high: lr.reference_range_high,
+                      })}
                     </span>
                   )}
               </div>
@@ -594,8 +627,8 @@ export default function LabResultsEditor({
                     type="button"
                     onClick={() => setEditingId(lr.id!)}
                     className="inline-flex h-9 w-9 items-center justify-center rounded-md border hover:bg-accent coarse:h-11 coarse:w-11"
-                    title="Edit"
-                    aria-label="Edit lab result"
+                    title={t("common.edit")}
+                    aria-label={t("labResultsEditor.editLabResult")}
                   >
                     <Pencil className="h-4 w-4" />
                   </button>
@@ -603,8 +636,8 @@ export default function LabResultsEditor({
                     type="button"
                     onClick={() => del(lr.id!)}
                     className="inline-flex h-9 w-9 items-center justify-center rounded-md border text-destructive hover:bg-destructive-soft coarse:h-11 coarse:w-11"
-                    title="Delete"
-                    aria-label="Delete lab result"
+                    title={t("common.delete")}
+                    aria-label={t("labResultsEditor.deleteLabResult")}
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -625,7 +658,7 @@ export default function LabResultsEditor({
         )}
         {rows.length === 0 && editingId !== "new" && (
           <p className="py-3 text-center text-xs text-muted-foreground">
-            No lab results yet.
+            {t("labResultsEditor.noLabResultsYet")}
           </p>
         )}
       </div>
@@ -637,7 +670,7 @@ export default function LabResultsEditor({
             onClick={startAdd}
             className="inline-flex items-center gap-1 rounded border px-3 py-1 text-xs hover:bg-accent coarse:min-h-11"
           >
-            <Plus className="h-3 w-3" /> Add test
+            <Plus className="h-3 w-3" /> {t("labResultsEditor.addTest")}
           </button>
         </div>
       )}

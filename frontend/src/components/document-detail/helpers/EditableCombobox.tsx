@@ -8,6 +8,7 @@ import { useDoctors, useFacilities, useSpecialties } from "@/hooks/data";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 import { ActionButton, IconButton } from "./inlineEditPrimitives";
 
+import { useT } from "@/i18n/useT";
 /** Proper singular noun for each normalization entity type. The previous
  * copy used ``normType.slice(0, -1)`` which produced "facilitie" and
  * "specialtie" — close, no cigar. */
@@ -47,6 +48,8 @@ export function EditableCombobox({
    * Without it, only the doc-only path is offered. */
   currentEntityId?: number | null;
 }) {
+  const t = useT();
+
   const { toast } = useToast();
   const confirm = useConfirm();
   const [editing, setEditing] = useState(false);
@@ -102,9 +105,9 @@ export function EditableCombobox({
       setQuery("");
       setPendingChange(null);
     } catch (err: any) {
-      const d = getErrorMessage(err, "Failed to save");
+      const d = getErrorMessage(err, t("labResultsEditor.failedToSave"));
       toast({
-        title: typeof d === "string" ? d : "Failed to save",
+        title: typeof d === "string" ? d : t("labResultsEditor.failedToSave"),
         variant: "error",
       });
     } finally {
@@ -139,13 +142,25 @@ export function EditableCombobox({
     const isMerge = !!(targetEntityId && targetEntityId !== currentEntityId);
     const ok = await confirm({
       title: isMerge
-        ? `Merge "${fromLabel}" into "${newDisplay}"?`
-        : `Rename "${fromLabel}" to "${newDisplay}"?`,
+        ? t("editableCombobox.mergeInto", { fromLabel, newDisplay })
+        : t("editableCombobox.renameTo", { fromLabel, newDisplay }),
       description: isMerge
-        ? `Every document, encounter and other record currently labelled "${fromLabel}" will be relabelled "${newDisplay}". The "${fromLabel}" ${singular} record will be deleted and its aliases moved onto "${newDisplay}". This affects all linked records, not just the current document.`
-        : `The ${singular} record currently called "${fromLabel}" will be renamed to "${newDisplay}". Every document, encounter and other record linked to it will display the new name. This affects all linked records, not just the current document.`,
-      confirmText: isMerge ? "Merge all" : "Rename all",
-      cancelText: "Cancel",
+        ? t("editableCombobox.everyDocumentEncounterAndOther", {
+            fromLabel,
+            newDisplay,
+            fromLabel2: fromLabel,
+            singular,
+            newDisplay2: newDisplay,
+          })
+        : t("editableCombobox.theRecordCurrentlyCalledWill", {
+            singular,
+            fromLabel,
+            newDisplay,
+          }),
+      confirmText: isMerge
+        ? t("editableCombobox.mergeAll")
+        : t("editableCombobox.renameAll"),
+      cancelText: t("common.cancel"),
       variant: "destructive",
     });
     if (!ok) return;
@@ -182,9 +197,9 @@ export function EditableCombobox({
       setQuery("");
       setPendingChange(null);
     } catch (err: any) {
-      const d = getErrorMessage(err, "Failed to apply");
+      const d = getErrorMessage(err, t("editableCombobox.failedToApply"));
       toast({
-        title: typeof d === "string" ? d : "Failed to apply",
+        title: typeof d === "string" ? d : t("editableCombobox.failedToApply"),
         variant: "error",
       });
     } finally {
@@ -264,7 +279,9 @@ export function EditableCombobox({
                     }
                   }
                 }}
-                placeholder={`Search ${normType}...`}
+                placeholder={t("editableCombobox.searchType", {
+                  type: normType,
+                })}
                 className="w-full h-7 rounded border bg-background pl-7 pr-2 text-sm"
                 autoFocus
                 disabled={saving}
@@ -274,12 +291,12 @@ export function EditableCombobox({
               onClick={() => commitDocOnly(null)}
               disabled={saving}
               variant="danger"
-              title="Delete this field's saved value"
+              title={t("editableCombobox.deleteThisFieldSSaved")}
             >
-              Delete
+              {t("common.delete")}
             </ActionButton>
             <IconButton
-              label="Close"
+              label={t("common.close")}
               onClick={() => {
                 setEditing(false);
                 setQuery("");
@@ -293,13 +310,13 @@ export function EditableCombobox({
           <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-md border bg-background shadow-lg">
             {loadingOptions ? (
               <div className="px-3 py-2 text-xs text-muted-foreground">
-                Loading...
+                {t("common.loading")}
               </div>
             ) : (
               <>
                 {filtered.length === 0 && !canCreate && (
                   <div className="px-3 py-2 text-xs text-muted-foreground">
-                    No {normType} yet. Type a name to create one.
+                    {t("editableCombobox.noYetTypeAName", { normType })}
                   </div>
                 )}
                 {!pendingChange &&
@@ -331,15 +348,15 @@ export function EditableCombobox({
                   >
                     <Plus className="h-3 w-3" />
                     {currentEntityId ? (
-                      <>
-                        Use{" "}
-                        <span className="font-medium">"{query.trim()}"</span>
-                      </>
+                      <span className="font-medium">
+                        {t("editableCombobox.use", { name: query.trim() })}
+                      </span>
                     ) : (
-                      <>
-                        Create new:{" "}
-                        <span className="font-medium">"{query.trim()}"</span>
-                      </>
+                      <span className="font-medium">
+                        {t("editableCombobox.createNew", {
+                          name: query.trim(),
+                        })}
+                      </span>
                     )}
                   </button>
                 )}
@@ -354,13 +371,13 @@ export function EditableCombobox({
                   <div className="border-t bg-muted/30 p-2 space-y-2">
                     <div className="rounded border bg-background px-2 py-1.5">
                       <div className="text-[10px] uppercase tracking-wide text-muted-foreground">
-                        Change {singular}
+                        {t("editableCombobox.change", { singular })}
                       </div>
                       <div className="mt-0.5 flex items-center gap-1.5 text-xs">
                         <span className="rounded bg-muted px-1.5 py-0.5 font-medium break-all">
                           {fromLabel || (
                             <span className="text-muted-foreground italic">
-                              (empty)
+                              {t("editableCombobox.empty")}
                             </span>
                           )}
                         </span>
@@ -376,15 +393,14 @@ export function EditableCombobox({
                         disabled={saving}
                         className="rounded border bg-background px-2 py-1.5 text-left text-xs hover:bg-accent disabled:opacity-50"
                       >
-                        <span className="font-medium">Just this document</span>
+                        <span className="font-medium">
+                          {t("editableCombobox.justThisDocument")}
+                        </span>
                         <span className="mt-0.5 block text-[10px] leading-snug text-muted-foreground">
-                          Only this document switches to{" "}
-                          <span className="font-medium">
-                            "{pendingChange.display}"
-                          </span>
-                          . Other documents labelled{" "}
-                          <span className="font-medium">"{fromLabel}"</span>{" "}
-                          stay as they are.
+                          {t("editableCombobox.onlyThisDocument", {
+                            display: pendingChange.display,
+                            fromLabel,
+                          })}
                         </span>
                       </button>
                       <button
@@ -398,33 +414,23 @@ export function EditableCombobox({
                         className="rounded border border-primary/40 bg-primary/5 px-2 py-1.5 text-left text-xs hover:bg-primary/10 disabled:opacity-50"
                       >
                         <span className="font-medium">
-                          Every document with "{fromLabel}"
+                          {t("editableCombobox.everyDocumentWith", {
+                            fromLabel,
+                          })}
                         </span>
                         <span className="mt-0.5 block text-[10px] leading-snug text-muted-foreground">
                           {pendingChange.entityId &&
-                          pendingChange.entityId !== currentEntityId ? (
-                            <>
-                              All documents currently labelled{" "}
-                              <span className="font-medium">"{fromLabel}"</span>{" "}
-                              will be relabelled{" "}
-                              <span className="font-medium">
-                                "{pendingChange.display}"
-                              </span>
-                              . The two {normType} are merged. Confirmation
-                              required.
-                            </>
-                          ) : (
-                            <>
-                              The {singular} record{" "}
-                              <span className="font-medium">"{fromLabel}"</span>{" "}
-                              is renamed to{" "}
-                              <span className="font-medium">
-                                "{pendingChange.display}"
-                              </span>
-                              , so every linked document picks up the new name.
-                              Confirmation required.
-                            </>
-                          )}
+                          pendingChange.entityId !== currentEntityId
+                            ? t("editableCombobox.allDocumentsRelabelled", {
+                                fromLabel,
+                                display: pendingChange.display,
+                                type: normType,
+                              })
+                            : t("editableCombobox.recordRenamed", {
+                                singular,
+                                fromLabel,
+                                display: pendingChange.display,
+                              })}
                         </span>
                       </button>
                       <button
@@ -432,7 +438,7 @@ export function EditableCombobox({
                         disabled={saving}
                         className="rounded px-2 py-1 text-left text-[11px] text-muted-foreground hover:bg-accent"
                       >
-                        Cancel
+                        {t("common.cancel")}
                       </button>
                     </div>
                   </div>
@@ -457,7 +463,7 @@ export function EditableCombobox({
       <span className="flex min-w-0 items-center gap-1.5 font-medium">
         {value || (
           <span className="text-muted-foreground/50 italic group-hover:text-primary text-xs coarse:opacity-70">
-            click to edit
+            {t("common.clickToEdit")}
           </span>
         )}
         <Pencil

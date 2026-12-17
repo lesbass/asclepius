@@ -7,6 +7,7 @@ import ReprocessOptionsForm, {
   type ReprocessMode,
 } from "./ReprocessOptionsForm";
 
+import { useTranslation } from "react-i18next";
 export interface MobileBulkBarProps {
   selectedCount: number;
   bulkBusy: string | null;
@@ -41,6 +42,8 @@ export default function MobileBulkBar({
   onShare,
   shareTooltip,
 }: MobileBulkBarProps) {
+  const { t } = useTranslation();
+
   const [moreOpen, setMoreOpen] = useState(false);
 
   // Close the sheet whenever the selection count changes (bulk action
@@ -55,29 +58,29 @@ export default function MobileBulkBar({
     <>
       <div className="fixed bottom-0 inset-x-0 z-bar border-t bg-card p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:hidden flex items-center gap-2">
         <span className="min-w-0 flex-1 truncate px-1 text-sm text-muted-foreground">
-          {selectedCount} selected
+          {t("bulkActionsBar.selected", { selectedCount })}
         </span>
         <Button
           variant="danger"
           onClick={onDelete}
           disabled={!!bulkBusy}
-          loading={bulkBusy === "Delete"}
+          loading={bulkBusy === t("common.delete")}
         >
-          Delete
+          {t("common.delete")}
         </Button>
         <Button
           variant="secondary"
           onClick={() => setMoreOpen(true)}
           disabled={!!bulkBusy}
         >
-          More
+          {t("mobileBulkBar.more")}
         </Button>
       </div>
 
       <Sheet
         open={moreOpen}
         onOpenChange={setMoreOpen}
-        title={`Actions (${selectedCount} selected)`}
+        title={t("mobileBulkBar.actionsSelected", { count: selectedCount })}
       >
         <div className="space-y-4">
           <ReprocessOptionsForm
@@ -95,14 +98,14 @@ export default function MobileBulkBar({
               variant="secondary"
               className="w-full"
               disabled={!!bulkBusy}
-              loading={bulkBusy === "Regenerate filename"}
+              loading={bulkBusy === t("mobileBulkBar.regenerateFilename")}
               onClick={() => {
                 setMoreOpen(false);
                 onRegenerateFilename();
               }}
             >
               <Wand2 className="h-4 w-4" aria-hidden />
-              Regenerate filename
+              {t("mobileBulkBar.regenerateFilename")}
             </Button>
             {onShare && (
               <Button
@@ -116,7 +119,7 @@ export default function MobileBulkBar({
                 }}
               >
                 <Share2 className="h-4 w-4" aria-hidden />
-                Share with doctor
+                {t("mobileBulkBar.shareWithDoctor")}
               </Button>
             )}
             {shareTooltip && (

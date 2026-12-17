@@ -12,6 +12,7 @@ import InlineRenameCell from "./InlineRenameCell";
 import DocumentCard, { statusText } from "./DocumentCard";
 import type { ColumnDef, SortKey } from "./columns";
 
+import { useTranslation } from "react-i18next";
 export interface DocumentTableProps {
   documents: any[];
   loading: boolean;
@@ -47,6 +48,8 @@ export default function DocumentTable({
   selectionMode,
   onUploadClick,
 }: DocumentTableProps) {
+  const { t } = useTranslation();
+
   const navigate = useNavigate();
 
   const columns = useMemo<ColumnSpec<any>[]>(() => {
@@ -54,8 +57,8 @@ export default function DocumentTable({
       switch (c.key) {
         case "type":
           return (doc: any) => {
-            const t = formatDocType(doc.doc_type);
-            return <span title={t}>{t}</span>;
+            const tt = formatDocType(doc.doc_type);
+            return <span title={tt}>{tt}</span>;
           };
         case "date":
           return (doc: any) => getBestDate(doc) || "-";
@@ -112,16 +115,14 @@ export default function DocumentTable({
           </div>
         ),
       },
-      ...orderedVisibleColumns.map(
-        (c): ColumnSpec<any> => ({
-          key: c.key,
-          header: c.label,
-          width: c.width,
-          sortable: true,
-          cellClassName: c.key === "status" ? undefined : "text-muted-foreground",
-          cell: cellFor(c),
-        }),
-      ),
+      ...orderedVisibleColumns.map((c): ColumnSpec<any> => ({
+        key: c.key,
+        header: c.label,
+        width: c.width,
+        sortable: true,
+        cellClassName: c.key === "status" ? undefined : "text-muted-foreground",
+        cell: cellFor(c),
+      })),
     ];
   }, [orderedVisibleColumns, onRenamed, pipeline]);
 
@@ -131,7 +132,9 @@ export default function DocumentTable({
       rows={documents}
       getRowId={(doc) => doc.id}
       onRowClick={(doc) =>
-        selectionMode ? onToggleSelect(doc.id) : navigate(`/documents/${doc.id}`)
+        selectionMode
+          ? onToggleSelect(doc.id)
+          : navigate(`/documents/${doc.id}`)
       }
       sort={sortBy ? { key: sortBy, dir: sortOrder } : null}
       onSortChange={(key) => onSortToggle(key as SortKey)}
@@ -140,17 +143,19 @@ export default function DocumentTable({
       selectedIds={selectedIds}
       onToggleSelect={(id) => onToggleSelect(id as number)}
       onToggleSelectAll={onToggleSelectAll}
-      rowSelectLabel={(doc) => `Select ${doc.original_filename || doc.id}`}
+      rowSelectLabel={(doc) =>
+        t("documentTable.select", { v0: doc.original_filename || doc.id })
+      }
       loading={loading}
       empty={
         <EmptyState
           icon={FileText}
-          title="No documents yet"
-          description="Drop files into the inbox or upload to get started"
+          title={t("documentTable.noDocumentsYet")}
+          description={t("documentTable.dropFilesIntoTheInbox")}
           action={
             <Button onClick={onUploadClick}>
               <Upload className="h-4 w-4" aria-hidden />
-              Upload
+              {t("documentTable.upload")}
             </Button>
           }
         />

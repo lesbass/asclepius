@@ -4,8 +4,10 @@ import { cn } from "@/lib/utils";
 export type IconButtonVariant = "ghost" | "secondary" | "danger";
 export type IconButtonSize = "sm" | "md" | "lg";
 
-export interface IconButtonProps
-  extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "aria-label"> {
+export interface IconButtonProps extends Omit<
+  React.ButtonHTMLAttributes<HTMLButtonElement>,
+  "aria-label"
+> {
   /** Accessible name; icon-only buttons are unusable to screen readers
    *  without one, so it is required. Also used as the hover title. */
   label: string;
@@ -14,7 +16,8 @@ export interface IconButtonProps
 }
 
 const VARIANT_CLASSES: Record<IconButtonVariant, string> = {
-  ghost: "hover:bg-accent active:bg-accent text-muted-foreground hover:text-foreground",
+  ghost:
+    "hover:bg-accent active:bg-accent text-muted-foreground hover:text-foreground",
   secondary: "border hover:bg-accent active:bg-accent",
   danger:
     "text-destructive hover:bg-destructive-soft active:bg-destructive-soft",
@@ -31,7 +34,10 @@ const SIZE_CLASSES: Record<IconButtonSize, string> = {
  * 44px touch minimum on coarse pointers.
  */
 const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
-  ({ label, variant = "ghost", size = "md", className, type, ...props }, ref) => {
+  (
+    { label, variant = "ghost", size = "md", className, type, ...props },
+    ref,
+  ) => {
     return (
       <button
         ref={ref}

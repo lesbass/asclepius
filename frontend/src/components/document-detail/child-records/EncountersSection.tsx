@@ -14,6 +14,7 @@ import {
   IconButton,
 } from "@/components/document-detail/DocumentDetailHelpers";
 
+import { useTranslation } from "react-i18next";
 /** Heading-style inline editor for an encounter's diagnosis. Uses the
  * encounter PATCH endpoint so the rest of the section stays aligned with
  * the same backend.
@@ -27,6 +28,8 @@ function DiagnosisHeading({
   encounterId: number;
   onSaved: () => void;
 }) {
+  const { t } = useTranslation();
+
   const { toast } = useToast();
   const [editing, setEditing] = useState(false);
   const [val, setVal] = useState(value || "");
@@ -45,7 +48,7 @@ function DiagnosisHeading({
       setEditing(false);
       onSaved();
     } catch {
-      toast({ title: "Failed to save", variant: "error" });
+      toast({ title: t("labResultsEditor.failedToSave"), variant: "error" });
     }
     setSaving(false);
   };
@@ -60,7 +63,7 @@ function DiagnosisHeading({
       setVal("");
       onSaved();
     } catch {
-      toast({ title: "Failed to delete", variant: "error" });
+      toast({ title: t("labResultsEditor.failedToDelete"), variant: "error" });
     }
     setSaving(false);
   };
@@ -83,20 +86,20 @@ function DiagnosisHeading({
           disabled={saving}
         />
         <ActionButton onClick={handleSave} disabled={saving} variant="primary">
-          {saving ? "..." : "Save"}
+          {saving ? "..." : t("common.save")}
         </ActionButton>
         {value && (
           <ActionButton
             onClick={handleDelete}
             disabled={saving}
             variant="danger"
-            title="Delete the saved diagnosis"
+            title={t("encountersSection.deleteTheSavedDiagnosis")}
           >
-            Delete
+            {t("common.delete")}
           </ActionButton>
         )}
         <IconButton
-          label="Close"
+          label={t("common.close")}
           onClick={() => {
             setEditing(false);
             setVal(value || "");
@@ -119,7 +122,7 @@ function DiagnosisHeading({
       <span className="flex-1 text-base font-semibold truncate">
         {value || (
           <span className="text-muted-foreground italic font-normal">
-            No diagnosis — click to add
+            {t("encountersSection.noDiagnosisClickToAdd")}
           </span>
         )}
       </span>
@@ -142,6 +145,8 @@ function IcdCodeSelect({
   encounterId: number;
   onSaved: () => void;
 }) {
+  const { t } = useTranslation();
+
   const { toast } = useToast();
   const diagnoses = useDiagnoses();
   const [editing, setEditing] = useState(false);
@@ -182,7 +187,7 @@ function IcdCodeSelect({
       setQuery("");
       onSaved();
     } catch {
-      toast({ title: "Failed to save", variant: "error" });
+      toast({ title: t("labResultsEditor.failedToSave"), variant: "error" });
     } finally {
       setSaving(false);
     }
@@ -216,7 +221,7 @@ function IcdCodeSelect({
                   save(filtered[0].icd10_code);
                 }
               }}
-              placeholder="Search ICD-10 code or diagnosis..."
+              placeholder={t("encountersSection.searchIcd10CodeOr")}
               className="w-full h-7 rounded border bg-background pl-7 pr-2 text-sm"
               autoFocus
               disabled={saving}
@@ -227,13 +232,13 @@ function IcdCodeSelect({
               onClick={() => save(null)}
               disabled={saving}
               variant="danger"
-              title="Delete the saved ICD-10 code"
+              title={t("encountersSection.deleteTheSavedIcd10")}
             >
-              Delete
+              {t("common.delete")}
             </ActionButton>
           )}
           <IconButton
-            label="Close"
+            label={t("common.close")}
             onClick={() => {
               setEditing(false);
               setQuery("");
@@ -245,11 +250,11 @@ function IcdCodeSelect({
         <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-md border bg-background shadow-lg">
           {diagnoses.loading ? (
             <div className="px-3 py-2 text-xs text-muted-foreground">
-              Loading...
+              {t("common.loading")}
             </div>
           ) : filtered.length === 0 ? (
             <div className="px-3 py-2 text-xs text-muted-foreground">
-              No matching ICD-10 codes.
+              {t("encountersSection.noMatchingIcd10Codes")}
             </div>
           ) : (
             filtered.map((opt: any) => {
@@ -306,6 +311,8 @@ export function EncountersSection({
   encounters: any[];
   onUpdated?: () => void;
 }) {
+  const { t } = useTranslation();
+
   const confirm = useConfirm();
   const { toast } = useToast();
   const { isMobile } = useBreakpoint();
@@ -313,24 +320,23 @@ export function EncountersSection({
 
   const handleDelete = async (encId: number) => {
     const ok = await confirm({
-      title: "Delete this encounter?",
-      description:
-        "The encounter row will be removed. The parent document is left untouched.",
+      title: t("encountersSection.deleteThisEncounter"),
+      description: t("encountersSection.theEncounterRowWillBe"),
       variant: "destructive",
-      confirmText: "Delete",
+      confirmText: t("common.delete"),
     });
     if (!ok) return;
     try {
       await api.delete(`/encounters/${encId}`);
       onUpdated?.();
     } catch {
-      toast({ title: "Failed to delete", variant: "error" });
+      toast({ title: t("labResultsEditor.failedToDelete"), variant: "error" });
     }
   };
 
   return (
     <Section
-      title="Encounters"
+      title={t("encountersSection.encounters")}
       icon={Stethoscope}
       sectionId="encounters"
       defaultOpen={!isMobile}
@@ -357,7 +363,7 @@ export function EncountersSection({
                 onSaved={onUpdated || (() => {})}
               />
               <IconButton
-                label="Delete encounter"
+                label={t("encountersSection.deleteEncounter")}
                 onClick={() => handleDelete(enc.id)}
                 className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive hover:border-destructive/40"
               >
@@ -367,7 +373,7 @@ export function EncountersSection({
           </div>
           <div className="mt-2 pl-3 border-l-2 border-muted">
             <EditableField
-              label="Details"
+              label={t("common.details")}
               value={enc.notes || ""}
               field="notes"
               docId={enc.id}

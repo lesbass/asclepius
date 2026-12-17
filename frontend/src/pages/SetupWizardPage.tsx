@@ -8,9 +8,12 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 
+import { useTranslation } from "react-i18next";
 type Step = "welcome" | "account" | "patient" | "done";
 
 export default function SetupWizardPage() {
+  const { t } = useTranslation();
+
   const navigate = useNavigate();
   const { refreshUser } = useAuth();
   const [step, setStep] = useState<Step>("welcome");
@@ -32,23 +35,23 @@ export default function SetupWizardPage() {
   const goToPatient = () => {
     setError("");
     if (!setupToken.trim()) {
-      setError("Setup token is required");
+      setError(t("setupWizardPage.setupTokenIsRequired"));
       return;
     }
     if (!username.trim()) {
-      setError("Username is required");
+      setError(t("setupWizardPage.usernameIsRequired"));
       return;
     }
     if (!password) {
-      setError("Password is required");
+      setError(t("setupWizardPage.passwordIsRequired"));
       return;
     }
     if (password.length < 4) {
-      setError("Password must be at least 4 characters");
+      setError(t("setupWizardPage.passwordMustBeAtLeast"));
       return;
     }
     if (password !== confirmPassword) {
-      setError("Passwords do not match");
+      setError(t("setupWizardPage.passwordsDoNotMatch"));
       return;
     }
     // Pre-fill patient name from display name if empty
@@ -72,7 +75,7 @@ export default function SetupWizardPage() {
       });
       setStep("done");
     } catch (err: any) {
-      setError(getErrorMessage(err, "Setup failed"));
+      setError(getErrorMessage(err, t("setupWizardPage.setupFailed")));
     } finally {
       setLoading(false);
     }
@@ -116,21 +119,22 @@ export default function SetupWizardPage() {
             <div className="text-center space-y-4">
               <img
                 src="/logo.svg"
-                alt="Asclepius"
+                alt={t("common.asclepius")}
                 className="h-14 w-14 mx-auto rounded-lg"
               />
-              <h1 className="text-2xl font-semibold">Welcome to Asclepius</h1>
+              <h1 className="text-2xl font-semibold">
+                {t("setupWizardPage.welcomeToAsclepius")}
+              </h1>
               <p className="text-muted-foreground text-sm">
-                Your self-hosted medical records manager. Let's set up your
-                account and create your first patient profile in a few quick
-                steps.
+                {t("setupWizardPage.yourSelfHostedMedicalRecords")}
               </p>
               <Button
                 size="lg"
                 className="mt-4 w-full sm:w-auto"
                 onClick={() => setStep("account")}
               >
-                Get Started <ChevronRight className="h-4 w-4" />
+                {t("setupWizardPage.getStarted")}{" "}
+                <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
           )}
@@ -140,11 +144,12 @@ export default function SetupWizardPage() {
             <div className="space-y-4">
               <div className="flex items-center gap-2 mb-2">
                 <User className="h-5 w-5 text-primary" />
-                <h2 className="text-lg font-semibold">Create Your Account</h2>
+                <h2 className="text-lg font-semibold">
+                  {t("setupWizardPage.createYourAccount")}
+                </h2>
               </div>
               <p className="text-sm text-muted-foreground">
-                This will be the administrator account for your Asclepius
-                instance.
+                {t("setupWizardPage.thisWillBeTheAdministrator")}
               </p>
 
               {error && (
@@ -155,7 +160,7 @@ export default function SetupWizardPage() {
 
               <div>
                 <label className={labelClass} htmlFor="setup-token">
-                  Setup token *
+                  {t("setupWizardPage.setupToken")}
                 </label>
                 <Input
                   id="setup-token"
@@ -166,40 +171,42 @@ export default function SetupWizardPage() {
                   required
                 />
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Printed in the asclepius-core container log at startup
-                  (docker compose logs asclepius-core), or the value of
-                  ASCLEPIUS_SETUP_TOKEN if you set one.
+                  {t("setupWizardPage.printedInTheAsclepiusCore")}
                 </p>
               </div>
 
               <div>
-                <label className={labelClass}>Display Name</label>
+                <label className={labelClass}>{t("common.displayName")}</label>
                 <Input
                   type="text"
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="e.g. John Smith"
+                  placeholder={t("setupWizardPage.eGJohnSmith")}
                   autoFocus
                 />
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Your full name (used to pre-fill patient profile)
+                  {t("setupWizardPage.yourFullNameUsedTo")}
                 </p>
               </div>
 
               <div>
-                <label className={labelClass}>Username *</label>
+                <label className={labelClass}>
+                  {t("setupWizardPage.username")}
+                </label>
                 <Input
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="e.g. jsmith"
+                  placeholder={t("setupWizardPage.eGJsmith")}
                   required
                 />
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className={labelClass}>Password *</label>
+                  <label className={labelClass}>
+                    {t("setupWizardPage.password")}
+                  </label>
                   <Input
                     type="password"
                     value={password}
@@ -208,7 +215,9 @@ export default function SetupWizardPage() {
                   />
                 </div>
                 <div>
-                  <label className={labelClass}>Confirm Password *</label>
+                  <label className={labelClass}>
+                    {t("setupWizardPage.confirmPassword")}
+                  </label>
                   <Input
                     type="password"
                     value={confirmPassword}
@@ -225,14 +234,15 @@ export default function SetupWizardPage() {
                   className="w-full sm:w-auto"
                   onClick={() => setStep("welcome")}
                 >
-                  <ChevronLeft className="h-4 w-4" /> Back
+                  <ChevronLeft className="h-4 w-4" />{" "}
+                  {t("setupWizardPage.back")}
                 </Button>
                 <Button
                   size="lg"
                   className="w-full sm:w-auto"
                   onClick={goToPatient}
                 >
-                  Next <ChevronRight className="h-4 w-4" />
+                  {t("common.next")} <ChevronRight className="h-4 w-4" />
                 </Button>
               </div>
             </div>
@@ -243,11 +253,12 @@ export default function SetupWizardPage() {
             <div className="space-y-4">
               <div className="flex items-center gap-2 mb-2">
                 <Heart className="h-5 w-5 text-primary" />
-                <h2 className="text-lg font-semibold">First Patient Profile</h2>
+                <h2 className="text-lg font-semibold">
+                  {t("setupWizardPage.firstPatientProfile")}
+                </h2>
               </div>
               <p className="text-sm text-muted-foreground">
-                Pre-filled with your account info. Edit as needed — you can add
-                more patients later.
+                {t("setupWizardPage.preFilledWithYourAccount")}
               </p>
 
               {error && (
@@ -257,7 +268,9 @@ export default function SetupWizardPage() {
               )}
 
               <div>
-                <label className={labelClass}>Patient Name *</label>
+                <label className={labelClass}>
+                  {t("setupWizardPage.patientName")}
+                </label>
                 <Input
                   type="text"
                   value={patientName}
@@ -269,7 +282,9 @@ export default function SetupWizardPage() {
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className={labelClass}>Date of Birth</label>
+                  <label className={labelClass}>
+                    {t("setupWizardPage.dateOfBirth")}
+                  </label>
                   <Input
                     type="date"
                     value={patientDob}
@@ -277,15 +292,17 @@ export default function SetupWizardPage() {
                   />
                 </div>
                 <div>
-                  <label className={labelClass}>Sex</label>
+                  <label className={labelClass}>
+                    {t("setupWizardPage.sex")}
+                  </label>
                   <Select
                     value={patientSex}
                     onChange={(e) => setPatientSex(e.target.value)}
                   >
                     <option value="">—</option>
-                    <option value="M">Male</option>
-                    <option value="F">Female</option>
-                    <option value="O">Other</option>
+                    <option value="M">{t("setupWizardPage.male")}</option>
+                    <option value="F">{t("setupWizardPage.female")}</option>
+                    <option value="O">{t("setupWizardPage.other")}</option>
                   </Select>
                 </div>
               </div>
@@ -297,7 +314,8 @@ export default function SetupWizardPage() {
                   className="w-full sm:w-auto"
                   onClick={() => setStep("account")}
                 >
-                  <ChevronLeft className="h-4 w-4" /> Back
+                  <ChevronLeft className="h-4 w-4" />{" "}
+                  {t("setupWizardPage.back")}
                 </Button>
                 <Button
                   size="lg"
@@ -305,7 +323,9 @@ export default function SetupWizardPage() {
                   onClick={handleComplete}
                   loading={loading}
                 >
-                  {loading ? "Setting up..." : "Complete Setup"}
+                  {loading
+                    ? t("setupWizardPage.settingUp")
+                    : t("setupWizardPage.completeSetup")}
                   {!loading && <Check className="h-4 w-4" />}
                 </Button>
               </div>
@@ -318,18 +338,19 @@ export default function SetupWizardPage() {
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-success-soft">
                 <Check className="h-8 w-8 text-success" />
               </div>
-              <h2 className="text-xl font-semibold">You're All Set!</h2>
+              <h2 className="text-xl font-semibold">
+                {t("setupWizardPage.youReAllSet")}
+              </h2>
               <p className="text-sm text-muted-foreground">
-                Your account and patient profile have been created. You can now
-                start uploading medical documents, configuring your LLM and OCR
-                settings, and managing your records.
+                {t("setupWizardPage.yourAccountAndPatientProfile")}
               </p>
               <Button
                 size="lg"
                 className="mt-2 w-full sm:w-auto"
                 onClick={handleFinish}
               >
-                Go to Dashboard <ChevronRight className="h-4 w-4" />
+                {t("setupWizardPage.goToDashboard")}{" "}
+                <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
           )}

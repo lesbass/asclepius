@@ -10,6 +10,7 @@ import {
 import LabTrendChart from "@/components/lab-results/LabTrendChart";
 import type { LabRow } from "./types";
 
+import { useTranslation } from "react-i18next";
 /**
  * Trend-chart feature for the lab-results page: the collapsible picker
  * (selected chips, fuzzy search, results list) plus the chart itself.
@@ -20,6 +21,8 @@ import type { LabRow } from "./types";
  * matching the original ``canonicalOptions.length > 0`` render gate.
  */
 export function TrendChartPanel({ rows }: { rows: LabRow[] }) {
+  const { t } = useTranslation();
+
   const [selectedCodes, setSelectedCodes] = useState<string[]>([]);
   const [chartOpen, setChartOpen] = useState(false);
   const [chartSearch, setChartSearch] = useState("");
@@ -54,11 +57,11 @@ export function TrendChartPanel({ rows }: { rows: LabRow[] }) {
   const fuzzyMatch = (query: string, text: string): boolean => {
     if (!query) return true;
     const q = query.toLowerCase();
-    const t = text.toLowerCase();
-    if (t.includes(q)) return true; // fast path, also ranks exact substrings
+    const tt = text.toLowerCase();
+    if (tt.includes(q)) return true; // fast path, also ranks exact substrings
     let qi = 0;
-    for (let ti = 0; ti < t.length && qi < q.length; ti++) {
-      if (t[ti] === q[qi]) qi += 1;
+    for (let ti = 0; ti < tt.length && qi < q.length; ti++) {
+      if (tt[ti] === q[qi]) qi += 1;
     }
     return qi === q.length;
   };
@@ -97,15 +100,16 @@ export function TrendChartPanel({ rows }: { rows: LabRow[] }) {
           <ChevronRight className="h-4 w-4 text-muted-foreground" />
         )}
         <LineChartIcon className="h-4 w-4 text-primary" />
-        <span>Trend chart</span>
+        <span>{t("trendChartPanel.trendChart")}</span>
         {selectedCodes.length > 0 && (
           <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
-            {selectedCodes.length} selected
+            {t("trendChartPanel.selected", { count: selectedCodes.length })}
           </span>
         )}
         <span className="ml-auto text-xs text-muted-foreground">
-          {canonicalOptions.length} test
-          {canonicalOptions.length === 1 ? "" : "s"} available
+          {t("trendChartPanel.testAvailable", {
+            count: canonicalOptions.length,
+          })}
         </span>
       </button>
       {chartOpen && (
@@ -122,7 +126,7 @@ export function TrendChartPanel({ rows }: { rows: LabRow[] }) {
                   <button
                     onClick={() => toggleCode(opt.code)}
                     className="rounded-full hover:bg-primary/20"
-                    title="Remove"
+                    title={t("trendChartPanel.remove")}
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -132,7 +136,7 @@ export function TrendChartPanel({ rows }: { rows: LabRow[] }) {
                 onClick={() => setSelectedCodes([])}
                 className="rounded-full px-2 py-0.5 text-xs text-muted-foreground hover:text-foreground"
               >
-                clear all
+                {t("trendChartPanel.clearAll")}
               </button>
             </div>
           )}
@@ -145,7 +149,7 @@ export function TrendChartPanel({ rows }: { rows: LabRow[] }) {
                 type="text"
                 value={chartSearch}
                 onChange={(e) => setChartSearch(e.target.value)}
-                placeholder="Search lab tests..."
+                placeholder={t("trendChartPanel.searchLabTests")}
                 className="w-full rounded-md border bg-background py-1.5 pl-7 pr-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
@@ -153,7 +157,9 @@ export function TrendChartPanel({ rows }: { rows: LabRow[] }) {
               onClick={() => setShowAllTests((v) => !v)}
               className="whitespace-nowrap rounded-md border px-2.5 py-1.5 text-xs hover:bg-accent"
             >
-              {showAllTests ? "Hide list" : "Show all"}
+              {showAllTests
+                ? t("trendChartPanel.hideList")
+                : t("trendChartPanel.showAll")}
             </button>
           </div>
 
@@ -188,7 +194,7 @@ export function TrendChartPanel({ rows }: { rows: LabRow[] }) {
           )}
           {chartSearch.trim() && filteredChartOptions.length === 0 && (
             <div className="rounded-md border px-3 py-2 text-xs text-muted-foreground">
-              No tests match "{chartSearch}".
+              {t("trendChartPanel.noTestsMatch", { chartSearch })}
             </div>
           )}
 

@@ -25,12 +25,7 @@ import SelectionOverlay, {
   SelectionActionBar,
 } from "@/components/viewer/SelectionOverlay";
 import IconButton from "@/components/ui/IconButton";
-import {
-  Menu,
-  MenuContent,
-  MenuItem,
-  MenuTrigger,
-} from "@/components/ui/Menu";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/Menu";
 
 import "react-pdf/dist/Page/TextLayer.css";
 
@@ -39,6 +34,7 @@ import "react-pdf/dist/Page/TextLayer.css";
 // instead of the entry bundle.
 import "@/lib/pdfWorker";
 
+import { useTranslation } from "react-i18next";
 export type { NormalizedBbox };
 
 interface PdfViewerProps {
@@ -83,6 +79,8 @@ export default function PdfViewer({
   onSelectionConfirm,
   onSelectionCancel,
 }: PdfViewerProps) {
+  const { t } = useTranslation();
+
   const [numPages, setNumPages] = useState<number>(0);
   const [pageNumber, setPageNumber] = useState(1);
   const [scale, setScale] = useState(1.0);
@@ -185,8 +183,7 @@ export default function PdfViewer({
       const ox = focalX + containerRect.left - wrapperRect.left;
       const oy = focalY + containerRect.top - wrapperRect.top;
       const clampedRatio =
-        clampScale(effectiveScale * ratio, ZOOM_MIN, ZOOM_MAX) /
-        effectiveScale;
+        clampScale(effectiveScale * ratio, ZOOM_MIN, ZOOM_MAX) / effectiveScale;
       wrapper.style.transformOrigin = `${ox}px ${oy}px`;
       wrapper.style.transform = `scale(${clampedRatio})`;
       wrapper.style.willChange = "transform";
@@ -318,8 +315,8 @@ export default function PdfViewer({
     ) {
       return;
     }
-    console.error("PDF load error:", err);
-    setError(`Failed to load PDF: ${err.message}`);
+    console.error(t("pdfViewer.pdfLoadError"), err);
+    setError(t("pdfViewer.failedToLoadPdf", { message: err.message }));
     setLoading(false);
   }, []);
 
@@ -332,7 +329,7 @@ export default function PdfViewer({
     ) {
       return;
     }
-    console.error("PDF page render error:", err);
+    console.error(t("pdfViewer.pdfPageRenderError"), err);
   }, []);
 
   const handleRotate = async (degrees: number, mode: "page" | "all") => {
@@ -345,7 +342,7 @@ export default function PdfViewer({
       setLoading(true);
       setCacheBuster(Date.now());
     } catch (e) {
-      console.error("Rotation failed:", e);
+      console.error(t("pdfViewer.rotationFailed"), e);
     }
     setRotating(false);
   };
@@ -357,7 +354,7 @@ export default function PdfViewer({
         {/* Page navigation */}
         <div className="flex items-center gap-0.5">
           <IconButton
-            label="Previous page"
+            label={t("pdfViewer.previousPage")}
             size="md"
             onClick={() => setPageNumber((p) => Math.max(1, p - 1))}
             disabled={pageNumber <= 1}
@@ -369,7 +366,7 @@ export default function PdfViewer({
             {pageNumber} / {numPages}
           </span>
           <IconButton
-            label="Next page"
+            label={t("pdfViewer.nextPage")}
             size="md"
             onClick={() => setPageNumber((p) => Math.min(numPages, p + 1))}
             disabled={pageNumber >= numPages}
@@ -382,7 +379,7 @@ export default function PdfViewer({
         {/* Zoom + Rotate */}
         <div className="flex items-center gap-0.5">
           <IconButton
-            label="Zoom out"
+            label={t("pdfViewer.zoomOut")}
             size="md"
             onClick={() => stepZoom(-BUTTON_ZOOM_STEP)}
           >
@@ -397,12 +394,12 @@ export default function PdfViewer({
                 ? "text-primary hover:bg-accent hover:text-foreground"
                 : "cursor-default text-muted-foreground",
             )}
-            title="Fit to width"
+            title={t("pdfViewer.fitToWidth")}
           >
-            {userZoomed ? `${Math.round(scale * 100)}%` : "Fit"}
+            {userZoomed ? `${Math.round(scale * 100)}%` : t("pdfViewer.fit")}
           </button>
           <IconButton
-            label="Zoom in"
+            label={t("pdfViewer.zoomIn")}
             size="md"
             onClick={() => stepZoom(BUTTON_ZOOM_STEP)}
           >
@@ -416,7 +413,7 @@ export default function PdfViewer({
 
               {/* Per-page rotate: inline from md up, in the menu below md. */}
               <IconButton
-                label="Rotate this page 90° left"
+                label={t("pdfViewer.rotateThisPage90Left")}
                 size="md"
                 onClick={() => handleRotate(270, "page")}
                 disabled={rotating}
@@ -425,7 +422,7 @@ export default function PdfViewer({
                 <RotateCcw className="h-4 w-4" />
               </IconButton>
               <IconButton
-                label="Rotate this page 90° right"
+                label={t("pdfViewer.rotateThisPage90Right")}
                 size="md"
                 onClick={() => handleRotate(90, "page")}
                 disabled={rotating}
@@ -439,13 +436,15 @@ export default function PdfViewer({
               <Menu>
                 <MenuTrigger asChild>
                   <IconButton
-                    label="Rotate options"
+                    label={t("pdfViewer.rotateOptions")}
                     size="md"
                     disabled={rotating}
                     className="disabled:opacity-30"
                   >
                     <MoreHorizontal className="h-4 w-4 md:hidden" />
-                    <span className="hidden text-[11px] md:inline">All</span>
+                    <span className="hidden text-[11px] md:inline">
+                      {t("common.all")}
+                    </span>
                   </IconButton>
                 </MenuTrigger>
                 <MenuContent align="end">
@@ -453,19 +452,23 @@ export default function PdfViewer({
                     onSelect={() => handleRotate(270, "page")}
                     className="md:hidden"
                   >
-                    <RotateCcw className="h-3.5 w-3.5" /> This page 90° left
+                    <RotateCcw className="h-3.5 w-3.5" />{" "}
+                    {t("pdfViewer.thisPage90Left")}
                   </MenuItem>
                   <MenuItem
                     onSelect={() => handleRotate(90, "page")}
                     className="md:hidden"
                   >
-                    <RotateCw className="h-3.5 w-3.5" /> This page 90° right
+                    <RotateCw className="h-3.5 w-3.5" />{" "}
+                    {t("pdfViewer.thisPage90Right")}
                   </MenuItem>
                   <MenuItem onSelect={() => handleRotate(270, "all")}>
-                    <RotateCcw className="h-3.5 w-3.5" /> All pages 90° left
+                    <RotateCcw className="h-3.5 w-3.5" />{" "}
+                    {t("pdfViewer.allPages90Left")}
                   </MenuItem>
                   <MenuItem onSelect={() => handleRotate(90, "all")}>
-                    <RotateCw className="h-3.5 w-3.5" /> All pages 90° right
+                    <RotateCw className="h-3.5 w-3.5" />{" "}
+                    {t("pdfViewer.allPages90Right")}
                   </MenuItem>
                 </MenuContent>
               </Menu>
@@ -478,11 +481,14 @@ export default function PdfViewer({
       {selectionMode && (
         <div className="flex items-center justify-between gap-2 border-b border-warning/25 bg-warning-soft px-3 py-1.5 text-xs text-warning">
           <span>
-            Drag on page {pageNumber} to select a region.
-            <span className="hidden sm:inline"> Press Esc to cancel.</span>
+            {t("pdfViewer.dragOnPage", { page: pageNumber })}
+            <span className="hidden sm:inline">
+              {" "}
+              {t("pdfViewer.pressEscToCancel")}
+            </span>
           </span>
           <IconButton
-            label="Cancel selection"
+            label={t("pdfViewer.cancelSelection")}
             size="sm"
             onClick={selection.cancel}
             className="text-warning hover:bg-warning/10"
@@ -522,7 +528,7 @@ export default function PdfViewer({
               }}
               className="rounded-md border px-3 py-1.5 text-sm hover:bg-accent"
             >
-              Retry
+              {t("common.retry")}
             </button>
           </div>
         ) : (
@@ -533,7 +539,7 @@ export default function PdfViewer({
             onLoadError={onDocumentLoadError}
             loading={
               <div className="py-8 text-sm text-muted-foreground">
-                Loading PDF...
+                {t("pdfViewer.loadingPdf")}
               </div>
             }
             options={docOptions}
@@ -565,7 +571,7 @@ export default function PdfViewer({
                 }}
                 loading={
                   <div className="py-8 text-sm text-muted-foreground">
-                    Rendering page...
+                    {t("pdfViewer.renderingPage")}
                   </div>
                 }
               />
@@ -580,7 +586,7 @@ export default function PdfViewer({
                 <SelectionActionBar
                   visible
                   variant="floating"
-                  confirmLabel="Translate this region"
+                  confirmLabel={t("pdfViewer.translateThisRegion")}
                   onConfirm={confirmSelection}
                   onCancel={selection.cancel}
                   position={{
@@ -599,7 +605,7 @@ export default function PdfViewer({
         <SelectionActionBar
           visible={Boolean(selection.lockedRect)}
           variant="bar"
-          confirmLabel="Translate this region"
+          confirmLabel={t("pdfViewer.translateThisRegion")}
           onConfirm={confirmSelection}
           onCancel={selection.cancel}
         />

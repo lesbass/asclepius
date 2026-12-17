@@ -9,6 +9,7 @@ import ProviderSelect, { type Provider } from "@/components/ui/ProviderSelect";
 import Button from "@/components/ui/Button";
 import Sheet from "@/components/ui/Sheet";
 
+import { useTranslation } from "react-i18next";
 export interface ReprocessOptionsPanelProps {
   docId: number | string;
   /** Optional gate: return false to cancel the reprocess (e.g. after a confirm dialog). */
@@ -28,6 +29,8 @@ export function ReprocessOptionsPanel({
   onReprocessed,
   onClose,
 }: ReprocessOptionsPanelProps) {
+  const { t } = useTranslation();
+
   const { data: llmAll } = useLlmProviders();
   const { data: ocrAll } = useOcrProviders();
   const { data: visionAll } = useVisionProviders();
@@ -71,14 +74,14 @@ export function ReprocessOptionsPanel({
   return (
     <div className="space-y-3">
       <p className="text-xs font-medium text-muted-foreground">
-        What to reprocess
+        {t("reprocessMenu.whatToReprocess")}
       </p>
       <div className="grid grid-cols-2 gap-1">
         {[
           { value: "both", label: "OCR + LLM" },
-          { value: "ocr", label: "OCR only" },
-          { value: "llm", label: "LLM only" },
-          { value: "vision_llm", label: "Vision-LLM" },
+          { value: "ocr", label: t("reprocessMenu.ocrOnly") },
+          { value: "llm", label: t("reprocessMenu.llmOnly") },
+          { value: "vision_llm", label: t("reprocessMenu.visionLlm") },
         ].map((opt) => (
           <button
             key={opt.value}
@@ -98,12 +101,11 @@ export function ReprocessOptionsPanel({
       {mode === "vision_llm" ? (
         <div>
           <p className="text-xs font-medium text-muted-foreground mb-1">
-            Vision-LLM Provider
+            {t("reprocessMenu.visionLlmProvider")}
           </p>
           {visionProviders.length === 0 ? (
             <p className="text-xs text-warning">
-              No Vision-LLM providers enabled. Add one under Settings →
-              Document Analysis → Vision-LLM Providers.
+              {t("reprocessMenu.noVisionLlmProvidersEnabled")}
             </p>
           ) : (
             <ProviderSelect
@@ -119,7 +121,7 @@ export function ReprocessOptionsPanel({
           {mode !== "llm" && ocrProviders.length > 0 && (
             <div>
               <p className="text-xs font-medium text-muted-foreground mb-1">
-                OCR Provider
+                {t("reprocessMenu.ocrProvider")}
               </p>
               <ProviderSelect
                 kind="ocr"
@@ -132,7 +134,7 @@ export function ReprocessOptionsPanel({
           {mode !== "ocr" && llmProviders.length > 0 && (
             <div>
               <p className="text-xs font-medium text-muted-foreground mb-1">
-                LLM Provider
+                {t("common.llmProvider")}
               </p>
               <ProviderSelect
                 kind="llm"
@@ -150,7 +152,7 @@ export function ReprocessOptionsPanel({
         disabled={mode === "vision_llm" && visionProviders.length === 0}
         className="w-full"
       >
-        Start Reprocessing
+        {t("reprocessMenu.startReprocessing")}
       </Button>
     </div>
   );
@@ -175,11 +177,13 @@ export default function ReprocessSheet({
   onBeforeReprocess,
   onReprocessed,
 }: ReprocessSheetProps) {
+  const { t } = useTranslation();
+
   return (
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
-      title="Reprocess document"
+      title={t("reprocessMenu.reprocessDocument")}
       contentClassName="sm:max-w-md"
     >
       <ReprocessOptionsPanel

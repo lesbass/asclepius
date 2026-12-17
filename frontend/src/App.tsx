@@ -13,6 +13,7 @@ import ShareModeIdle from "@/pages/share/ShareModeIdle";
 import { ShareSessionProvider } from "@/contexts/ShareSessionContext";
 import ShareApp from "@/ShareApp";
 
+import { useTranslation } from "react-i18next";
 const SetupWizardPage = lazy(() => import("@/pages/SetupWizardPage"));
 const DashboardPage = lazy(() => import("@/pages/DashboardPage"));
 const DocumentsPage = lazy(() => import("@/pages/DocumentsPage"));
@@ -71,11 +72,13 @@ function useAppMode(): AppMode | null {
 }
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const { t } = useTranslation();
+
   const { user, loading, needsSetup } = useAuth();
   if (loading) {
     return (
       <div className="flex h-dvh items-center justify-center">
-        <div className="text-muted-foreground">Loading...</div>
+        <div className="text-muted-foreground">{t("common.loading")}</div>
       </div>
     );
   }
@@ -91,11 +94,13 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
  * route can never reveal the install form a second time.
  */
 function SetupRoute() {
+  const { t } = useTranslation();
+
   const { user, loading, needsSetup } = useAuth();
   if (loading) {
     return (
       <div className="flex h-dvh items-center justify-center">
-        <div className="text-muted-foreground">Loading...</div>
+        <div className="text-muted-foreground">{t("common.loading")}</div>
       </div>
     );
   }
@@ -104,7 +109,7 @@ function SetupRoute() {
     <Suspense
       fallback={
         <div className="flex h-dvh items-center justify-center">
-          <div className="text-muted-foreground">Loading...</div>
+          <div className="text-muted-foreground">{t("common.loading")}</div>
         </div>
       }
     >
@@ -150,6 +155,8 @@ const page = (label: string, el: React.ReactNode) => (
 );
 
 export default function App() {
+  const { t } = useTranslation();
+
   const mode = useAppMode();
 
   // Until /health resolves, show the dark idle placeholder. This makes
@@ -179,15 +186,15 @@ export default function App() {
         <Route index element={<ShareLandingPage />} />
         <Route
           path="dashboard"
-          element={page("Share dashboard", <ShareDashboardPage />)}
+          element={page(t("app.shareDashboard"), <ShareDashboardPage />)}
         />
         <Route
           path="documents/:id"
-          element={page("Share document", <ShareDocumentPage />)}
+          element={page(t("app.shareDocument"), <ShareDocumentPage />)}
         />
         <Route
           path="waiting"
-          element={page("Share waiting", <ShareWaitingPage />)}
+          element={page(t("app.shareWaiting"), <ShareWaitingPage />)}
         />
         <Route path=":token/verify" element={<ShareVerifyPage />} />
         <Route path=":token" element={<ShareLandingPage />} />
@@ -205,36 +212,39 @@ export default function App() {
             </ProtectedRoute>
           }
         >
-          <Route index element={page("Dashboard", <DashboardPage />)} />
+          <Route index element={page(t("nav.dashboard"), <DashboardPage />)} />
           <Route path="patients" element={page("Patients", <PatientsPage />)} />
           <Route
             path="documents"
-            element={page("Documents", <DocumentsPage />)}
+            element={page(t("nav.documents"), <DocumentsPage />)}
           />
           <Route path="timeline" element={page("Timeline", <TimelinePage />)} />
           <Route path="events" element={page("Events", <EventsPage />)} />
           <Route
             path="documents/:id"
-            element={page("Document Detail", <DocumentDetailPage />)}
+            element={page(t("app.documentDetail"), <DocumentDetailPage />)}
           />
           <Route
             path="unclassified"
-            element={page("Unclassified", <UnclassifiedPage />)}
+            element={page(t("nav.unclassified"), <UnclassifiedPage />)}
           />
           <Route
             path="lab-results"
-            element={page("Lab Results", <LabResultsPage />)}
+            element={page(t("nav.labResults"), <LabResultsPage />)}
           />
-          <Route path="imaging" element={page("Imaging", <ImagingPage />)} />
+          <Route
+            path="imaging"
+            element={page(t("nav.imaging"), <ImagingPage />)}
+          />
           <Route
             path="imaging/:studyId"
-            element={page("Imaging Detail", <ImagingDetailPage />)}
+            element={page(t("app.imagingDetail"), <ImagingDetailPage />)}
           />
           <Route path="chat" element={page("Chat", <ChatPage />)} />
           <Route path="search" element={page("Search", <SearchPage />)} />
           <Route
             path="shares"
-            element={page("Doctor Shares", <SharesPage />)}
+            element={page(t("nav.shares"), <SharesPage />)}
           />
           <Route
             path="settings/*"

@@ -26,9 +26,10 @@ export interface SideNavProps {
  * layer to separate chrome from content.
  */
 export default function SideNav({ collapsed, className }: SideNavProps) {
+  const { t } = useTranslation();
+
   const { user, logout } = useAuth();
   const location = useLocation();
-  const { t } = useTranslation();
   const { theme, toggleTheme } = useTheme();
 
   return (
@@ -43,10 +44,12 @@ export default function SideNav({ collapsed, className }: SideNavProps) {
       <div className="flex items-center gap-3 px-3 py-3">
         <img
           src="/logo.svg"
-          alt="Asclepius"
+          alt={t("common.asclepius")}
           className="h-10 w-10 flex-shrink-0 rounded-lg"
         />
-        {!collapsed && <span className="text-lg font-semibold">Asclepius</span>}
+        {!collapsed && (
+          <span className="text-lg font-semibold">{t("common.asclepius")}</span>
+        )}
       </div>
 
       {/* Navigation */}
@@ -109,8 +112,8 @@ export default function SideNav({ collapsed, className }: SideNavProps) {
             <IconButton
               label={
                 theme === "dark"
-                  ? "Switch to light mode"
-                  : "Switch to dark mode"
+                  ? t("navDrawer.switchToLightMode")
+                  : t("navDrawer.switchToDarkMode")
               }
               size="sm"
               onClick={toggleTheme}
@@ -122,7 +125,9 @@ export default function SideNav({ collapsed, className }: SideNavProps) {
               )}
             </IconButton>
             <IconButton
-              label={`Logout (${user?.display_name || user?.username || ""})`}
+              label={t("navDrawer.logout", {
+                name: user?.display_name || user?.username || "",
+              })}
               size="sm"
               onClick={logout}
             >
@@ -138,7 +143,7 @@ export default function SideNav({ collapsed, className }: SideNavProps) {
                 rel="noreferrer"
                 className="text-[10px] text-muted-foreground/60 transition-colors hover:text-muted-foreground"
               >
-                Asclepius v{packageJson.version}
+                {t("navDrawer.asclepiusV", { version: packageJson.version })}
               </a>
             </div>
           )}

@@ -31,6 +31,8 @@ import {
 } from "@/lib/pipelineStages";
 import { AiOrb } from "@/components/ui/AiOrb";
 
+import { useTranslation } from "react-i18next";
+import i18n from "@/i18n";
 type StatusVisual = {
   label: string;
   Icon: any;
@@ -44,7 +46,7 @@ function statusVisuals(status: DocumentStageEvent["status"]): StatusVisual {
   switch (status) {
     case "completed":
       return {
-        label: "Completed",
+        label: i18n.t("documentStageTimeline.completed"),
         Icon: Check,
         iconClass: "bg-success text-white",
         rowAccentClass: "border-l-success",
@@ -52,7 +54,7 @@ function statusVisuals(status: DocumentStageEvent["status"]): StatusVisual {
       };
     case "failed":
       return {
-        label: "Failed",
+        label: i18n.t("dashboardPage.failed"),
         Icon: X,
         iconClass: "bg-destructive text-white",
         rowAccentClass: "border-l-destructive",
@@ -60,7 +62,7 @@ function statusVisuals(status: DocumentStageEvent["status"]): StatusVisual {
       };
     case "started":
       return {
-        label: "Running",
+        label: i18n.t("documentStageTimeline.running"),
         Icon: Loader2,
         iconClass: "bg-info text-white",
         rowAccentClass: "border-l-info",
@@ -69,7 +71,7 @@ function statusVisuals(status: DocumentStageEvent["status"]): StatusVisual {
       };
     case "cancelled":
       return {
-        label: "Cancelled",
+        label: i18n.t("documentStageTimeline.cancelled"),
         Icon: Ban,
         iconClass: "bg-warning text-white",
         rowAccentClass: "border-l-warning",
@@ -78,7 +80,10 @@ function statusVisuals(status: DocumentStageEvent["status"]): StatusVisual {
     case "skipped":
     default:
       return {
-        label: status === "skipped" ? "Skipped" : status,
+        label:
+          status === "skipped"
+            ? i18n.t("documentStageTimeline.skipped")
+            : status,
         Icon: MinusCircle,
         iconClass: "bg-muted text-muted-foreground",
         rowAccentClass: "border-l-muted",
@@ -277,6 +282,8 @@ export default function DocumentStageTimeline({
   documentId,
   className,
 }: Props) {
+  const { t } = useTranslation();
+
   const [data, setData] = useState<DocumentStagesResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const { status: pipeline } = usePipelineStatus();
@@ -345,11 +352,13 @@ export default function DocumentStageTimeline({
         className="flex w-full items-center justify-between gap-3 px-5 py-3 hover:bg-accent/30 rounded-xl"
       >
         <div className="flex items-center gap-3">
-          <h2 className="text-base font-semibold">Pipeline stages</h2>
+          <h2 className="text-base font-semibold">
+            {t("documentStageTimeline.pipelineStages")}
+          </h2>
           <p className="text-xs text-muted-foreground">
-            {groups.length} run{groups.length === 1 ? "" : "s"}
+            {t("documentStageTimeline.run", { count: groups.length })}
             {data.events.length > 0 &&
-              ` · ${data.events.length} event${data.events.length === 1 ? "" : "s"}`}
+              ` · ${t("documentStageTimeline.events", { count: data.events.length })}`}
           </p>
           {isLive && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-info-soft px-2.5 py-1 text-xs font-medium text-info">
@@ -357,7 +366,7 @@ export default function DocumentStageTimeline({
                 <span className="absolute inline-flex h-full w-full rounded-full bg-current opacity-50 animate-ping" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-current" />
               </span>
-              Live
+              {t("documentStageTimeline.live")}
             </span>
           )}
         </div>
@@ -379,6 +388,8 @@ export default function DocumentStageTimeline({
 }
 
 function RunCard({ group }: { group: RunGroup }) {
+  const { t } = useTranslation();
+
   const isReprocess = group.job_kind === "reprocess";
   const isTranslate =
     group.job_kind === "translate" || group.job_kind === "translate_region";
@@ -392,13 +403,13 @@ function RunCard({ group }: { group: RunGroup }) {
         ? RefreshCw
         : UploadIcon;
   const runLabel = isAiEdit
-    ? "AI edit"
+    ? t("documentStageTimeline.aiEdit")
     : isRegionTranslate
-      ? "Region translate"
+      ? t("documentStageTimeline.regionTranslate")
       : isTranslate
-        ? "Translate"
+        ? t("documentStageTimeline.translate")
         : isReprocess
-          ? "Reprocess"
+          ? t("documentStageTimeline.reprocess")
           : "Upload";
   const startTs = group.events[0]?.started_at || group.events[0]?.finished_at;
   const totalMs = runDuration(group.events);
@@ -434,7 +445,9 @@ function RunCard({ group }: { group: RunGroup }) {
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-sm font-semibold">{runLabel} run</span>
+            <span className="text-sm font-semibold">
+              {t("documentStageTimeline.run2", { runLabel })}
+            </span>
             {/* Live-in-progress badge shown when any stage in this run is
                 still ``started`` — that's the authoritative signal, and
                 avoids the previous bug where the topmost (``isFirst``)
@@ -443,7 +456,7 @@ function RunCard({ group }: { group: RunGroup }) {
             {outcome === "started" ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-info text-white px-1.5 py-0.5 text-[10px] font-semibold">
                 <Loader2 className="h-2.5 w-2.5 animate-spin" />
-                In progress
+                {t("documentStageTimeline.inProgress")}
               </span>
             ) : (
               <span
@@ -473,7 +486,7 @@ function RunCard({ group }: { group: RunGroup }) {
               </span>
             )}
             <span>
-              {group.events.length} stage{group.events.length === 1 ? "" : "s"}
+              {t("documentStageTimeline.stage", { count: group.events.length })}
             </span>
           </div>
         </div>
@@ -503,6 +516,8 @@ function StageRow({
   event: DocumentStageEvent;
   isLast: boolean;
 }) {
+  const { t } = useTranslation();
+
   const v = statusVisuals(event.status);
   const StageIcon = stageIcon(event.stage);
   const dur = durationMs(event.started_at, event.finished_at);
@@ -518,7 +533,9 @@ function StageRow({
           <AiOrb
             state={stageOrbState(event.stage)}
             theme="dark"
-            aria-label={`${stageLabel(event.stage)} running`}
+            aria-label={t("documentStageTimeline.running2", {
+              stage: stageLabel(event.stage),
+            })}
           />
         ) : (
           <v.Icon className="h-3.5 w-3.5" strokeWidth={2.5} />
@@ -545,7 +562,10 @@ function StageRow({
           )}
           {event.page_total && event.page_current && (
             <span className="text-[11px] text-muted-foreground">
-              · pages 1–{event.page_current}/{event.page_total}
+              {t("documentStageTimeline.pages1", {
+                page_current: event.page_current,
+                page_total: event.page_total,
+              })}
             </span>
           )}
         </div>

@@ -1,3 +1,5 @@
+import { tx } from "@/i18n/useT";
+import { getFormatLocale } from "@/lib/locale";
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 import type { DocumentStatus } from "@/types";
@@ -28,9 +30,9 @@ export function getBestDate(doc: {
  * Returns "No date" for falsy input.
  */
 export function formatDate(s: string | null | undefined): string {
-  if (!s) return "No date";
+  if (!s) return tx("utils.noDate");
   const d = new Date(s + "T00:00:00");
-  return d.toLocaleDateString("en-GB", {
+  return d.toLocaleDateString(getFormatLocale() ?? "en-GB", {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -38,11 +40,25 @@ export function formatDate(s: string | null | undefined): string {
 }
 
 /**
- * Format doc_type for display: replace underscores with spaces.
+ * Display label for a backend enum value (doc type, event type, status):
+ * translated when we know it, otherwise the raw value with spaces.
  */
+function enumLabel(group: string, value: string): string {
+  return tx(`${group}.${value}` as never, {
+    defaultValue: value.replace(/_/g, " "),
+  });
+}
+
 export function formatDocType(type: string | null | undefined): string {
-  if (!type) return "Unknown type";
-  return type.replace(/_/g, " ");
+  return type ? enumLabel("docType", type) : tx("utils.unknownType");
+}
+
+export function formatEventType(type: string | null | undefined): string {
+  return type ? enumLabel("eventType", type) : "";
+}
+
+export function formatStatus(status: string | null | undefined): string {
+  return status ? enumLabel("status", status) : "";
 }
 
 // ─── Status badge styling ──────────────────────────────

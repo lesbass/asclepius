@@ -39,11 +39,7 @@ const rows: Row[] = [
 describe("ResponsiveTable", () => {
   it("renders both the table and the card list (CSS decides visibility)", () => {
     render(
-      <ResponsiveTable
-        columns={columns}
-        rows={rows}
-        getRowId={(r) => r.id}
-      />,
+      <ResponsiveTable columns={columns} rows={rows} getRowId={(r) => r.id} />,
     );
     // Desktop rendering
     const table = screen.getByRole("table");

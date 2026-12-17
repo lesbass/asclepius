@@ -3,6 +3,7 @@ import { ChevronRight, Eye, EyeOff, Pill, Syringe } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useCollapseState } from "./useCollapseState";
 
+import { useT } from "@/i18n/useT";
 export function TechnicalDetails({
   ocrEngine,
   ocrConfidence,
@@ -17,6 +18,8 @@ export function TechnicalDetails({
    * fields the user is actually likely to edit. */
   language?: string | null;
 }) {
+  const t = useT();
+
   const [open, setOpen] = useState(false);
   return (
     <div className="pt-1">
@@ -27,19 +30,19 @@ export function TechnicalDetails({
         <ChevronRight
           className={`h-3 w-3 transition-transform ${open ? "rotate-90" : ""}`}
         />
-        Processing details
+        {t("readOnlySections.processingDetails")}
       </button>
       {open && (
         <div className="mt-1.5 ml-4 space-y-1 text-xs text-muted-foreground">
           {language && (
             <div className="flex justify-between">
-              <span>Language</span>
+              <span>{t("readOnlySections.language")}</span>
               <span className="font-medium text-foreground/70">{language}</span>
             </div>
           )}
           {ocrEngine && (
             <div className="flex justify-between">
-              <span>OCR Engine</span>
+              <span>{t("readOnlySections.ocrEngine")}</span>
               <span className="font-medium text-foreground/70">
                 {ocrEngine}
               </span>
@@ -47,7 +50,7 @@ export function TechnicalDetails({
           )}
           {ocrConfidence != null && (
             <div className="flex justify-between">
-              <span>OCR Confidence</span>
+              <span>{t("readOnlySections.ocrConfidence")}</span>
               <span className="font-medium text-foreground/70">
                 {ocrConfidence.toFixed(2)}
               </span>
@@ -55,7 +58,7 @@ export function TechnicalDetails({
           )}
           {llmProvider && (
             <div className="flex justify-between">
-              <span>LLM Provider</span>
+              <span>{t("common.llmProvider")}</span>
               <span className="font-medium text-foreground/70">
                 {llmProvider}
               </span>
@@ -77,6 +80,8 @@ export function OcrSection({
   /** Extra classes on the card root (e.g. CSS `order-*` utilities). */
   className?: string;
 }) {
+  const t = useT();
+
   const [open, setOpen] = useCollapseState("ocr-text", false);
   if (!text) return null;
   return (
@@ -87,10 +92,13 @@ export function OcrSection({
       >
         <h3 className="flex items-center gap-2 font-medium">
           {open ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-          OCR Text
+          {t("readOnlySections.ocrText")}
         </h3>
         <span className="text-xs text-muted-foreground">
-          {open ? "Hide" : "Show"} ({text.length} chars)
+          {t("readOnlySections.chars", {
+            v0: open ? t("common.hide") : t("common.show"),
+            count: text.length,
+          })}
         </span>
       </button>
       {open && (
@@ -113,6 +121,8 @@ export function TranslatedTextSection({
   model: string | null;
   translatedAt: string | null;
 }) {
+  const t = useT();
+
   const [open, setOpen] = useCollapseState("translated-text", true);
   if (!text) return null;
   // Old rows persisted the verbose provider_label ("Display · model_id");
@@ -134,7 +144,9 @@ export function TranslatedTextSection({
           ) : (
             <Eye className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
           )}
-          <span className="text-sm font-medium">English translation</span>
+          <span className="text-sm font-medium">
+            {t("readOnlySections.englishTranslation")}
+          </span>
           {modelShort && (
             <span
               className="hidden truncate rounded border px-1.5 py-0 font-mono text-[10px] text-muted-foreground sm:inline-block max-w-[180px]"
@@ -145,10 +157,13 @@ export function TranslatedTextSection({
           )}
         </div>
         <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">
-          {open ? "Hide" : "Show"} · {text.length.toLocaleString()} chars
-          {ts
-            ? ` · ${ts.toLocaleDateString()} ${ts.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
-            : ""}
+          {t("readOnlySections.chars2", {
+            v0: open ? t("common.hide") : t("common.show"),
+            v1: text.length.toLocaleString(),
+            v2: ts
+              ? ` · ${ts.toLocaleDateString()} ${ts.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+              : "",
+          })}
         </span>
       </button>
       {open && (

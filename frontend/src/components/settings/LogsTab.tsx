@@ -5,7 +5,10 @@ import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import Select from "@/components/ui/Select";
 
+import { useTranslation } from "react-i18next";
 export default function LogsTab() {
+  const { t } = useTranslation();
+
   const [logs, setLogs] = useState<any[]>([]);
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [autoScroll, setAutoScroll] = useState(true);
@@ -63,15 +66,15 @@ export default function LogsTab() {
           onChange={(e) => setLevelFilter(e.target.value)}
           className="w-auto"
         >
-          <option value="">All levels</option>
-          <option value="ERROR">Errors only</option>
-          <option value="WARNING,ERROR">Warnings + Errors</option>
-          <option value="INFO">Info only</option>
-          <option value="DEBUG">Debug</option>
+          <option value="">{t("logsTab.allLevels")}</option>
+          <option value="ERROR">{t("logsTab.errorsOnly")}</option>
+          <option value="WARNING,ERROR">{t("logsTab.warningsErrors")}</option>
+          <option value="INFO">{t("logsTab.infoOnly")}</option>
+          <option value="DEBUG">{t("logsTab.debug")}</option>
         </Select>
         <Input
           type="text"
-          placeholder="Filter by module..."
+          placeholder={t("logsTab.filterByModule")}
           value={moduleFilter}
           onChange={(e) => setModuleFilter(e.target.value)}
           className="w-48"
@@ -83,7 +86,7 @@ export default function LogsTab() {
             onChange={(e) => setAutoRefresh(e.target.checked)}
             className="coarse:h-5 coarse:w-5"
           />
-          Auto-refresh (3s)
+          {t("logsTab.autoRefresh3s")}
         </label>
         <label className="flex items-center gap-1.5 text-xs coarse:min-h-11">
           <input
@@ -92,13 +95,13 @@ export default function LogsTab() {
             onChange={(e) => setAutoScroll(e.target.checked)}
             className="coarse:h-5 coarse:w-5"
           />
-          Auto-scroll
+          {t("logsTab.autoScroll")}
         </label>
         <Button variant="secondary" onClick={fetchLogs}>
-          Refresh
+          {t("common.refresh")}
         </Button>
         <span className="text-xs text-muted-foreground ml-auto">
-          {total} total log entries
+          {t("logsTab.totalLogEntries", { total })}
         </span>
       </div>
 
@@ -109,7 +112,7 @@ export default function LogsTab() {
         >
           {logs.length === 0 ? (
             <p className="p-4 text-muted-foreground text-center">
-              No logs found
+              {t("logsTab.noLogsFound")}
             </p>
           ) : (
             // Below md each entry renders as two lines (meta line, then the

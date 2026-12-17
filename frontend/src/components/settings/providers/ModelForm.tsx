@@ -3,6 +3,7 @@ import type { Credential } from "@/types";
 import { getErrorMessage } from "@/lib/errors";
 import { allowedKindsFor, type AttachedModel, type ModelKind } from "./types";
 
+import { useTranslation } from "react-i18next";
 export interface ModelFormProps {
   cred: Credential;
   /** When present, the form is in edit mode: kind is locked, fields
@@ -23,6 +24,8 @@ export default function ModelForm({
   onSubmit,
   onCancel,
 }: ModelFormProps) {
+  const { t } = useTranslation();
+
   const kinds = allowedKindsFor(cred.type);
   const isEdit = !!initial;
   const [kind, setKind] = useState<ModelKind>(
@@ -43,7 +46,7 @@ export default function ModelForm({
   const submit = async () => {
     setErr(null);
     if (needsModelField && !model.trim()) {
-      setErr("Model name is required");
+      setErr(t("modelForm.modelNameIsRequired"));
       return;
     }
     setSaving(true);
@@ -55,7 +58,7 @@ export default function ModelForm({
         timeout,
       );
     } catch (e: any) {
-      setErr(getErrorMessage(e, "Failed to save model"));
+      setErr(getErrorMessage(e, t("modelForm.failedToSaveModel")));
     } finally {
       setSaving(false);
     }
@@ -79,7 +82,9 @@ export default function ModelForm({
             className="rounded-md border bg-background px-2 py-1 text-sm"
           >
             {kinds.includes("llm") && <option value="llm">LLM</option>}
-            {kinds.includes("vision") && <option value="vision">Vision</option>}
+            {kinds.includes("vision") && (
+              <option value="vision">{t("modelForm.vision")}</option>
+            )}
             {kinds.includes("ocr") && <option value="ocr">OCR</option>}
           </select>
         )}
@@ -87,7 +92,7 @@ export default function ModelForm({
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Display name (optional)"
+          placeholder={t("modelForm.displayNameOptional")}
           className="flex-1 min-w-[140px] rounded-md border bg-background px-2 py-1 text-sm"
         />
         {needsModelField && (
@@ -114,7 +119,7 @@ export default function ModelForm({
           onChange={(e) =>
             setTimeout(Math.max(10, parseInt(e.target.value, 10) || 10))
           }
-          title="Timeout (s)"
+          title={t("modelForm.timeoutS")}
           className="w-20 rounded-md border bg-background px-2 py-1 text-sm"
         />
         <button
@@ -124,22 +129,20 @@ export default function ModelForm({
         >
           {saving
             ? isEdit
-              ? "Saving..."
-              : "Adding..."
+              ? t("labResultsEditor.saving")
+              : t("modelForm.adding")
             : isEdit
-              ? "Save"
-              : "Add"}
+              ? t("common.save")
+              : t("normalizationRow.add")}
         </button>
         <button
           onClick={onCancel}
           className="rounded-md border px-3 py-1 text-xs hover:bg-accent"
         >
-          Cancel
+          {t("common.cancel")}
         </button>
       </div>
-      {err && (
-        <div className="text-xs text-destructive">{err}</div>
-      )}
+      {err && <div className="text-xs text-destructive">{err}</div>}
     </div>
   );
 }

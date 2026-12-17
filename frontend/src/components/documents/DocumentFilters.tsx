@@ -15,6 +15,8 @@ import { useDoctors, useFacilities, useSpecialties } from "@/hooks/data";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 import { COLUMNS, DOC_TYPES, type ColumnKey } from "./columns";
 
+import { useTranslation } from "react-i18next";
+import { tx } from "@/i18n/useT";
 export interface DocumentFiltersValue {
   search: string;
   typeFilter: string[];
@@ -35,13 +37,48 @@ export interface DocumentFiltersProps extends DocumentFiltersValue {
 }
 
 const STATUS_OPTIONS = [
-  { value: "__blank__", label: "(blank)" },
-  { value: "done", label: "Done" },
-  { value: "processing", label: "Processing" },
-  { value: "pending", label: "Pending" },
-  { value: "needs_review", label: "Needs Review" },
-  { value: "failed", label: "Failed" },
-  { value: "cancelled", label: "Cancelled" },
+  {
+    value: "__blank__",
+    get label() {
+      return tx("common.blank");
+    },
+  },
+  {
+    value: "done",
+    get label() {
+      return tx("imagingPage.done");
+    },
+  },
+  {
+    value: "processing",
+    get label() {
+      return tx("documentQueueStatus.processing");
+    },
+  },
+  {
+    value: "pending",
+    get label() {
+      return tx("dashboardPage.pending");
+    },
+  },
+  {
+    value: "needs_review",
+    get label() {
+      return tx("dashboardPage.needsReview");
+    },
+  },
+  {
+    value: "failed",
+    get label() {
+      return tx("dashboardPage.failed");
+    },
+  },
+  {
+    value: "cancelled",
+    get label() {
+      return tx("documentStageTimeline.cancelled");
+    },
+  },
 ];
 
 interface ChipSpec {
@@ -51,13 +88,14 @@ interface ChipSpec {
 }
 
 function FilterChip({ chip }: { chip: ChipSpec }) {
+  const { t } = useTranslation();
   return (
     <span className="inline-flex max-w-full items-center gap-1 rounded-full border bg-secondary px-2.5 py-1 text-xs">
       <span className="truncate">{chip.label}</span>
       <button
         type="button"
         onClick={chip.onRemove}
-        aria-label={`Remove filter: ${chip.label}`}
+        aria-label={t("documentFilters.removeFilter", { label: chip.label })}
         className="rounded-full p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground coarse:p-1"
       >
         <X className="h-3 w-3" />
@@ -90,6 +128,8 @@ export default function DocumentFilters({
   onVisibleColsChange,
   onUploadClick,
 }: DocumentFiltersProps) {
+  const { t } = useTranslation();
+
   const { data: specialtiesData } = useSpecialties();
   const { data: doctorsData } = useDoctors();
   const { data: facilitiesData } = useFacilities();
@@ -151,7 +191,7 @@ export default function DocumentFilters({
     );
     group(
       "specialty",
-      "Specialty",
+      t("metadataEditor.specialty"),
       specialtyFilter,
       (v) => {
         if (v === "__blank__") return "(blank)";
@@ -187,14 +227,14 @@ export default function DocumentFilters({
     if (dateFrom) {
       out.push({
         key: "date_from",
-        label: `From ${dateFrom}`,
+        label: t("documentFilters.from", { dateFrom }),
         onRemove: () => onChange({ dateFrom: "" }),
       });
     }
     if (dateTo) {
       out.push({
         key: "date_to",
-        label: `To ${dateTo}`,
+        label: t("documentFilters.to2", { dateTo }),
         onRemove: () => onChange({ dateTo: "" }),
       });
     }
@@ -218,12 +258,12 @@ export default function DocumentFilters({
   const renderFilterSelects = () => (
     <>
       <MultiSelect
-        label="Type"
+        label={t("common.type")}
         options={[
-          { value: "__blank__", label: "(blank)" },
-          ...DOC_TYPES.map((t) => ({
-            value: t,
-            label: t.replace(/_/g, " "),
+          { value: "__blank__", label: t("common.blank") },
+          ...DOC_TYPES.map((tt) => ({
+            value: tt,
+            label: t(`docType.${tt}`),
           })),
         ]}
         selected={typeFilter}
@@ -231,7 +271,7 @@ export default function DocumentFilters({
       />
 
       <MultiSelect
-        label="Status"
+        label={t("common.status")}
         options={STATUS_OPTIONS}
         selected={statusFilter}
         onChange={(v: string[]) => onChange({ statusFilter: v })}
@@ -239,9 +279,9 @@ export default function DocumentFilters({
       />
 
       <MultiSelect
-        label="Specialty"
+        label={t("documentFilters.specialty")}
         options={[
-          { value: "__blank__", label: "(blank)" },
+          { value: "__blank__", label: t("common.blank") },
           ...specialties.map((s: any) => ({
             value: s.canonical_code || s.canonical_display,
             label: s.canonical_display || s.canonical_code,
@@ -252,9 +292,9 @@ export default function DocumentFilters({
       />
 
       <MultiSelect
-        label="Doctor"
+        label={t("documentFilters.doctor")}
         options={[
-          { value: "__blank__", label: "(blank)" },
+          { value: "__blank__", label: t("common.blank") },
           ...doctors.map((d: any) => ({
             value: String(d.id),
             label: d.canonical_display || d.name,
@@ -265,9 +305,9 @@ export default function DocumentFilters({
       />
 
       <MultiSelect
-        label="Facility"
+        label={t("documentFilters.facility")}
         options={[
-          { value: "__blank__", label: "(blank)" },
+          { value: "__blank__", label: t("common.blank") },
           ...facilities.map((f: any) => ({
             value: String(f.id),
             label: f.canonical_display || f.name,
@@ -284,7 +324,7 @@ export default function DocumentFilters({
       <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         type="text"
-        placeholder="Search documents..."
+        placeholder={t("documentFilters.searchDocuments")}
         value={search}
         onChange={(e) => onChange({ search: e.target.value })}
         className="pl-9"
@@ -305,7 +345,7 @@ export default function DocumentFilters({
             className="shrink-0 gap-1.5"
           >
             <SlidersHorizontal className="h-4 w-4" aria-hidden />
-            Filters
+            {t("imagingPage.filters")}
             {chips.length > 0 && (
               <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
                 {chips.length}
@@ -325,20 +365,24 @@ export default function DocumentFilters({
       <Sheet
         open={filtersOpen}
         onOpenChange={setFiltersOpen}
-        title="Filters"
+        title={t("documentFilters.filters")}
         footer={
           <>
             <Button variant="secondary" onClick={onClearAll}>
-              Clear all
+              {t("documentFilters.clearAll")}
             </Button>
-            <Button onClick={() => setFiltersOpen(false)}>Done</Button>
+            <Button onClick={() => setFiltersOpen(false)}>
+              {t("documentFilters.done")}
+            </Button>
           </>
         }
       >
         <div className="flex flex-col items-start gap-3">
           {renderFilterSelects()}
           <label className="flex w-full flex-col gap-1 text-sm">
-            <span className="text-muted-foreground">Date from</span>
+            <span className="text-muted-foreground">
+              {t("documentFilters.dateFrom")}
+            </span>
             <Input
               type="date"
               value={dateFrom}
@@ -346,7 +390,9 @@ export default function DocumentFilters({
             />
           </label>
           <label className="flex w-full flex-col gap-1 text-sm">
-            <span className="text-muted-foreground">Date to</span>
+            <span className="text-muted-foreground">
+              {t("documentFilters.dateTo")}
+            </span>
             <Input
               type="date"
               value={dateTo}
@@ -366,16 +412,16 @@ export default function DocumentFilters({
           <button
             onClick={() => setColsOpen((o) => !o)}
             className="flex items-center gap-1.5 rounded-md border bg-background px-3 py-2 text-sm hover:bg-accent"
-            title="Show/hide columns"
+            title={t("documentFilters.showHideColumns")}
           >
             <Columns3 className="h-4 w-4" />
-            Columns
+            {t("documentFilters.columns")}
             <ChevronDown className="h-3 w-3" />
           </button>
           {colsOpen && (
             <div className="absolute right-0 top-full mt-1 z-dropdown w-52 rounded-lg border bg-popover shadow-overlay p-2">
               <div className="px-2 py-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-                Visible columns
+                {t("documentFilters.visibleColumns")}
               </div>
               {COLUMNS.map((c) => (
                 <label
@@ -408,7 +454,7 @@ export default function DocumentFilters({
                   }
                   className="w-full rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
                 >
-                  Reset to defaults
+                  {t("documentFilters.resetToDefaults")}
                 </button>
               </div>
             </div>
@@ -417,13 +463,15 @@ export default function DocumentFilters({
 
         <Button variant="primary" size="md" onClick={onUploadClick}>
           <Upload className="h-4 w-4" aria-hidden />
-          Upload
+          {t("documentFilters.upload")}
         </Button>
       </div>
 
       <div className="hidden md:flex flex-wrap gap-3 items-center">
         <label className="flex items-center gap-2 text-sm">
-          <span className="text-muted-foreground">Date from:</span>
+          <span className="text-muted-foreground">
+            {t("documentFilters.dateFrom2")}
+          </span>
           <Input
             type="date"
             value={dateFrom}
@@ -432,7 +480,9 @@ export default function DocumentFilters({
           />
         </label>
         <label className="flex items-center gap-2 text-sm">
-          <span className="text-muted-foreground">to:</span>
+          <span className="text-muted-foreground">
+            {t("documentFilters.to")}
+          </span>
           <Input
             type="date"
             value={dateTo}
@@ -445,7 +495,7 @@ export default function DocumentFilters({
             onClick={onClearAll}
             className="flex items-center gap-1.5 rounded-md border px-3 py-2 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
           >
-            <X className="h-3 w-3" /> Clear all filters
+            <X className="h-3 w-3" /> {t("documentFilters.clearAllFilters")}
           </button>
         )}
       </div>

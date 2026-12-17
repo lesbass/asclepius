@@ -7,6 +7,7 @@ import { useCollapseState } from "./useCollapseState";
 import { ActionButton, IconButton } from "./inlineEditPrimitives";
 import { AiOrb } from "@/components/ui/AiOrb";
 
+import { useT } from "@/i18n/useT";
 export function EditableSummary({
   value,
   docId,
@@ -16,6 +17,8 @@ export function EditableSummary({
   docId: number;
   onSave: (updated?: any) => void;
 }) {
+  const t = useT();
+
   const { toast } = useToast();
   const [editing, setEditing] = useState(false);
   const [val, setVal] = useState(value || "");
@@ -35,7 +38,7 @@ export function EditableSummary({
       setEditing(false);
       onSave(res.data);
     } catch {
-      toast({ title: "Failed to save", variant: "error" });
+      toast({ title: t("labResultsEditor.failedToSave"), variant: "error" });
     }
     setSaving(false);
   };
@@ -48,7 +51,7 @@ export function EditableSummary({
       setVal("");
       onSave(res.data);
     } catch {
-      toast({ title: "Failed to delete", variant: "error" });
+      toast({ title: t("labResultsEditor.failedToDelete"), variant: "error" });
     }
     setSaving(false);
   };
@@ -60,7 +63,9 @@ export function EditableSummary({
         onClick={() => setOpen(!open)}
         className="flex w-full items-center justify-between gap-2 px-4 py-3 hover:bg-primary/10 transition-colors"
       >
-        <h3 className="text-sm font-medium text-primary">Summary</h3>
+        <h3 className="text-sm font-medium text-primary">
+          {t("editableDocumentFields.summary")}
+        </h3>
         <ChevronDown
           className={`h-4 w-4 text-primary/60 transition-transform ${
             open ? "" : "-rotate-90"
@@ -85,16 +90,16 @@ export function EditableSummary({
                   disabled={saving}
                   variant="primary"
                 >
-                  {saving ? "Saving..." : "Save"}
+                  {saving ? t("labResultsEditor.saving") : t("common.save")}
                 </ActionButton>
                 {value && (
                   <ActionButton
                     onClick={handleDelete}
                     disabled={saving}
                     variant="danger"
-                    title="Delete the saved summary"
+                    title={t("editableDocumentFields.deleteTheSavedSummary")}
                   >
-                    Delete
+                    {t("common.delete")}
                   </ActionButton>
                 )}
                 <ActionButton
@@ -103,7 +108,7 @@ export function EditableSummary({
                     setVal(value || "");
                   }}
                 >
-                  Close
+                  {t("common.close")}
                 </ActionButton>
               </div>
             </>
@@ -115,12 +120,12 @@ export function EditableSummary({
               <p className="text-sm">
                 {value || (
                   <span className="text-muted-foreground italic">
-                    No summary - click to add
+                    {t("editableDocumentFields.noSummaryClickToAdd")}
                   </span>
                 )}
               </p>
               <p className="mt-1 text-[10px] text-primary/50 opacity-100 md:opacity-0 md:group-hover:opacity-100">
-                click to edit
+                {t("common.clickToEdit")}
               </p>
             </div>
           )}
@@ -141,6 +146,8 @@ export function EditableFilename({
   docId: number;
   onSave: (updated?: any) => void;
 }) {
+  const t = useT();
+
   const { toast } = useToast();
   const [editing, setEditing] = useState(false);
   const [val, setVal] = useState(value || "");
@@ -165,7 +172,7 @@ export function EditableFilename({
       onSave(res.data);
     } catch (e: any) {
       toast({
-        title: "Rename failed",
+        title: t("editableDocumentFields.renameFailed"),
         description: getErrorMessage(e),
         variant: "error",
       });
@@ -184,7 +191,7 @@ export function EditableFilename({
       }
     } catch (e: any) {
       toast({
-        title: "Failed to generate filename",
+        title: t("editableDocumentFields.failedToGenerateFilename"),
         description: getErrorMessage(e),
         variant: "error",
       });
@@ -210,10 +217,10 @@ export function EditableFilename({
           disabled={saving}
         />
         <ActionButton onClick={handleSave} disabled={saving} variant="primary">
-          {saving ? "..." : "Save"}
+          {saving ? "..." : t("common.save")}
         </ActionButton>
         <IconButton
-          label="Close"
+          label={t("common.close")}
           onClick={() => {
             setEditing(false);
             setVal(value);
@@ -237,8 +244,8 @@ export function EditableFilename({
         <button
           onClick={() => setEditing(true)}
           className="inline-flex items-center justify-center rounded p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground coarse:min-h-11 coarse:min-w-11"
-          title="Edit filename"
-          aria-label="Edit filename"
+          title={t("editableDocumentFields.editFilename")}
+          aria-label={t("editableDocumentFields.editFilename")}
         >
           <Pencil className="h-4 w-4" />
         </button>
@@ -246,11 +253,16 @@ export function EditableFilename({
           onClick={handleGenerate}
           disabled={generating}
           className="inline-flex items-center justify-center rounded p-1.5 text-muted-foreground hover:bg-accent hover:text-primary disabled:opacity-50 coarse:min-h-11 coarse:min-w-11"
-          title="Generate filename from document data"
-          aria-label="Generate filename from document data"
+          title={t("editableDocumentFields.generateFilenameFromDocumentData")}
+          aria-label={t(
+            "editableDocumentFields.generateFilenameFromDocumentData",
+          )}
         >
           {generating ? (
-            <AiOrb state="composing" aria-label="Generating filename" />
+            <AiOrb
+              state="composing"
+              aria-label={t("editableDocumentFields.generatingFilename")}
+            />
           ) : (
             <RefreshCw className="h-4 w-4" />
           )}

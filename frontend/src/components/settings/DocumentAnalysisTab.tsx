@@ -4,11 +4,32 @@ import PriorityTab from "./PriorityTab";
 import PromptsTab from "./PromptsTab";
 import NormalizationTab from "./NormalizationTab";
 
+import { tx } from "@/i18n/useT";
 const SUB_TABS = [
-  { key: "providers", label: "Providers" },
-  { key: "priority", label: "Priority" },
-  { key: "prompts", label: "Prompts" },
-  { key: "normalization", label: "Normalization" },
+  {
+    key: "providers",
+    get label() {
+      return tx("priorityTab.providers");
+    },
+  },
+  {
+    key: "priority",
+    get label() {
+      return tx("priorityTab.priority");
+    },
+  },
+  {
+    key: "prompts",
+    get label() {
+      return tx("documentAnalysisTab.prompts");
+    },
+  },
+  {
+    key: "normalization",
+    get label() {
+      return tx("documentAnalysisTab.normalization");
+    },
+  },
 ] as const;
 
 type SubTab = (typeof SUB_TABS)[number]["key"];

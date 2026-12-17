@@ -15,6 +15,7 @@ import PdfViewer, { type NormalizedBbox } from "@/components/PdfViewer";
 import { useToast } from "@/contexts/ToastContext";
 import { isHiddenVaultPath } from "@/lib/vaultHidden";
 
+import { useTranslation } from "react-i18next";
 export interface DocumentViewerProps {
   id: number | string;
   filePath: string | null | undefined;
@@ -51,6 +52,8 @@ export default function DocumentViewer({
   onSelectionConfirm,
   onSelectionCancel,
 }: DocumentViewerProps) {
+  const { t } = useTranslation();
+
   const fp = (filePath || "").toLowerCase();
   const fn = (originalFilename || "").toLowerCase();
   const { toast } = useToast();
@@ -79,8 +82,10 @@ export default function DocumentViewer({
       if (list.length === 1) {
         await api.post(`/documents/${id}/relink`, { vault_path: list[0] });
         toast({
-          title: "Relinked automatically",
-          description: `Found a matching file at ${list[0]}`,
+          title: t("documentViewer.relinkedAutomatically"),
+          description: t("documentViewer.foundAMatchingFileAt", {
+            v0: list[0],
+          }),
           variant: "success",
         });
         setFileMissing(false);
@@ -118,11 +123,11 @@ export default function DocumentViewer({
     setBusy(true);
     try {
       await api.post(`/documents/${id}/relink`, { vault_path: vaultPath });
-      toast({ title: "Relinked", variant: "success" });
+      toast({ title: t("documentViewer.relinked"), variant: "success" });
       onReloaded?.();
     } catch (e: any) {
       toast({
-        title: "Relink failed",
+        title: t("documentViewer.relinkFailed"),
         description: getErrorMessage(e),
         variant: "error",
       });
@@ -143,7 +148,7 @@ export default function DocumentViewer({
         // the SAME hidden-folder rules the FileBrowser uses, so the two
         // pages always show the same set of paths to choose from.
         try {
-          const t = await api.get("/vault/tree");
+          const tt = await api.get("/vault/tree");
           const flat: string[] = [];
           const walk = (n: any) => {
             if (!n) return;
@@ -151,7 +156,7 @@ export default function DocumentViewer({
             if (n.type === "file" && n.path) flat.push(n.path);
             (n.children || []).forEach(walk);
           };
-          walk(t.data);
+          walk(tt.data);
           setPickerResults(flat);
         } catch {
           setPickerResults([]);
@@ -180,11 +185,11 @@ export default function DocumentViewer({
       await api.post(`/documents/${id}/replace-file`, form, {
         headers: { "Content-Type": "multipart/form-data" },
       });
-      toast({ title: "File replaced", variant: "success" });
+      toast({ title: t("documentViewer.fileReplaced"), variant: "success" });
       onReloaded?.();
     } catch (e: any) {
       toast({
-        title: "Upload failed",
+        title: t("fileUpload.uploadFailed"),
         description: getErrorMessage(e),
         variant: "error",
       });
@@ -198,21 +203,18 @@ export default function DocumentViewer({
       <div className="rounded-lg border p-6 space-y-3">
         <div className="text-center text-muted-foreground space-y-1">
           <FileX2 className="h-12 w-12 mx-auto mb-2 text-warning" />
-          <p className="text-foreground font-medium">File not available</p>
+          <p className="text-foreground font-medium">
+            {t("documentViewer.fileNotAvailable")}
+          </p>
           <p className="text-sm">
-            The document record exists but the file is missing on disk
-            {filePath ? (
-              <>
-                {" "}
-                at <code className="text-xs">{filePath}</code>
-              </>
-            ) : (
-              ""
-            )}
-            .
+            {filePath
+              ? t("documentViewer.fileMissingAt", { path: filePath })
+              : t("documentViewer.fileMissing")}
           </p>
           {scanning && (
-            <p className="text-xs">Scanning the vault for a matching file...</p>
+            <p className="text-xs">
+              {t("documentViewer.scanningTheVaultForA")}
+            </p>
           )}
         </div>
 
@@ -220,7 +222,7 @@ export default function DocumentViewer({
         {candidates !== null && candidates.length > 0 && (
           <div className="space-y-1">
             <p className="text-xs font-medium text-muted-foreground">
-              Possible matches found in the vault — click to relink:
+              {t("documentViewer.possibleMatchesFoundInThe")}
             </p>
             <div className="max-h-40 overflow-y-auto rounded-md border divide-y">
               {candidates.map((c) => (
@@ -248,8 +250,8 @@ export default function DocumentViewer({
               to={`/imaging/${imagingStudyId}`}
               className="flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground hover:bg-primary/90"
             >
-              <ImageIcon className="h-4 w-4" /> Open in Imaging view to attach a
-              report
+              <ImageIcon className="h-4 w-4" />{" "}
+              {t("documentViewer.openInImagingViewTo")}
             </Link>
           ) : (
             <>
@@ -258,14 +260,16 @@ export default function DocumentViewer({
                 disabled={busy}
                 className="flex items-center gap-1 rounded-md border px-3 py-1.5 text-sm hover:bg-accent disabled:opacity-50"
               >
-                <Search className="h-4 w-4" /> Pick file from vault
+                <Search className="h-4 w-4" />{" "}
+                {t("documentViewer.pickFileFromVault")}
               </button>
               <button
                 onClick={() => fileInputRef.current?.click()}
                 disabled={busy}
                 className="flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
               >
-                <Upload className="h-4 w-4" /> Upload replacement
+                <Upload className="h-4 w-4" />{" "}
+                {t("documentViewer.uploadReplacement")}
               </button>
               <input
                 ref={fileInputRef}
@@ -294,7 +298,7 @@ export default function DocumentViewer({
                   type="text"
                   value={pickerSearch}
                   onChange={(e) => setPickerSearch(e.target.value)}
-                  placeholder="Filter files..."
+                  placeholder={t("documentViewer.filterFiles")}
                   className="w-full rounded-md border bg-background pl-7 pr-2 py-1.5 text-xs"
                 />
               </div>
@@ -306,7 +310,9 @@ export default function DocumentViewer({
               </button>
             </div>
             {filteredPicker.length === 0 ? (
-              <p className="text-xs text-muted-foreground">No files match.</p>
+              <p className="text-xs text-muted-foreground">
+                {t("documentViewer.noFilesMatch")}
+              </p>
             ) : (
               <div className="max-h-60 overflow-y-auto divide-y rounded-md border">
                 {filteredPicker.slice(0, 200).map((p) => (
@@ -361,17 +367,15 @@ export default function DocumentViewer({
       <div className="rounded-lg border p-8 text-center text-muted-foreground space-y-2">
         <ImageIcon className="h-12 w-12 mx-auto mb-2 text-primary" />
         <p className="text-foreground font-medium">
-          This document is the report for an imaging study
+          {t("documentViewer.thisDocumentIsTheReport")}
         </p>
-        <p className="text-sm">
-          Open the Imaging view to scroll through the DICOM frames, attach a PDF
-          report, or change contrast on MRI series.
-        </p>
+        <p className="text-sm">{t("documentViewer.openTheImagingViewTo")}</p>
         <Link
           to={`/imaging/${imagingStudyId}`}
           className="inline-flex items-center gap-1 mt-2 rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground hover:bg-primary/90"
         >
-          <ImageIcon className="h-4 w-4" /> Open in Imaging view
+          <ImageIcon className="h-4 w-4" />{" "}
+          {t("documentViewer.openInImagingView")}
         </Link>
       </div>
     );
@@ -379,14 +383,14 @@ export default function DocumentViewer({
   return (
     <div className="rounded-lg border p-8 text-center text-muted-foreground">
       <FileText className="h-12 w-12 mx-auto mb-2" />
-      <p>Preview not available for this file type</p>
+      <p>{t("documentViewer.previewNotAvailableForThis")}</p>
       <a
         href={`/api/documents/${id}/file`}
         target="_blank"
         rel="noreferrer"
         className="inline-flex items-center gap-1 mt-2 text-sm text-primary hover:underline"
       >
-        <Download className="h-4 w-4" /> Download file
+        <Download className="h-4 w-4" /> {t("documentViewer.downloadFile")}
       </a>
     </div>
   );

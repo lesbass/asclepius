@@ -1,10 +1,18 @@
+import { getFormatLocale } from "@/lib/locale";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "@/api/client";
 import { usePatient } from "@/contexts/PatientContext";
 import { Loader2 } from "lucide-react";
-import { getBestDate, formatDate, formatDocType } from "@/lib/utils";
+import {
+  formatDate,
+  formatDocType,
+  formatEventType,
+  getBestDate,
+} from "@/lib/utils";
 
+import { useTranslation } from "react-i18next";
+import { tx } from "@/i18n/useT";
 interface TimelineDoc {
   id: number;
   doc_type: string;
@@ -27,65 +35,83 @@ const TYPE_COLORS: Record<
     bg: "bg-primary/10",
     text: "text-primary",
     dot: "bg-primary",
-    label: "Specialist Report",
+    get label() {
+      return tx("timelinePage.specialistReport");
+    },
   },
   discharge: {
     bg: "bg-primary/10",
     text: "text-primary",
     dot: "bg-primary",
-    label: "Discharge",
+    get label() {
+      return tx("timelinePage.discharge");
+    },
   },
   surgical_report: {
     bg: "bg-primary/10",
     text: "text-primary",
     dot: "bg-primary",
-    label: "Surgical Report",
+    get label() {
+      return tx("timelinePage.surgicalReport");
+    },
   },
   lab_test: {
     bg: "bg-info/10",
     text: "text-info",
     dot: "bg-info",
-    label: "Lab Test",
+    get label() {
+      return tx("timelinePage.labTest");
+    },
   },
   invoice: {
     bg: "bg-success/10",
     text: "text-success",
     dot: "bg-success",
-    label: "Invoice",
+    get label() {
+      return tx("timelinePage.invoice");
+    },
   },
   imaging_report: {
     bg: "bg-cat-violet/10",
     text: "text-cat-violet",
     dot: "bg-cat-violet",
-    label: "Imaging",
+    get label() {
+      return tx("nav.imaging");
+    },
   },
   prescription: {
     bg: "bg-warning/10",
     text: "text-warning",
     dot: "bg-warning",
-    label: "Prescription",
+    get label() {
+      return tx("timelinePage.prescription");
+    },
   },
   vaccination: {
     bg: "bg-cat-teal/10",
     text: "text-cat-teal",
     dot: "bg-cat-teal",
-    label: "Vaccination",
+    get label() {
+      return tx("timelinePage.vaccination");
+    },
   },
   medical_certificate: {
     bg: "bg-warning/10",
     text: "text-warning",
     dot: "bg-warning",
-    label: "Medical Certificate",
+    get label() {
+      return tx("timelinePage.medicalCertificate");
+    },
   },
 };
 
-function getStyle(t: string) {
+function getStyle(tt: string) {
   return (
-    TYPE_COLORS[t] || {
+    TYPE_COLORS[tt] || {
       bg: "bg-muted",
       text: "text-muted-foreground",
       dot: "bg-muted-foreground",
-      label: formatDocType(t) || "Other",
+      label: formatDocType(tt) || "Other",
     }
   );
 }
@@ -95,6 +121,8 @@ function getYear(s: string | null): string {
 }
 
 export default function TimelinePage() {
+  const { t } = useTranslation();
+
   const { selectedPatient } = usePatient();
   const navigate = useNavigate();
   const [documents, setDocuments] = useState<TimelineDoc[]>([]);
@@ -252,8 +280,8 @@ export default function TimelinePage() {
     <div ref={mainRef}>
       {documents.length === 0 ? (
         <p className="text-muted-foreground">
-          No documents found.
-          {selectedPatient && ' Try selecting "All patients" in the sidebar.'}
+          {t("timelinePage.noDocumentsFound")}
+          {selectedPatient && ` ${t("timelinePage.trySelectingAllPatients")}`}
         </p>
       ) : (
         <div className="flex gap-4">
@@ -289,12 +317,14 @@ export default function TimelinePage() {
                   .reverse()
                   .map((m) => {
                     const dt = new Date(m + "-01");
-                    return dt.toLocaleDateString("en-GB", {
+                    return dt.toLocaleDateString(getFormatLocale() ?? "en-GB", {
                       month: "short",
                       year: "numeric",
                     });
                   });
-                const tooltip = `${year} — ${count} doc${count !== 1 ? "s" : ""}${monthLabels.length > 0 ? "\n" + monthLabels.join(", ") : ""}`;
+                const tooltip =
+                  t("timelinePage.doc", { year, count }) +
+                  (monthLabels.length > 0 ? "\n" + monthLabels.join(", ") : "");
                 return (
                   <button
                     key={year}
@@ -350,8 +380,9 @@ export default function TimelinePage() {
                   </div>
                   <span className="ml-2 text-lg font-bold">{year}</span>
                   <span className="ml-2 text-xs text-muted-foreground">
-                    ({grouped[year].length} document
-                    {grouped[year].length !== 1 ? "s" : ""})
+                    {t("timelinePage.document", {
+                      count: grouped[year].length,
+                    })}
                   </span>
                 </div>
 
@@ -397,7 +428,7 @@ export default function TimelinePage() {
                             {doc.event_title}
                             {doc.event_type && (
                               <span className="opacity-60 text-[10px] font-normal">
-                                {doc.event_type.replace(/_/g, " ")}
+                                {formatEventType(doc.event_type)}
                               </span>
                             )}
                           </div>
@@ -451,7 +482,7 @@ export default function TimelinePage() {
             onClick={scrollToDate}
             className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 whitespace-nowrap coarse:min-h-11"
           >
-            Go to date
+            {t("timelinePage.goToDate")}
           </button>
         </div>
       )}

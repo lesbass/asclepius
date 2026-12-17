@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { usePolling } from "@/lib/polling";
 import PickerShell, { PickerOption } from "@/components/ui/PickerShell";
 
+import { useTranslation } from "react-i18next";
 export interface PatientSelectorProps {
   /**
    * block: full-width bordered button (desktop sidebar footer)
@@ -23,6 +24,8 @@ export interface PatientSelectorProps {
 export default function PatientSelector({
   variant = "block",
 }: PatientSelectorProps) {
+  const { t } = useTranslation();
+
   const { selectedPatient, setSelectedPatient } = usePatient();
   const { data, reload } = usePatients();
   const patients: Patient[] = Array.isArray(data) ? data : [];
@@ -58,7 +61,7 @@ export default function PatientSelector({
         aria-label={
           selectedPatient
             ? `Patient: ${selectedPatient.display_name}`
-            : "All patients"
+            : t("patientSelector.allPatients")
         }
         className="flex h-9 max-w-[40vw] items-center gap-1.5 rounded-full border bg-background px-3 text-sm transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:h-10"
       >
@@ -73,7 +76,7 @@ export default function PatientSelector({
           <>
             <UsersIcon className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
             <span className="hidden min-w-0 truncate text-muted-foreground min-[360px]:inline">
-              All
+              {t("common.all")}
             </span>
           </>
         )}
@@ -94,7 +97,7 @@ export default function PatientSelector({
           <>
             <UsersIcon className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1 truncate text-left text-muted-foreground">
-              All patients
+              {t("patientSelector.allPatients")}
             </span>
           </>
         )}
@@ -106,7 +109,7 @@ export default function PatientSelector({
     <PickerShell
       open={open}
       onOpenChange={handleOpenChange}
-      title="Select patient"
+      title={t("patientSelector.selectPatient")}
       search={query}
       onSearchChange={setQuery}
       searchPlaceholder="Search patients…"
@@ -115,13 +118,13 @@ export default function PatientSelector({
     >
       <PickerOption selected={!selectedPatient} onClick={() => pick(null)}>
         <UsersIcon className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground" />
-        <span className="flex-1">All patients</span>
+        <span className="flex-1">{t("patientSelector.allPatients")}</span>
         {!selectedPatient && <Check className="h-3.5 w-3.5 text-primary" />}
       </PickerOption>
 
       {filtered.length === 0 && query && (
         <div className="px-3 py-2 text-xs italic text-muted-foreground">
-          No patients match "{query}"
+          {t("patientSelector.noPatientsMatch", { query })}
         </div>
       )}
 

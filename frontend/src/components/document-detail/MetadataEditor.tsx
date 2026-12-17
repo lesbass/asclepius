@@ -1,3 +1,4 @@
+import { formatStatus } from "@/lib/utils";
 import { useState } from "react";
 import api from "@/api/client";
 import { getErrorMessage } from "@/lib/errors";
@@ -11,6 +12,7 @@ import {
   TechnicalDetails,
 } from "@/components/document-detail/DocumentDetailHelpers";
 
+import { useTranslation } from "react-i18next";
 export interface MetadataEditorProps {
   doc: any;
   onSave: (updated?: any) => void;
@@ -27,7 +29,7 @@ const DOC_TYPE_OPTIONS = [
   "medical_certificate",
   "imaging_report",
   "other",
-];
+] as const;
 
 /**
  * Document Info card on the Document Detail page: status / error block,
@@ -41,6 +43,8 @@ const DOC_TYPE_OPTIONS = [
  * ``imaging_dicom`` because that pipeline does not produce them.
  */
 export default function MetadataEditor({ doc, onSave }: MetadataEditorProps) {
+  const { t } = useTranslation();
+
   const { toast } = useToast();
   const [markingReviewed, setMarkingReviewed] = useState(false);
   // Both ``imaging_dicom`` and ``imaging_report`` are imaging documents —
@@ -57,13 +61,13 @@ export default function MetadataEditor({ doc, onSave }: MetadataEditorProps) {
       // and the red banner disappears without a page refresh.
       onSave({ status: "done", error_message: null });
       toast({
-        title: "Marked as reviewed",
-        description: "Status set to done, review banner cleared.",
+        title: t("metadataEditor.markedAsReviewed"),
+        description: t("metadataEditor.statusSetToDoneReview"),
         variant: "success",
       });
     } catch (e: any) {
       toast({
-        title: "Failed to mark as reviewed",
+        title: t("metadataEditor.failedToMarkAsReviewed"),
         description: getErrorMessage(e),
         variant: "error",
       });
@@ -73,16 +77,20 @@ export default function MetadataEditor({ doc, onSave }: MetadataEditorProps) {
   };
 
   return (
-    <Section title="Document Info" sectionId="document-info">
-      <InfoRow label="Status" value={doc.status} />
+    <Section title={t("metadataEditor.documentInfo")} sectionId="document-info">
+      <InfoRow label={t("common.status")} value={formatStatus(doc.status)} />
       {(doc.status === "failed" || doc.status === "needs_review") &&
         doc.error_message && (
           <div className="rounded-md bg-destructive-soft border border-destructive/25 p-3 space-y-2">
             <p className="text-xs font-semibold text-destructive">
-              {doc.status === "failed" ? "Processing Error" : "Review Required"}
+              {doc.status === "failed"
+                ? t("metadataEditor.processingError")
+                : t("metadataEditor.reviewRequired")}
               {doc.retry_count > 0 && (
                 <span className="font-normal ml-2 text-destructive/80">
-                  ({doc.retry_count} retries)
+                  {t("metadataEditor.retries", {
+                    retry_count: doc.retry_count,
+                  })}
                 </span>
               )}
             </p>
@@ -96,30 +104,31 @@ export default function MetadataEditor({ doc, onSave }: MetadataEditorProps) {
                 className="rounded-md border border-destructive/40 bg-card px-2.5 py-1 text-xs font-medium text-destructive hover:bg-destructive/10 disabled:opacity-50"
                 title={
                   doc.status === "failed"
-                    ? "Dismiss the error banner — fix anything left, mark the document as reviewed."
-                    : "Confirm you've reviewed the document and the data is correct. Status flips to 'done' and the banner clears."
+                    ? t("metadataEditor.dismissTheErrorBannerFix")
+                    : t("metadataEditor.confirmYouVeReviewedThe")
                 }
               >
                 {markingReviewed
-                  ? "Marking…"
+                  ? t("metadataEditor.marking")
                   : doc.status === "failed"
-                    ? "Dismiss & mark done"
-                    : "Mark as reviewed"}
+                    ? t("metadataEditor.dismissMarkDone")
+                    : t("metadataEditor.markAsReviewed")}
               </button>
             </div>
           </div>
         )}
       <EditableSearchableSelect
-        label="Type"
+        label={t("common.type")}
         value={doc.doc_type}
         field="doc_type"
         docId={doc.id}
         onSave={onSave}
-        options={DOC_TYPE_OPTIONS}
-        placeholder="Search type..."
+        options={[...DOC_TYPE_OPTIONS]}
+        formatLabel={(v) => t(`docType.${v}` as never)}
+        placeholder={t("metadataEditor.searchType")}
       />
       <EditableField
-        label="Event Date"
+        label={t("metadataEditor.eventDate")}
         value={doc.event_date}
         field="event_date"
         type="date"
@@ -128,7 +137,7 @@ export default function MetadataEditor({ doc, onSave }: MetadataEditorProps) {
       />
       {!isImaging && (
         <EditableField
-          label="Issued Date"
+          label={t("metadataEditor.issuedDate")}
           value={doc.issued_date}
           field="issued_date"
           type="date"
@@ -137,7 +146,7 @@ export default function MetadataEditor({ doc, onSave }: MetadataEditorProps) {
         />
       )}
       <EditableCombobox
-        label="Doctor"
+        label={t("metadataEditor.doctor")}
         value={doc.doctor_name}
         field="doctor_name"
         docId={doc.id}
@@ -146,7 +155,7 @@ export default function MetadataEditor({ doc, onSave }: MetadataEditorProps) {
         currentEntityId={doc.doctor_id}
       />
       <EditableCombobox
-        label="Facility"
+        label={t("metadataEditor.facility")}
         value={doc.facility_name}
         field="facility_name"
         docId={doc.id}
@@ -156,7 +165,7 @@ export default function MetadataEditor({ doc, onSave }: MetadataEditorProps) {
       />
       {!isImaging && (
         <EditableCombobox
-          label="Specialty"
+          label={t("metadataEditor.specialty")}
           value={doc.specialty_display || doc.specialty_original}
           field="specialty_original"
           docId={doc.id}

@@ -9,6 +9,7 @@ import {
 } from "@/components/imaging/columns";
 import { ChevronDown, ChevronUp, RotateCcw } from "lucide-react";
 
+import { useTranslation } from "react-i18next";
 /** Settings tab: per-user visibility + ordering for the table-style list
  * views (Documents, Imaging). Lab Results uses a grouped/expandable layout
  * rather than fixed columns and is excluded for now.
@@ -16,18 +17,21 @@ import { ChevronDown, ChevronUp, RotateCcw } from "lucide-react";
  * Persisted to ``user_view_prefs`` via /api/settings/view-prefs/{view_key}
  * so the choice follows the user across devices. */
 export default function ViewColumnsTab() {
+  const { t } = useTranslation();
+
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-base font-semibold mb-1">Table columns</h2>
+        <h2 className="text-base font-semibold mb-1">
+          {t("viewColumnsTab.tableColumns")}
+        </h2>
         <p className="text-sm text-muted-foreground">
-          Pick which columns appear in each list view, and reorder them. Saves
-          automatically.
+          {t("viewColumnsTab.pickWhichColumnsAppearIn")}
         </p>
       </div>
 
       <ViewSection
-        title="Documents"
+        title={t("viewColumnsTab.documents")}
         viewKey="documents"
         defs={DOC_COLUMNS.map((c) => ({
           key: c.key as string,
@@ -37,7 +41,7 @@ export default function ViewColumnsTab() {
       />
 
       <ViewSection
-        title="Imaging"
+        title={t("viewColumnsTab.imaging")}
         viewKey="imaging"
         defs={IMAGING_COLUMNS.map((c) => ({
           key: c.key as string,
@@ -47,8 +51,7 @@ export default function ViewColumnsTab() {
       />
 
       <div className="rounded-md border bg-muted/30 p-3 text-xs text-muted-foreground">
-        Lab tests view uses a grouped layout (not a flat column list) and isn't
-        configurable from here yet. It's tracked for the next release.
+        {t("viewColumnsTab.labTestsViewUsesA")}
       </div>
     </div>
   );
@@ -65,6 +68,8 @@ function ViewSection({
   defs: { key: string; label: string }[];
   defaults: { visible: string[]; order: string[] };
 }) {
+  const { t } = useTranslation();
+
   const prefs = useColumnPrefs(viewKey, defaults);
 
   // Render columns in the user's order, then any leftover (not yet ordered)
@@ -101,7 +106,9 @@ function ViewSection({
     return (
       <div className="rounded-lg border p-4">
         <h3 className="font-medium">{title}</h3>
-        <p className="text-xs text-muted-foreground mt-2">Loading...</p>
+        <p className="text-xs text-muted-foreground mt-2">
+          {t("common.loading")}
+        </p>
       </div>
     );
   }
@@ -113,9 +120,9 @@ function ViewSection({
         <button
           onClick={reset}
           className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1 coarse:min-h-11"
-          title="Reset to defaults"
+          title={t("viewColumnsTab.resetToDefaults")}
         >
-          <RotateCcw className="h-3 w-3" /> Reset
+          <RotateCcw className="h-3 w-3" /> {t("viewColumnsTab.reset")}
         </button>
       </div>
       <ul className="divide-y rounded-md border">
@@ -139,18 +146,18 @@ function ViewSection({
               <button
                 onClick={() => move(k, "up")}
                 disabled={i === 0}
-                aria-label="Move up"
+                aria-label={t("viewColumnsTab.moveUp")}
                 className="flex items-center justify-center rounded p-1 hover:bg-accent disabled:opacity-30 coarse:min-h-11 coarse:min-w-11"
-                title="Move up"
+                title={t("viewColumnsTab.moveUp")}
               >
                 <ChevronUp className="h-3.5 w-3.5" />
               </button>
               <button
                 onClick={() => move(k, "down")}
                 disabled={i === ordered.length - 1}
-                aria-label="Move down"
+                aria-label={t("viewColumnsTab.moveDown")}
                 className="flex items-center justify-center rounded p-1 hover:bg-accent disabled:opacity-30 coarse:min-h-11 coarse:min-w-11"
-                title="Move down"
+                title={t("viewColumnsTab.moveDown")}
               >
                 <ChevronDown className="h-3.5 w-3.5" />
               </button>

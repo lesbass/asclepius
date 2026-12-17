@@ -2,6 +2,7 @@ import { Activity, Loader2, RefreshCw, Trash2 } from "lucide-react";
 import type { SessionsResponse } from "./types";
 import { formatLocal } from "./format";
 
+import { useTranslation } from "react-i18next";
 export default function SessionsPanel({
   loading,
   data,
@@ -15,37 +16,38 @@ export default function SessionsPanel({
   onRevokeSession: (rowid: number) => void;
   onDropQueue: (rowid: number) => void;
 }) {
+  const { t } = useTranslation();
+
   const active = data?.active || [];
   const queued = data?.queued || [];
   const empty = !loading && active.length === 0 && queued.length === 0;
   return (
     <div>
       <div className="flex items-center gap-2 text-xs font-semibold uppercase text-muted-foreground mb-2">
-        <Activity className="h-3 w-3" /> Sessions
+        <Activity className="h-3 w-3" /> {t("sessionsPanel.sessions")}
         <button
           onClick={onRefresh}
           className="rounded p-0.5 hover:bg-accent"
-          title="Refresh sessions"
-          aria-label="Refresh sessions"
+          title={t("sessionsPanel.refreshSessions")}
+          aria-label={t("sessionsPanel.refreshSessions")}
         >
           <RefreshCw className="h-3 w-3" />
         </button>
       </div>
       {loading ? (
         <div className="text-xs text-muted-foreground inline-flex items-center gap-1.5">
-          <Loader2 className="h-3 w-3 animate-spin" /> Loading...
+          <Loader2 className="h-3 w-3 animate-spin" /> {t("common.loading")}
         </div>
       ) : empty ? (
         <div className="text-xs text-muted-foreground italic">
-          No active session and no waiters.
+          {t("sessionsPanel.noActiveSessionAndNo")}
         </div>
       ) : (
         <div className="space-y-3">
           {active.length > 0 && (
             <SessionsTable
-              title="Active"
-              caption="At most one slot per share. Idle sessions are still
-                       listed but the queue treats them as free."
+              title={t("sessionsPanel.active")}
+              caption={t("sessionsPanel.atMostOneSlotPer")}
               rows={active}
               actionLabel="Kill"
               actionTitle="Force-terminate this session"
@@ -53,11 +55,11 @@ export default function SessionsPanel({
               renderStatus={(r) =>
                 r.is_idle ? (
                   <span className="rounded bg-warning-soft px-1.5 py-0.5 text-warning">
-                    idle
+                    {t("sessionsPanel.idle")}
                   </span>
                 ) : (
                   <span className="rounded bg-success-soft px-1.5 py-0.5 text-success">
-                    live
+                    {t("sessionsPanel.live")}
                   </span>
                 )
               }
@@ -65,9 +67,8 @@ export default function SessionsPanel({
           )}
           {queued.length > 0 && (
             <SessionsTable
-              title={`Queued (${queued.length})`}
-              caption="Waiters are first-come, first-served once the active
-                       session ends."
+              title={t("sessionsPanel.queued", { count: queued.length })}
+              caption={t("sessionsPanel.waitersAreFirstComeFirst")}
               rows={queued}
               actionLabel="Drop"
               actionTitle="Drop this queued waiter"
@@ -107,6 +108,8 @@ function SessionsTable<T extends SessionTableRow>({
   onAction: (rowid: number) => void;
   renderStatus?: (r: T) => React.ReactNode;
 }) {
+  const { t } = useTranslation();
+
   const actionButton = (rowid: number) => (
     <button
       onClick={() => onAction(rowid)}
@@ -121,7 +124,7 @@ function SessionsTable<T extends SessionTableRow>({
       renderStatus(r)
     ) : (
       <span className="rounded bg-info-soft px-1.5 py-0.5 text-info">
-        waiting
+        {t("sessionsPanel.waiting")}
       </span>
     );
   return (
@@ -134,12 +137,18 @@ function SessionsTable<T extends SessionTableRow>({
       <table className="hidden w-full text-xs md:table">
         <thead className="bg-muted/20 text-muted-foreground">
           <tr>
-            <th className="text-left px-2 py-1 w-20">Status</th>
-            <th className="text-left px-2 py-1">Started</th>
-            <th className="text-left px-2 py-1">Last seen</th>
-            <th className="text-left px-2 py-1">Expires</th>
+            <th className="text-left px-2 py-1 w-20">{t("common.status")}</th>
+            <th className="text-left px-2 py-1">
+              {t("sessionsPanel.started")}
+            </th>
+            <th className="text-left px-2 py-1">
+              {t("sessionsPanel.lastSeen")}
+            </th>
+            <th className="text-left px-2 py-1">{t("common.expires")}</th>
             <th className="text-left px-2 py-1">IP</th>
-            <th className="text-left px-2 py-1">User-Agent</th>
+            <th className="text-left px-2 py-1">
+              {t("sessionsPanel.userAgent")}
+            </th>
             <th className="text-right px-2 py-1 w-20"></th>
           </tr>
         </thead>
@@ -180,9 +189,17 @@ function SessionsTable<T extends SessionTableRow>({
               <span className="ml-auto">{actionButton(r.rowid)}</span>
             </div>
             <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-muted-foreground">
-              <span>started {formatLocal(r.created_at)}</span>
-              <span>seen {r.last_seen_at ? formatLocal(r.last_seen_at) : "—"}</span>
-              <span>expires {formatLocal(r.expires_at)}</span>
+              <span>
+                {t("sessionsPanel.started2", { v0: formatLocal(r.created_at) })}
+              </span>
+              <span>
+                {t("sessionsPanel.seen", {
+                  v0: r.last_seen_at ? formatLocal(r.last_seen_at) : "—",
+                })}
+              </span>
+              <span>
+                {t("sessionsTab.expires", { v0: formatLocal(r.expires_at) })}
+              </span>
             </div>
             {r.user_agent && (
               <div className="truncate text-muted-foreground">

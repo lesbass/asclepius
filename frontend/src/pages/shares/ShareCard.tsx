@@ -25,6 +25,7 @@ import OtpCell from "./OtpCell";
 import SessionsPanel from "./SessionsPanel";
 import AuditPanel from "./AuditPanel";
 
+import { useTranslation } from "react-i18next";
 /** Mirrors StatusBadge's table colors: emerald→success, amber→warning,
  *  muted→neutral. */
 const STATUS_VARIANT: Record<ShareStatus, BadgeVariant> = {
@@ -83,6 +84,8 @@ export default function ShareCard({
   auditLoading,
   auditEvents,
 }: ShareCardProps) {
+  const { t } = useTranslation();
+
   const isRevoked = status === "revoked";
   const isExpired = status === "expired";
 
@@ -115,11 +118,17 @@ export default function ShareCard({
           />
         </div>
         <div className="mt-1.5 space-y-0.5 text-xs text-muted-foreground">
-          <div>expires {formatLocal(s.expires_at)}</div>
           <div>
-            {s.document_count} doc{s.document_count === 1 ? "" : "s"} ·{" "}
-            {s.access_count} access{s.access_count === 1 ? "" : "es"} · last{" "}
-            {s.last_accessed_at ? formatLocal(s.last_accessed_at) : "never"}
+            {t("sessionsTab.expires", { v0: formatLocal(s.expires_at) })}
+          </div>
+          <div>
+            {t("shareCard.docCount", { count: s.document_count })} ·{" "}
+            {t("shareCard.accessCount", { count: s.access_count })} ·{" "}
+            {t("shareCard.last", {
+              when: s.last_accessed_at
+                ? formatLocal(s.last_accessed_at)
+                : t("shareCard.never"),
+            })}
           </div>
         </div>
       </button>
@@ -137,7 +146,7 @@ export default function ShareCard({
             // The OTP plaintext is never persisted for email shares — the
             // admin cannot read it back, so there is no Show button.
             <span className="min-w-0 text-xs italic text-muted-foreground">
-              Code emailed to{" "}
+              {t("shareCard.codeEmailedTo")}{" "}
               <span className="font-mono not-italic">
                 {s.recipient_contact}
               </span>
@@ -155,21 +164,22 @@ export default function ShareCard({
         <div className="ml-auto">
           <Menu>
             <MenuTrigger asChild>
-              <IconButton label="Share actions" size="sm">
+              <IconButton label={t("shareCard.shareActions")} size="sm">
                 <MoreVertical className="h-4 w-4" />
               </IconButton>
             </MenuTrigger>
             <MenuContent align="end">
               {!isRevoked && (
                 <MenuItem destructive onSelect={onRevoke}>
-                  <Trash2 className="h-4 w-4" aria-hidden /> Revoke
+                  <Trash2 className="h-4 w-4" aria-hidden />{" "}
+                  {t("common.revoke")}
                 </MenuItem>
               )}
               {/* Permanent delete — removes the row and all its history.
                   Offered for every status so old and legacy shares can be
                   cleaned out. */}
               <MenuItem destructive onSelect={onDelete}>
-                <Trash2 className="h-4 w-4" aria-hidden /> Delete
+                <Trash2 className="h-4 w-4" aria-hidden /> {t("common.delete")}
               </MenuItem>
             </MenuContent>
           </Menu>
@@ -201,6 +211,8 @@ function CopyLinkAction({
   token: string;
   shareUrl: string | null;
 }) {
+  const { t } = useTranslation();
+
   const [copied, setCopied] = useState(false);
   const onCopy = async () => {
     try {
@@ -218,7 +230,7 @@ function CopyLinkAction({
       ) : (
         <LinkIcon className="h-3.5 w-3.5" aria-hidden />
       )}
-      {copied ? "Copied" : "Copy link"}
+      {copied ? t("copyCodeButton.copied") : t("shareCard.copyLink")}
     </Button>
   );
 }

@@ -22,6 +22,7 @@ import IconButton from "@/components/ui/IconButton";
 import Sheet from "@/components/ui/Sheet";
 import Button from "@/components/ui/Button";
 
+import { useTranslation } from "react-i18next";
 interface DicomViewerProps {
   studyId: number;
   seriesId: number;
@@ -73,6 +74,8 @@ export default function DicomViewer({
   seriesId,
   modality,
 }: DicomViewerProps) {
+  const { t } = useTranslation();
+
   const viewportRef = useRef<HTMLDivElement>(null);
   const [currentFrame, setCurrentFrame] = useState(0);
   const [totalFrames, setTotalFrames] = useState(0);
@@ -92,7 +95,11 @@ export default function DicomViewer({
   } | null>(null);
 
   // One-finger gesture accumulators (refs — no re-render per move).
-  const scrubRef = useRef<{ startFrame: number; accumDy: number; ppf: number } | null>(null);
+  const scrubRef = useRef<{
+    startFrame: number;
+    accumDy: number;
+    ppf: number;
+  } | null>(null);
   const scrubFrameRaf = useRef(0);
   const windowDragRef = useRef<{
     baseWc: number;
@@ -139,7 +146,7 @@ export default function DicomViewer({
         setLoading(false);
       })
       .catch(() => {
-        setError("Failed to load series frames");
+        setError(t("dicomViewer.failedToLoadSeriesFrames"));
         setLoading(false);
       });
   }, [studyId, seriesId]);
@@ -425,7 +432,7 @@ export default function DicomViewer({
   if (loading) {
     return (
       <div className="flex h-full min-h-[280px] items-center justify-center text-muted-foreground">
-        Loading DICOM series...
+        {t("dicomViewer.loadingDicomSeries")}
       </div>
     );
   }
@@ -441,7 +448,7 @@ export default function DicomViewer({
   if (totalFrames === 0) {
     return (
       <div className="flex h-full min-h-[280px] items-center justify-center text-muted-foreground">
-        No frames found in this series
+        {t("dicomViewer.noFramesFoundInThis")}
       </div>
     );
   }
@@ -459,7 +466,7 @@ export default function DicomViewer({
   const viewControls = (
     <>
       <IconButton
-        label="Zoom out"
+        label={t("dicomViewer.zoomOut")}
         size="md"
         onClick={() => setZoom((z) => Math.max(ZOOM_MIN, z / ZOOM_STEP))}
       >
@@ -469,17 +476,21 @@ export default function DicomViewer({
         {Math.round(zoom * 100)}%
       </span>
       <IconButton
-        label="Zoom in"
+        label={t("dicomViewer.zoomIn")}
         size="md"
         onClick={() => setZoom((z) => Math.min(ZOOM_MAX, z * ZOOM_STEP))}
       >
         <ZoomIn className="h-4 w-4" />
       </IconButton>
-      <IconButton label="Reset view (zoom + pan)" size="md" onClick={resetView}>
+      <IconButton
+        label={t("dicomViewer.resetViewZoomPan")}
+        size="md"
+        onClick={resetView}
+      >
         <Maximize className="h-4 w-4" />
       </IconButton>
       <IconButton
-        label="Go to first frame"
+        label={t("dicomViewer.goToFirstFrame")}
         size="md"
         onClick={() => setCurrentFrame(0)}
       >
@@ -493,7 +504,7 @@ export default function DicomViewer({
       <Sun className="h-3.5 w-3.5 flex-shrink-0 text-muted-foreground" />
       <div className="flex min-w-[240px] flex-1 items-center gap-2">
         <span className="w-12 flex-shrink-0 text-muted-foreground">
-          Center
+          {t("dicomViewer.center")}
         </span>
         <input
           type="number"
@@ -511,16 +522,18 @@ export default function DicomViewer({
           value={Math.round(effectiveWc)}
           onChange={(e) => setWc(Number(e.target.value))}
           className={cn("flex-1 accent-primary", coarse && "slider-touch")}
-          aria-label="Window center"
+          aria-label={t("dicomViewer.windowCenter")}
         />
         {wc == null && (
           <span className="flex-shrink-0 text-[10px] text-muted-foreground">
-            auto
+            {t("dicomViewer.auto")}
           </span>
         )}
       </div>
       <div className="flex min-w-[240px] flex-1 items-center gap-2">
-        <span className="w-12 flex-shrink-0 text-muted-foreground">Width</span>
+        <span className="w-12 flex-shrink-0 text-muted-foreground">
+          {t("dicomViewer.width")}
+        </span>
         <input
           type="number"
           step={1}
@@ -538,11 +551,11 @@ export default function DicomViewer({
           value={Math.round(effectiveWw)}
           onChange={(e) => setWw(Math.max(1, Number(e.target.value)))}
           className={cn("flex-1 accent-primary", coarse && "slider-touch")}
-          aria-label="Window width"
+          aria-label={t("dicomViewer.windowWidth")}
         />
         {ww == null && (
           <span className="flex-shrink-0 text-[10px] text-muted-foreground">
-            auto
+            {t("dicomViewer.auto")}
           </span>
         )}
       </div>
@@ -556,16 +569,16 @@ export default function DicomViewer({
               ? "border-primary bg-primary/10 text-primary"
               : "hover:bg-accent",
           )}
-          title="Windowing drag: one-finger drag adjusts width (horizontal) and center (vertical)"
+          title={t("dicomViewer.windowingDragOneFingerDrag")}
         >
-          Drag mode
+          {t("dicomViewer.dragMode")}
         </button>
         <button
           onClick={resetContrast}
           className="flex-shrink-0 rounded border px-2 py-0.5 hover:bg-accent coarse:min-h-9"
-          title="Reset to file defaults"
+          title={t("dicomViewer.resetToFileDefaults")}
         >
-          Reset
+          {t("dicomViewer.reset")}
         </button>
       </div>
     </div>
@@ -577,7 +590,7 @@ export default function DicomViewer({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-surface px-2 py-1">
         <div className="flex items-center gap-0.5">
           <IconButton
-            label="Previous frame"
+            label={t("dicomViewer.previousFrame")}
             size="md"
             onClick={() => setCurrentFrame((f) => Math.max(0, f - 1))}
             disabled={currentFrame <= 0}
@@ -589,7 +602,7 @@ export default function DicomViewer({
             {currentFrame + 1} / {totalFrames}
           </span>
           <IconButton
-            label="Next frame"
+            label={t("dicomViewer.nextFrame")}
             size="md"
             onClick={() =>
               setCurrentFrame((f) => Math.min(totalFrames - 1, f + 1))
@@ -605,7 +618,7 @@ export default function DicomViewer({
             {viewControls}
           </div>
           <IconButton
-            label="Invert colours"
+            label={t("dicomViewer.invertColours")}
             size="md"
             onClick={() => setInvert((v) => !v)}
             aria-pressed={invert}
@@ -614,20 +627,24 @@ export default function DicomViewer({
             <Contrast className="h-4 w-4" />
           </IconButton>
           <IconButton
-            label="Viewer tools"
+            label={t("dicomViewer.viewerTools")}
             size="md"
             onClick={() => setToolsOpen(true)}
             className="md:hidden"
           >
             <SlidersHorizontal className="h-4 w-4" />
           </IconButton>
-          <IconButton label="View DICOM metadata" size="md" onClick={openMetadata}>
+          <IconButton
+            label={t("dicomViewer.viewDicomMetadata")}
+            size="md"
+            onClick={openMetadata}
+          >
             <Info className="h-4 w-4" />
           </IconButton>
         </div>
         <span className="hidden text-[10px] text-muted-foreground lg:block">
-          <Move className="inline h-3 w-3" /> shift-drag · Ctrl+wheel zoom ·
-          arrows scroll
+          <Move className="inline h-3 w-3" />{" "}
+          {t("dicomViewer.shiftDragCtrlWheelZoom")}
         </span>
       </div>
 
@@ -651,7 +668,7 @@ export default function DicomViewer({
       >
         <img
           src={displayUrl ?? frameUrl}
-          alt={`Frame ${currentFrame + 1}`}
+          alt={t("dicomViewer.frameN", { n: currentFrame + 1 })}
           draggable={false}
           className="pointer-events-none max-h-full max-w-full object-contain"
           style={{
@@ -683,7 +700,7 @@ export default function DicomViewer({
               "block w-full accent-primary",
               coarse && "slider-touch",
             )}
-            aria-label="Frame"
+            aria-label={t("dicomViewer.frame")}
           />
         </div>
       )}
@@ -693,13 +710,13 @@ export default function DicomViewer({
       <Sheet
         open={toolsOpen}
         onOpenChange={setToolsOpen}
-        title="Viewer tools"
+        title={t("dicomViewer.viewerTools")}
       >
         <div className="space-y-4">
           <div className="flex items-center justify-center gap-1">
             {viewControls}
             <IconButton
-              label="Invert colours"
+              label={t("dicomViewer.invertColours")}
               size="md"
               onClick={() => setInvert((v) => !v)}
               aria-pressed={invert}
@@ -710,10 +727,8 @@ export default function DicomViewer({
           </div>
           {contrastControls}
           <p className="text-xs text-muted-foreground">
-            Drag up/down to move through frames · pinch to zoom · two-finger
-            drag to pan · double-tap to reset
-            {isMR &&
-              " · with Drag mode on, drag adjusts contrast (horizontal) and brightness (vertical)"}
+            {t("dicomViewer.dragUpDownToMove")}
+            {isMR && ` · ${t("dicomViewer.dragModeAdjusts")}`}
           </p>
         </div>
       </Sheet>
@@ -723,8 +738,11 @@ export default function DicomViewer({
       <Sheet
         open={metaOpen}
         onOpenChange={setMetaOpen}
-        title="DICOM metadata"
-        description={`Frame ${currentFrame + 1} / ${totalFrames}`}
+        title={t("dicomViewer.dicomMetadata")}
+        description={t("dicomViewer.frameNOfTotal", {
+          n: currentFrame + 1,
+          total: totalFrames,
+        })}
         contentClassName="sm:max-w-[min(800px,90vw)]"
       >
         <div className="sticky top-0 -mx-1 bg-card px-1 pb-2">
@@ -732,22 +750,22 @@ export default function DicomViewer({
             type="text"
             value={metaQuery}
             onChange={(e) => setMetaQuery(e.target.value)}
-            placeholder="Filter by tag, keyword or value..."
+            placeholder={t("dicomViewer.filterByTagKeywordOr")}
             className="h-9 w-full rounded border bg-background px-2 text-base sm:text-sm coarse:h-11"
             autoFocus={!coarse}
           />
         </div>
         {metaLoading ? (
           <div className="px-1 py-6 text-sm text-muted-foreground">
-            Loading metadata...
+            {t("dicomViewer.loadingMetadata")}
           </div>
         ) : !metaItems || metaItems.length === 0 ? (
           <div className="px-1 py-6 text-sm text-muted-foreground">
-            No metadata available.
+            {t("dicomViewer.noMetadataAvailable")}
           </div>
         ) : filteredMetaItems.length === 0 ? (
           <div className="px-1 py-6 text-sm text-muted-foreground">
-            No tags match the filter.
+            {t("dicomViewer.noTagsMatchTheFilter")}
           </div>
         ) : (
           <>
@@ -756,13 +774,15 @@ export default function DicomViewer({
               <thead className="sticky top-9 border-b bg-surface">
                 <tr>
                   <th className="w-20 px-3 py-1.5 text-left font-medium">
-                    Tag
+                    {t("dicomViewer.tag")}
                   </th>
-                  <th className="w-12 px-3 py-1.5 text-left font-medium">
-                    VR
+                  <th className="w-12 px-3 py-1.5 text-left font-medium">VR</th>
+                  <th className="px-3 py-1.5 text-left font-medium">
+                    {t("common.name")}
                   </th>
-                  <th className="px-3 py-1.5 text-left font-medium">Name</th>
-                  <th className="px-3 py-1.5 text-left font-medium">Value</th>
+                  <th className="px-3 py-1.5 text-left font-medium">
+                    {t("common.value")}
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y">
@@ -778,7 +798,7 @@ export default function DicomViewer({
                     <td className="break-all px-3 py-1">
                       {it.value === null || it.value === undefined ? (
                         <span className="italic text-muted-foreground">
-                          none
+                          {t("dicomViewer.none")}
                         </span>
                       ) : (
                         String(it.value)
@@ -798,7 +818,7 @@ export default function DicomViewer({
                   <div className="text-sm">{it.name}</div>
                   <div className="break-all text-xs text-muted-foreground">
                     {it.value === null || it.value === undefined ? (
-                      <span className="italic">none</span>
+                      <span className="italic">{t("dicomViewer.none")}</span>
                     ) : (
                       String(it.value)
                     )}
@@ -816,7 +836,7 @@ export default function DicomViewer({
               className="w-full"
               onClick={() => setMetaOpen(false)}
             >
-              Close
+              {t("common.close")}
             </Button>
           </div>
         )}

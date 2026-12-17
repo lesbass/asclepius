@@ -1,4 +1,5 @@
 import { defineConfig, mergeConfig, type Plugin } from "vite";
+import { fileURLToPath } from "node:url";
 import baseConfig from "./vite.config";
 
 /**
@@ -22,6 +23,18 @@ export default mergeConfig(
   baseConfig,
   defineConfig({
     plugins: [renameShareHtml],
+    resolve: {
+      // Shared components call ``useT``; here it is English-only, so the
+      // share bundle does not ship i18next.
+      alias: [
+        {
+          find: /^@\/i18n\/useT$/,
+          replacement: fileURLToPath(
+            new URL("./src/i18n/useT.share.ts", import.meta.url),
+          ),
+        },
+      ],
+    },
     build: {
       outDir: "dist-share",
       emptyOutDir: true,

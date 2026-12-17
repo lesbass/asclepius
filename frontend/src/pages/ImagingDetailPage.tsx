@@ -13,17 +13,27 @@ import { useToast } from "@/contexts/ToastContext";
 import { useConfirm } from "@/contexts/ConfirmContext";
 import type { Document, DocumentLink } from "@/types";
 
+import { useTranslation } from "react-i18next";
+import { tx } from "@/i18n/useT";
 const MODALITY_LABELS: Record<string, string> = {
   CT: "CT scan",
   MR: "MRI",
-  US: "Ultrasound",
+  get US() {
+    return tx("imagingStudiesSection.ultrasound");
+  },
   XR: "X-ray",
   CR: "X-ray (computed)",
   DX: "X-ray (digital)",
-  MG: "Mammography",
+  get MG() {
+    return tx("imagingStudiesSection.mammography");
+  },
   PT: "PET",
-  NM: "Nuclear medicine",
-  RF: "Fluoroscopy",
+  get NM() {
+    return tx("imagingStudiesSection.nuclearMedicine");
+  },
+  get RF() {
+    return tx("imagingStudiesSection.fluoroscopy");
+  },
   OT: "Other",
 };
 function modalityLabel(code: string | null | undefined): string {
@@ -59,6 +69,8 @@ function niceCase(s: string | null | undefined): string {
  * identical from either entry point.
  */
 export default function ImagingDetailPage() {
+  const { t } = useTranslation();
+
   const { studyId } = useParams();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -86,7 +98,10 @@ export default function ImagingDetailPage() {
         setLinkedDocs(dRes.data.links || []);
       }
     } catch {
-      toast({ title: "Failed to load imaging study", variant: "error" });
+      toast({
+        title: t("imagingDetailPage.failedToLoadImagingStudy"),
+        variant: "error",
+      });
     } finally {
       setLoading(false);
     }
@@ -103,9 +118,8 @@ export default function ImagingDetailPage() {
   const handleDelete = async () => {
     if (!doc?.id) return;
     const ok = await confirm({
-      title: "Delete this imaging study?",
-      description:
-        "All DICOM frames, the report PDF (if any), bundle files and related links will be removed. This cannot be undone.",
+      title: t("imagingDetailPage.deleteThisImagingStudy"),
+      description: t("imagingDetailPage.allDicomFramesTheReport"),
       variant: "destructive",
     });
     if (!ok) return;
@@ -114,15 +128,21 @@ export default function ImagingDetailPage() {
       navigate("/imaging");
     } catch (e: any) {
       toast({
-        title: "Delete failed",
+        title: t("backupTab.deleteFailed"),
         description: getErrorMessage(e),
         variant: "error",
       });
     }
   };
 
-  if (loading) return <div className="text-muted-foreground">Loading...</div>;
-  if (!study) return <div className="text-destructive">Study not found</div>;
+  if (loading)
+    return <div className="text-muted-foreground">{t("common.loading")}</div>;
+  if (!study)
+    return (
+      <div className="text-destructive">
+        {t("imagingDetailPage.studyNotFound")}
+      </div>
+    );
 
   const headlineStudy = doc?.imaging_studies?.[0] || study;
   const reportStatus: "placeholder" | "attached" =
@@ -137,7 +157,8 @@ export default function ImagingDetailPage() {
             onClick={() => navigate("/imaging")}
             className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground mb-1"
           >
-            <ArrowLeft className="h-3 w-3" /> All imaging
+            <ArrowLeft className="h-3 w-3" />{" "}
+            {t("imagingDetailPage.allImaging")}
           </button>
           <p className="text-base font-semibold truncate">
             {modalityLabel(headlineStudy?.modality)}
@@ -146,14 +167,14 @@ export default function ImagingDetailPage() {
               : ""}
           </p>
           <p className="text-xs text-muted-foreground">
-            {/* Date lives on the parent ``documents.event_date`` (single
-                source of truth). Falls back to the study row's
-                aliased ``study_date`` for older payloads. */}
-            {(doc?.event_date || study.study_date) ?? "Unknown date"}
-            {" | "}
-            {study.patient_name || "Unclassified"}
-            {" | "}
-            {study.num_series} series, {study.num_images} images
+            {t("imagingDetailPage.seriesImages", {
+              v0:
+                (doc?.event_date || study.study_date) ??
+                t("imagingDetailPage.unknownDate"),
+              v1: study.patient_name || "Unclassified",
+              num_series: study.num_series,
+              num_images: study.num_images,
+            })}
           </p>
         </div>
         <div className="flex gap-2 flex-shrink-0">
@@ -162,14 +183,15 @@ export default function ImagingDetailPage() {
               to={`/documents/${doc.id}`}
               className="flex items-center gap-1 rounded-md border px-3 py-1.5 text-sm hover:bg-accent"
             >
-              <FileText className="h-4 w-4" /> Document view
+              <FileText className="h-4 w-4" />{" "}
+              {t("imagingDetailPage.documentView")}
             </Link>
           )}
           <button
             onClick={handleDelete}
             className="flex items-center gap-1 rounded-md border border-destructive/40 px-3 py-1.5 text-sm text-destructive hover:bg-destructive/10 coarse:min-h-11"
           >
-            <Trash2 className="h-4 w-4" /> Delete
+            <Trash2 className="h-4 w-4" /> {t("common.delete")}
           </button>
         </div>
       </div>
@@ -208,7 +230,9 @@ export default function ImagingDetailPage() {
                 patientId={doc.patient_id}
                 currentEventId={doc.event_id}
                 onUpdate={(eventId) =>
-                  setDoc((prev) => (prev ? { ...prev, event_id: eventId } : prev))
+                  setDoc((prev) =>
+                    prev ? { ...prev, event_id: eventId } : prev,
+                  )
                 }
               />
               <NotesEditor docId={doc.id} initialNotes={doc.user_notes || ""} />

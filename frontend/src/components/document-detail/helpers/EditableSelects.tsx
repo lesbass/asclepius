@@ -5,6 +5,7 @@ import { useToast } from "@/contexts/ToastContext";
 import { useOnClickOutside } from "@/hooks/useOnClickOutside";
 import { ActionButton, IconButton } from "./inlineEditPrimitives";
 
+import { useT } from "@/i18n/useT";
 export function EditableSelect({
   label,
   value,
@@ -25,6 +26,8 @@ export function EditableSelect({
   /** Override the PATCH endpoint. See EditableField for details. */
   apiPath?: string;
 }) {
+  const t = useT();
+
   const { toast } = useToast();
   const [editing, setEditing] = useState(false);
   const [val, setVal] = useState(value || "");
@@ -40,7 +43,7 @@ export function EditableSelect({
       setVal(newVal);
       onSave(res.data);
     } catch {
-      toast({ title: "Failed to save", variant: "error" });
+      toast({ title: t("labResultsEditor.failedToSave"), variant: "error" });
     }
     setSaving(false);
   };
@@ -58,7 +61,7 @@ export function EditableSelect({
           className="flex-1 h-7 rounded border bg-background px-2 text-sm"
           autoFocus
         >
-          <option value="">— none —</option>
+          <option value="">{t("editableSelects.none")}</option>
           {options.map((opt) => (
             <option key={opt} value={opt}>
               {fmt(opt)}
@@ -70,12 +73,12 @@ export function EditableSelect({
             onClick={() => handleSave("")}
             disabled={saving}
             variant="danger"
-            title="Delete the saved value"
+            title={t("editableSelects.deleteTheSavedValue")}
           >
-            Delete
+            {t("common.delete")}
           </ActionButton>
         )}
-        <IconButton label="Close" onClick={() => setEditing(false)}>
+        <IconButton label={t("common.close")} onClick={() => setEditing(false)}>
           <X className="h-3.5 w-3.5" />
         </IconButton>
       </div>
@@ -96,7 +99,7 @@ export function EditableSelect({
           fmt(value)
         ) : (
           <span className="text-muted-foreground/50 italic group-hover:text-primary text-xs coarse:opacity-70">
-            click to edit
+            {t("common.clickToEdit")}
           </span>
         )}
         <Pencil
@@ -134,6 +137,8 @@ export function EditableSearchableSelect({
   formatLabel?: (v: string) => string;
   placeholder?: string;
 }) {
+  const t = useT();
+
   const { toast } = useToast();
   const [editing, setEditing] = useState(false);
   const [query, setQuery] = useState("");
@@ -160,7 +165,7 @@ export function EditableSearchableSelect({
       setEditing(false);
       setQuery("");
     } catch {
-      toast({ title: "Failed to save", variant: "error" });
+      toast({ title: t("labResultsEditor.failedToSave"), variant: "error" });
     }
     setSaving(false);
   };
@@ -195,7 +200,7 @@ export function EditableSearchableSelect({
                     handleSave(filtered[0]);
                   }
                 }}
-                placeholder={placeholder || "Search..."}
+                placeholder={placeholder || t("editableSelects.search")}
                 className="w-full h-7 rounded border bg-background pl-7 pr-2 text-sm"
                 autoFocus
                 disabled={saving}
@@ -206,13 +211,13 @@ export function EditableSearchableSelect({
                 onClick={() => handleSave(null)}
                 disabled={saving}
                 variant="danger"
-                title="Delete the saved value"
+                title={t("editableSelects.deleteTheSavedValue")}
               >
-                Delete
+                {t("common.delete")}
               </ActionButton>
             )}
             <IconButton
-              label="Close"
+              label={t("common.close")}
               onClick={() => {
                 setEditing(false);
                 setQuery("");
@@ -224,7 +229,7 @@ export function EditableSearchableSelect({
           <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-md border bg-background shadow-lg">
             {filtered.length === 0 && (
               <div className="px-3 py-2 text-xs text-muted-foreground">
-                No match.
+                {t("editableSelects.noMatch")}
               </div>
             )}
             {filtered.map((opt) => {
@@ -261,7 +266,7 @@ export function EditableSearchableSelect({
           fmt(value)
         ) : (
           <span className="text-muted-foreground/50 italic group-hover:text-primary text-xs coarse:opacity-70">
-            click to edit
+            {t("common.clickToEdit")}
           </span>
         )}
         <Pencil

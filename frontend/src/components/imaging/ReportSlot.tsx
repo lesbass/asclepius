@@ -1,3 +1,4 @@
+import { formatDocType } from "@/lib/utils";
 import { useRef, useState } from "react";
 import api from "@/api/client";
 import { getErrorMessage } from "@/lib/errors";
@@ -16,6 +17,7 @@ import { Section } from "@/components/document-detail/DocumentDetailHelpers";
 import { useToast } from "@/contexts/ToastContext";
 import { useConfirm } from "@/contexts/ConfirmContext";
 
+import { useTranslation } from "react-i18next";
 export interface ReportSlotProps {
   /** The imaging study id (from imaging_studies.id). */
   studyId: number;
@@ -43,6 +45,8 @@ export default function ReportSlot({
   documentId,
   onChanged,
 }: ReportSlotProps) {
+  const { t } = useTranslation();
+
   const { toast } = useToast();
   const confirm = useConfirm();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -87,12 +91,18 @@ export default function ReportSlot({
       setPickerSearch("");
       onChanged?.();
       toast({
-        title: pickerMode === "replace" ? "Report replaced" : "Report attached",
+        title:
+          pickerMode === "replace"
+            ? t("reportSlot.reportReplaced")
+            : t("imagingPage.reportAttached"),
         variant: "success",
       });
     } catch (e: any) {
       toast({
-        title: pickerMode === "replace" ? "Replace failed" : "Attach failed",
+        title:
+          pickerMode === "replace"
+            ? t("reportSlot.replaceFailed")
+            : t("reportSlot.attachFailed"),
         description: getErrorMessage(e),
         variant: "error",
       });
@@ -101,20 +111,19 @@ export default function ReportSlot({
 
   const handleDetach = async () => {
     const ok = await confirm({
-      title: "Detach this report?",
-      description:
-        "The PDF document stays in the patient's documents list — only its link to this imaging study is removed. You can re-attach it (or a different one) anytime.",
+      title: t("reportSlot.detachThisReport"),
+      description: t("reportSlot.thePdfDocumentStaysIn"),
       variant: "destructive",
-      confirmText: "Detach",
+      confirmText: t("reportSlot.detach"),
     });
     if (!ok) return;
     try {
       await api.delete(`/imaging/${studyId}/report`);
       onChanged?.();
-      toast({ title: "Report detached", variant: "success" });
+      toast({ title: t("reportSlot.reportDetached"), variant: "success" });
     } catch (e: any) {
       toast({
-        title: "Detach failed",
+        title: t("reportSlot.detachFailed"),
         description: getErrorMessage(e),
         variant: "error",
       });
@@ -124,7 +133,7 @@ export default function ReportSlot({
   const handleUpload = async (file: File) => {
     if (!file) return;
     if (!file.name.toLowerCase().endsWith(".pdf")) {
-      toast({ title: "Reports must be PDF", variant: "error" });
+      toast({ title: t("reportSlot.reportsMustBePdf"), variant: "error" });
       return;
     }
     setUploadBusy(true);
@@ -136,18 +145,16 @@ export default function ReportSlot({
       });
       if (res.data?.duplicate) {
         toast({
-          title: "Already in the system",
+          title: t("reportSlot.alreadyInTheSystem"),
           description:
-            res.data?.message ||
-            "This PDF was already uploaded; it has been linked to this imaging study.",
+            res.data?.message || t("reportSlot.thisPdfWasAlreadyUploaded"),
           variant: "success",
         });
         onChanged?.();
       } else {
         toast({
-          title: "Report queued",
-          description:
-            "The PDF is being processed; it will appear here when extraction finishes.",
+          title: t("reportSlot.reportQueued"),
+          description: t("reportSlot.thePdfIsBeingProcessed"),
           variant: "success",
         });
         // Pipeline runs OCR + LLM; reload after a short delay so the user
@@ -156,7 +163,7 @@ export default function ReportSlot({
       }
     } catch (e: any) {
       toast({
-        title: "Upload failed",
+        title: t("fileUpload.uploadFailed"),
         description: getErrorMessage(e),
         variant: "error",
       });
@@ -167,16 +174,18 @@ export default function ReportSlot({
 
   if (reportStatus === "attached" && documentId) {
     return (
-      <Section title="Radiology report" icon={FileText}>
+      <Section title={t("reportSlot.radiologyReport")} icon={FileText}>
         <div className="flex items-center gap-2 mb-2 flex-wrap">
           <button
             onClick={() => replaceInputRef.current?.click()}
             disabled={uploadBusy}
             className="flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs hover:bg-accent disabled:opacity-50"
-            title="Upload a different PDF and replace the current one"
+            title={t("reportSlot.uploadADifferentPdfAnd")}
           >
             <Upload className="h-3 w-3" />
-            {uploadBusy ? "Uploading..." : "Replace with PDF"}
+            {uploadBusy
+              ? t("fileUpload.uploading2")
+              : t("reportSlot.replaceWithPdf")}
           </button>
           <input
             ref={replaceInputRef}
@@ -192,18 +201,18 @@ export default function ReportSlot({
           <button
             onClick={() => openPicker("replace")}
             className="flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs hover:bg-accent"
-            title="Pick a different existing PDF"
+            title={t("reportSlot.pickADifferentExistingPdf")}
           >
             <Replace className="h-3 w-3" />
-            Pick different PDF
+            {t("reportSlot.pickDifferentPdf")}
           </button>
           <button
             onClick={handleDetach}
             className="flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs hover:bg-destructive/10 hover:text-destructive ml-auto"
-            title="Remove the report from this study (the PDF stays in documents)"
+            title={t("reportSlot.removeTheReportFromThis")}
           >
             <Unlink className="h-3 w-3" />
-            Detach
+            {t("reportSlot.detach")}
           </button>
         </div>
         <div className="rounded-lg border overflow-hidden h-[min(500px,calc(100dvh-8rem))]">
@@ -219,7 +228,7 @@ export default function ReportSlot({
                 onChanged?.();
               } catch (e: any) {
                 toast({
-                  title: "Rotate failed",
+                  title: t("reportSlot.rotateFailed"),
                   description: getErrorMessage(e),
                   variant: "error",
                 });
@@ -238,7 +247,7 @@ export default function ReportSlot({
                   value={pickerSearch}
                   onChange={(e) => setPickerSearch(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && openPicker("replace")}
-                  placeholder="Search PDFs for this patient..."
+                  placeholder={t("reportSlot.searchPdfsForThisPatient")}
                   className="w-full rounded-md border bg-background pl-7 pr-2 py-1.5 text-xs"
                 />
               </div>
@@ -246,7 +255,7 @@ export default function ReportSlot({
                 onClick={() => openPicker("replace")}
                 className="rounded-md bg-primary px-3 py-1.5 text-xs text-primary-foreground"
               >
-                Search
+                {t("common.search")}
               </button>
               <button
                 onClick={() => setShowPicker(false)}
@@ -256,10 +265,12 @@ export default function ReportSlot({
               </button>
             </div>
             {pickerBusy ? (
-              <p className="text-xs text-muted-foreground">Loading...</p>
+              <p className="text-xs text-muted-foreground">
+                {t("common.loading")}
+              </p>
             ) : pickerResults.length === 0 ? (
               <p className="text-xs text-muted-foreground">
-                No PDFs found for this patient
+                {t("reportSlot.noPdfsFoundForThis")}
               </p>
             ) : (
               <div className="max-h-60 overflow-y-auto divide-y rounded-md border">
@@ -277,13 +288,13 @@ export default function ReportSlot({
                           {d.original_filename}
                         </span>
                         <span className="block text-muted-foreground">
-                          {d.doc_type?.replace(/_/g, " ") || "no type"} |{" "}
-                          {d.event_date || "no date"}
+                          {formatDocType(d.doc_type)} |{" "}
+                          {d.event_date || t("linksSection.noDate")}
                           {d.doctor_name && ` | ${d.doctor_name}`}
                         </span>
                       </div>
                       <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-primary text-[10px]">
-                        Use this
+                        {t("reportSlot.useThis")}
                       </span>
                     </button>
                   ))}
@@ -296,14 +307,15 @@ export default function ReportSlot({
   }
 
   return (
-    <Section title="Radiology report" icon={FileX2}>
+    <Section title={t("reportSlot.radiologyReport")} icon={FileX2}>
       <div className="rounded-lg border-2 border-dashed bg-muted/20 p-8 text-center space-y-3">
         <FileX2 className="h-10 w-10 mx-auto text-muted-foreground" />
         <div>
-          <p className="text-sm font-medium">No report attached yet</p>
+          <p className="text-sm font-medium">
+            {t("reportSlot.noReportAttachedYet")}
+          </p>
           <p className="text-xs text-muted-foreground mt-1">
-            Upload the doctor's PDF report or pick one from this patient's
-            existing documents.
+            {t("reportSlot.uploadTheDoctorSPdf")}
           </p>
         </div>
         <div className="flex gap-2 justify-center flex-wrap">
@@ -313,7 +325,9 @@ export default function ReportSlot({
             className="flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-sm text-primary-foreground disabled:opacity-50"
           >
             <Upload className="h-4 w-4" />
-            {uploadBusy ? "Uploading..." : "Upload PDF"}
+            {uploadBusy
+              ? t("fileUpload.uploading2")
+              : t("reportSlot.uploadPdf")}
           </button>
           <input
             ref={fileInputRef}
@@ -331,7 +345,7 @@ export default function ReportSlot({
             className="flex items-center gap-1 rounded-md border px-3 py-1.5 text-sm hover:bg-accent"
           >
             <FileSearch className="h-4 w-4" />
-            Pick existing PDF
+            {t("reportSlot.pickExistingPdf")}
           </button>
         </div>
       </div>
@@ -347,7 +361,7 @@ export default function ReportSlot({
                 value={pickerSearch}
                 onChange={(e) => setPickerSearch(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && openPicker("attach")}
-                placeholder="Search PDFs for this patient..."
+                placeholder={t("reportSlot.searchPdfsForThisPatient")}
                 className="w-full rounded-md border bg-background pl-7 pr-2 py-1.5 text-xs"
               />
             </div>
@@ -355,7 +369,7 @@ export default function ReportSlot({
               onClick={() => openPicker("attach")}
               className="rounded-md bg-primary px-3 py-1.5 text-xs text-primary-foreground"
             >
-              Search
+              {t("common.search")}
             </button>
             <button
               onClick={() => setShowPicker(false)}
@@ -365,10 +379,12 @@ export default function ReportSlot({
             </button>
           </div>
           {pickerBusy ? (
-            <p className="text-xs text-muted-foreground">Loading...</p>
+            <p className="text-xs text-muted-foreground">
+              {t("common.loading")}
+            </p>
           ) : pickerResults.length === 0 ? (
             <p className="text-xs text-muted-foreground">
-              No PDFs found for this patient
+              {t("reportSlot.noPdfsFoundForThis")}
             </p>
           ) : (
             <div className="max-h-60 overflow-y-auto divide-y rounded-md border">
@@ -384,13 +400,13 @@ export default function ReportSlot({
                       {d.original_filename}
                     </span>
                     <span className="block text-muted-foreground">
-                      {d.doc_type?.replace(/_/g, " ") || "no type"} |{" "}
-                      {d.event_date || "no date"}
+                      {formatDocType(d.doc_type)} |{" "}
+                      {d.event_date || t("linksSection.noDate")}
                       {d.doctor_name && ` | ${d.doctor_name}`}
                     </span>
                   </div>
                   <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-primary text-[10px]">
-                    Attach
+                    {t("reportSlot.attach")}
                   </span>
                 </button>
               ))}

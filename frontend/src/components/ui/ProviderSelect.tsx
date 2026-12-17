@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 
+import { useTranslation } from "react-i18next";
 /**
  * A pipeline provider (OCR / LLM / Vision-LLM). The picker only needs the
  * id, an optional display name, and the enabled flag — callers filter to
@@ -37,10 +38,12 @@ export default function ProviderSelect({
   value,
   onChange,
   options,
-  defaultLabel = "Default (highest priority)",
+  defaultLabel,
   className,
   disabled,
 }: ProviderSelectProps) {
+  const { t } = useTranslation();
+
   return (
     <select
       // Inert marker identifying which provider list this picker drives.
@@ -55,7 +58,9 @@ export default function ProviderSelect({
         className,
       )}
     >
-      <option value="">{defaultLabel}</option>
+      <option value="">
+        {defaultLabel ?? t("reprocessOptionsForm.defaultHighestPriority")}
+      </option>
       {options.map((p) => (
         <option key={p.id} value={p.id}>
           {p.name || p.id}

@@ -10,19 +10,29 @@ import {
   EditableSelect,
 } from "@/components/document-detail/DocumentDetailHelpers";
 
+import { useTranslation } from "react-i18next";
+import { tx } from "@/i18n/useT";
 // Same DICOM modality → readable label map used in ImagingPage. Keeping
 // it co-located with the section avoids a dependency on the imaging page.
 const MODALITY_LABELS: Record<string, string> = {
   CT: "CT scan",
   MR: "MRI",
-  US: "Ultrasound",
+  get US() {
+    return tx("imagingStudiesSection.ultrasound");
+  },
   XR: "X-ray",
   CR: "X-ray (computed)",
   DX: "X-ray (digital)",
-  MG: "Mammography",
+  get MG() {
+    return tx("imagingStudiesSection.mammography");
+  },
   PT: "PET",
-  NM: "Nuclear medicine",
-  RF: "Fluoroscopy",
+  get NM() {
+    return tx("imagingStudiesSection.nuclearMedicine");
+  },
+  get RF() {
+    return tx("imagingStudiesSection.fluoroscopy");
+  },
   OT: "Other",
 };
 const modalityLabel = (code: string | null | undefined) =>
@@ -81,6 +91,8 @@ function ImagingStudyBlock({
   study: any;
   onUpdated?: () => void;
 }) {
+  const { t } = useTranslation();
+
   const navigate = useNavigate();
   const series = study.series || [];
   const [activeSeriesId, setActiveSeriesId] = useState<number | null>(
@@ -118,13 +130,17 @@ function ImagingStudyBlock({
   };
 
   return (
-    <Section title="Imaging" icon={ImageIcon} sectionId="imaging-study">
+    <Section
+      title={t("imagingStudiesSection.imaging")}
+      icon={ImageIcon}
+      sectionId="imaging-study"
+    >
       {/* Doctor + Facility + Event Date are NOT shown here — they live
           on the parent documents row (rendered by MetadataEditor) which
           is the single source of truth. The imaging-specific block only
           carries fields that are unique to imaging studies. */}
       <EditableSelect
-        label="Type"
+        label={t("common.type")}
         value={study.modality || ""}
         field="modality"
         docId={study.id}
@@ -134,7 +150,7 @@ function ImagingStudyBlock({
         formatLabel={(code) => `${modalityLabel(code)} (${code})`}
       />
       <EditableField
-        label="Body Part"
+        label={t("imagingStudiesSection.bodyPart")}
         value={study.body_part || ""}
         field="body_part"
         docId={study.id}
@@ -143,7 +159,7 @@ function ImagingStudyBlock({
         formatDisplay={niceCase}
       />
       <EditableField
-        label="Description"
+        label={t("imagingStudiesSection.description")}
         value={study.study_description || ""}
         field="study_description"
         docId={study.id}
@@ -152,7 +168,7 @@ function ImagingStudyBlock({
         formatDisplay={niceCase}
       />
       <EditableField
-        label="Accession"
+        label={t("imagingStudiesSection.accession")}
         value={study.accession_number || ""}
         field="accession_number"
         docId={study.id}
@@ -160,12 +176,15 @@ function ImagingStudyBlock({
         onSave={handleSaved}
       />
       <InfoRow
-        label="Study UID"
-        value={study.study_instance_uid || "Unknown"}
+        label={t("imagingStudiesSection.studyUid")}
+        value={study.study_instance_uid || t("imagingStudiesSection.unknown")}
       />
       <InfoRow
-        label="Series"
-        value={`${study.num_series ?? series.length} | ${study.num_images} images`}
+        label={t("imagingStudiesSection.series")}
+        value={t("imagingStudiesSection.images2", {
+          series: study.num_series ?? series.length,
+          num_images: study.num_images,
+        })}
       />
 
       {series.length > 0 && (
@@ -179,11 +198,16 @@ function ImagingStudyBlock({
               }`}
             >
               <span className="truncate">
-                Series {s.series_number ?? idx + 1}:{" "}
-                {niceCase(s.series_description) || s.modality || "Untitled"}
+                {t("imagingStudiesSection.series2", {
+                  v0: s.series_number ?? idx + 1,
+                  v1:
+                    niceCase(s.series_description) || s.modality || "Untitled",
+                })}
               </span>
               <span className="text-xs text-muted-foreground tabular-nums">
-                {s.num_images} images
+                {t("imagingStudiesSection.images", {
+                  num_images: s.num_images,
+                })}
               </span>
             </button>
           ))}
@@ -206,7 +230,7 @@ function ImagingStudyBlock({
       {linkedDocs.length > 0 && (
         <div>
           <p className="text-xs font-medium text-muted-foreground mt-3 mb-1">
-            Linked documents
+            {t("imagingStudiesSection.linkedDocuments")}
           </p>
           <ul className="space-y-1">
             {linkedDocs.map((d) => (
@@ -228,7 +252,7 @@ function ImagingStudyBlock({
                 </button>
                 {d.link_type === "report" ? (
                   <span className="text-[10px] uppercase tracking-wide rounded-full bg-primary/10 text-primary px-2 py-0.5 flex-shrink-0">
-                    Report
+                    {t("imagingStudiesSection.report")}
                   </span>
                 ) : (
                   <span className="text-xs text-muted-foreground ml-2 flex-shrink-0">
@@ -248,7 +272,9 @@ function ImagingStudyBlock({
         <details className="mt-3">
           <summary className="text-xs font-medium text-muted-foreground flex items-center gap-1.5 cursor-pointer hover:text-foreground select-none">
             <FileImage className="h-3.5 w-3.5" />
-            Bundle files ({bundleFiles.length})
+            {t("imagingStudiesSection.bundleFiles", {
+              count: bundleFiles.length,
+            })}
           </summary>
           <ul className="max-h-40 overflow-y-auto space-y-0.5 text-xs mt-2">
             {bundleFiles.map((f) => (

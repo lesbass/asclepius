@@ -2,6 +2,7 @@ import { ChevronRight } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
+import { useTranslation } from "react-i18next";
 export interface SettingsMenuEntry {
   key: string;
   label: string;
@@ -18,10 +19,12 @@ export default function SettingsMenuList({
 }: {
   entries: readonly SettingsMenuEntry[];
 }) {
+  const { t } = useTranslation();
+
   const navigate = useNavigate();
   return (
     <nav
-      aria-label="Settings sections"
+      aria-label={t("settingsMenuList.settingsSections")}
       className="overflow-hidden rounded-lg border bg-card"
     >
       <ul className="divide-y">

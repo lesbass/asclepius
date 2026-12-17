@@ -4,6 +4,7 @@ import api from "@/api/client";
 import { useSettings } from "@/hooks/data";
 import { useToast } from "@/contexts/ToastContext";
 
+import { useTranslation } from "react-i18next";
 // Languages the doctor share view can pick from. Kept in sync with
 // KNOWN_TRANSLATION_LANGUAGES on the backend (settings/routes.py); the
 // backend rejects anything outside this set.
@@ -19,6 +20,8 @@ const SUPPORTED_LANGUAGES = [
 type Language = (typeof SUPPORTED_LANGUAGES)[number];
 
 export default function LanguageTab() {
+  const { t } = useTranslation();
+
   const { toast } = useToast();
   const { data: settingsData, refetch } = useSettings();
 
@@ -89,7 +92,7 @@ export default function LanguageTab() {
         (e as Error)?.message ||
         "";
       toast({
-        title: "Failed to save translation language settings",
+        title: t("languageTab.failedToSaveTranslationLanguage"),
         description: message,
         variant: "error",
       });
@@ -102,17 +105,18 @@ export default function LanguageTab() {
       <div className="rounded-md border p-4 space-y-4">
         <div className="flex items-center gap-2">
           <Languages className="h-4 w-4 text-primary" />
-          <span className="text-sm font-medium">Translation languages</span>
+          <span className="text-sm font-medium">
+            {t("languageTab.translationLanguages")}
+          </span>
         </div>
         <p className="text-xs text-muted-foreground">
-          Controls the on-demand translation feature on shared documents.
-          Doctors viewing a share link see a dropdown listing the allowed
-          languages with the default pre-selected. Changing these settings does
-          not retranslate documents that have already been translated.
+          {t("languageTab.controlsTheOnDemandTranslation")}
         </p>
 
         <div className="space-y-2">
-          <label className="block text-xs font-medium">Default language</label>
+          <label className="block text-xs font-medium">
+            {t("languageTab.defaultLanguage")}
+          </label>
           <select
             value={defaultLanguage}
             onChange={(e) => setDefaultLanguage(e.target.value as Language)}
@@ -125,13 +129,14 @@ export default function LanguageTab() {
             ))}
           </select>
           <p className="text-xs text-muted-foreground">
-            The starting selection for the doctor's translation picker. Must be
-            one of the allowed languages below.
+            {t("languageTab.theStartingSelectionForThe")}
           </p>
         </div>
 
         <div className="space-y-2">
-          <label className="block text-xs font-medium">Allowed languages</label>
+          <label className="block text-xs font-medium">
+            {t("languageTab.allowedLanguages")}
+          </label>
           <div className="grid gap-2 sm:grid-cols-2">
             {SUPPORTED_LANGUAGES.map((lang) => {
               const checked = isAllowed.has(lang);
@@ -157,9 +162,7 @@ export default function LanguageTab() {
             })}
           </div>
           <p className="text-xs text-muted-foreground">
-            Pick the languages doctors can choose from. At least one must be
-            allowed; the current default cannot be removed without first picking
-            a different default.
+            {t("languageTab.pickTheLanguagesDoctorsCan")}
           </p>
         </div>
 
@@ -174,11 +177,15 @@ export default function LanguageTab() {
             ) : (
               <Save className="h-3.5 w-3.5" />
             )}
-            {saved ? "Saved" : saving ? "Saving..." : "Save"}
+            {saved
+              ? t("languageTab.saved")
+              : saving
+                ? t("labResultsEditor.saving")
+                : t("common.save")}
           </button>
           {!canSave && (
             <span className="text-xs text-muted-foreground">
-              Pick at least one allowed language and a valid default.
+              {t("languageTab.pickAtLeastOneAllowed")}
             </span>
           )}
         </div>

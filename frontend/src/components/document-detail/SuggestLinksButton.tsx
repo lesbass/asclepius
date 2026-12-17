@@ -4,6 +4,7 @@ import { Stethoscope } from "lucide-react";
 import { useToast } from "@/contexts/ToastContext";
 import { AiOrb } from "@/components/ui/AiOrb";
 
+import { useTranslation } from "react-i18next";
 export default function SuggestLinksButton({
   docId,
   onLink,
@@ -11,6 +12,8 @@ export default function SuggestLinksButton({
   docId: number;
   onLink: (newLink?: any) => void;
 }) {
+  const { t } = useTranslation();
+
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [suggestions, setSuggestions] = useState<any[] | null>(null);
@@ -22,7 +25,10 @@ export default function SuggestLinksButton({
       const res = await api.post(`/documents/${docId}/suggest-links`);
       setSuggestions(res.data.suggestions || []);
     } catch {
-      toast({ title: "Failed to get suggestions", variant: "error" });
+      toast({
+        title: t("suggestLinksButton.failedToGetSuggestions"),
+        variant: "error",
+      });
     }
     setLoading(false);
   };
@@ -43,7 +49,7 @@ export default function SuggestLinksButton({
         target_doc_type: sg?.doc_type,
       });
     } catch {
-      toast({ title: "Failed to link", variant: "error" });
+      toast({ title: t("linksSection.failedToLink"), variant: "error" });
     }
   };
 
@@ -56,12 +62,16 @@ export default function SuggestLinksButton({
       >
         {loading ? (
           <>
-            <AiOrb state="connecting" aria-label="Finding links" />
-            Analyzing...
+            <AiOrb
+              state="connecting"
+              aria-label={t("suggestLinksButton.findingLinks")}
+            />
+            {t("suggestLinksButton.analyzing")}
           </>
         ) : (
           <>
-            <Stethoscope className="h-3 w-3" /> Suggest links (AI)
+            <Stethoscope className="h-3 w-3" />{" "}
+            {t("suggestLinksButton.suggestLinksAi")}
           </>
         )}
       </button>
@@ -70,7 +80,7 @@ export default function SuggestLinksButton({
         <div className="mt-2 space-y-2">
           {suggestions.length === 0 ? (
             <p className="text-xs text-muted-foreground">
-              No related documents found
+              {t("suggestLinksButton.noRelatedDocumentsFound")}
             </p>
           ) : (
             suggestions.map((sg: any) => (
@@ -84,7 +94,10 @@ export default function SuggestLinksButton({
                       href={`/documents/${sg.document_id}`}
                       className="font-medium text-primary hover:underline block truncate"
                     >
-                      {sg.filename || `Document #${sg.document_id}`}
+                      {sg.filename ||
+                        t("linksSection.document2", {
+                          document_id: sg.document_id,
+                        })}
                     </a>
                     <div className="flex flex-wrap gap-2 mt-1 text-muted-foreground">
                       {sg.doc_type && (
@@ -114,7 +127,7 @@ export default function SuggestLinksButton({
                     onClick={() => handleAccept(sg.document_id, sg.link_type)}
                     className="rounded bg-primary px-3 py-1 text-primary-foreground hover:bg-primary/90"
                   >
-                    Link
+                    {t("suggestLinksButton.link")}
                   </button>
                   <button
                     onClick={() =>
@@ -126,7 +139,7 @@ export default function SuggestLinksButton({
                     }
                     className="rounded border px-3 py-1 hover:bg-accent"
                   >
-                    Skip
+                    {t("suggestLinksButton.skip")}
                   </button>
                 </div>
               </div>

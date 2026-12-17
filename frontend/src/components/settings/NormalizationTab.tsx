@@ -5,16 +5,16 @@ import BatchMergeBar from "./normalization/BatchMergeBar";
 import NormalizationTable from "./normalization/NormalizationTable";
 import { useNormalization } from "./normalization/useNormalization";
 
+import { useTranslation } from "react-i18next";
 export default function NormalizationTab() {
+  const { t } = useTranslation();
+
   const n = useNormalization();
 
   return (
     <div className="space-y-4">
       <div className="text-sm text-muted-foreground">
-        Normalization maps different names for the same medical concept (e.g.
-        "CBC", "Complete Blood Count", "Emocromo") to a single canonical entry.
-        Click a row to view and manage its aliases, edit the canonical name, or
-        merge duplicates.
+        {t("normalizationTab.normalizationMapsDifferentNamesFor")}
       </div>
 
       <NormalizationToolbar

@@ -4,6 +4,8 @@ import { getErrorMessage } from "@/lib/errors";
 import { Check, Save } from "lucide-react";
 import { useToast } from "@/contexts/ToastContext";
 
+import { useTranslation } from "react-i18next";
+import i18n from "@/i18n";
 export function SettingsForm({
   title,
   children,
@@ -17,6 +19,8 @@ export function SettingsForm({
   saving: boolean;
   saved: boolean;
 }) {
+  const { t } = useTranslation();
+
   return (
     <div className="rounded-lg border p-4 space-y-4">
       <h3 className="font-medium">{title}</h3>
@@ -27,7 +31,11 @@ export function SettingsForm({
         className="flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground hover:bg-primary-hover disabled:opacity-50 coarse:min-h-11"
       >
         {saved ? <Check className="h-4 w-4" /> : <Save className="h-4 w-4" />}
-        {saved ? "Saved" : saving ? "Saving..." : "Save"}
+        {saved
+          ? t("languageTab.saved")
+          : saving
+            ? t("labResultsEditor.saving")
+            : t("common.save")}
       </button>
     </div>
   );
@@ -188,7 +196,7 @@ export function useSettingsSave() {
       }
     } catch (e: any) {
       toast({
-        title: "Failed to save settings",
+        title: i18n.t("settingsFormHelpers.failedToSaveSettings"),
         description: getErrorMessage(e),
         variant: "error",
       });

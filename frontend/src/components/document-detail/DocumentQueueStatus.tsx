@@ -17,6 +17,7 @@ import {
 } from "@/lib/pipelineStages";
 import { AiOrb } from "@/components/ui/AiOrb";
 
+import { useTranslation } from "react-i18next";
 interface Props {
   docId: number;
 }
@@ -27,6 +28,8 @@ interface Props {
  * to a generic "Queued" pill until pipeline-status arrives from the server.
  */
 export default function DocumentQueueStatus({ docId }: Props) {
+  const { t } = useTranslation();
+
   const { status } = usePipelineStatus();
 
   const current = status?.current_job;
@@ -36,7 +39,10 @@ export default function DocumentQueueStatus({ docId }: Props) {
     const stage = stageLabel(current.stage);
     const page =
       current.page_total && current.page_current != null
-        ? `page ${current.page_current}/${current.page_total}`
+        ? t("documentQueueStatus.page2", {
+            page_current: current.page_current,
+            page_total: current.page_total,
+          })
         : null;
     const detail = [stage, page].filter(Boolean).join(" · ");
     return (
@@ -58,9 +64,15 @@ export default function DocumentQueueStatus({ docId }: Props) {
         <div className="flex items-center gap-1.5 rounded-md border border-info/25 bg-info-soft px-3 py-1.5 text-sm text-info cursor-help">
           <AiOrb
             state={stageOrbState(current.stage)}
-            aria-label={`Processing${stage ? `: ${stage}` : ""}`}
+            aria-label={
+              stage
+                ? t("documentQueueStatus.processingStage", { stage })
+                : t("documentQueueStatus.processing")
+            }
           />
-          <span className="font-medium">Processing</span>
+          <span className="font-medium">
+            {t("documentQueueStatus.processing")}
+          </span>
           {detail && (
             <span className="text-xs opacity-80 tabular-nums">{detail}</span>
           )}
@@ -73,7 +85,9 @@ export default function DocumentQueueStatus({ docId }: Props) {
   if (queueIndex >= 0) {
     const ahead = queueIndex + (current ? 1 : 0);
     const aheadText =
-      ahead === 0 ? "next up" : `${ahead} doc${ahead === 1 ? "" : "s"} ahead`;
+      ahead === 0
+        ? t("documentQueueStatus.nextUp")
+        : t("documentQueueStatus.docsAhead", { count: ahead });
     const aheadFilenames = [
       ...(current?.doc_id != null ? [current.filename || "(running)"] : []),
       ...queued.slice(0, queueIndex).map((q) => q.label),
@@ -96,7 +110,7 @@ export default function DocumentQueueStatus({ docId }: Props) {
       >
         <div className="flex items-center gap-1.5 rounded-md border border-warning/25 bg-warning-soft px-3 py-1.5 text-sm text-warning cursor-help">
           <Hourglass className="h-4 w-4" />
-          <span className="font-medium">Queued</span>
+          <span className="font-medium">{t("documentQueueStatus.queued")}</span>
           <span className="text-xs opacity-80 tabular-nums">{aheadText}</span>
         </div>
       </PillTooltip>
@@ -106,10 +120,10 @@ export default function DocumentQueueStatus({ docId }: Props) {
   return (
     <div
       className="flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm text-muted-foreground"
-      title="Queued for processing"
+      title={t("documentQueueStatus.queuedForProcessing")}
     >
       <Hourglass className="h-4 w-4" />
-      <span className="font-medium">Queued</span>
+      <span className="font-medium">{t("documentQueueStatus.queued")}</span>
     </div>
   );
 }
@@ -155,31 +169,36 @@ function ProcessingTooltipBody({
   providerNames: PipelineProviders | null;
   stageProvider: string | null;
 }) {
+  const { t } = useTranslation();
+
   const now = useNow(true);
   const startedMs = parseBackendTs(startedAt);
   const elapsed = startedMs ? Math.max(0, now - startedMs) : null;
   return (
     <div className="space-y-2">
       <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-        Processing
+        {t("documentQueueStatus.processing")}
       </p>
       <div className="space-y-1 text-xs">
         {stage && (
-          <Row label="Stage">
+          <Row label={t("documentQueueStatus.stage")}>
             <span className="font-medium text-foreground">
               {stageLabel(stage)}
             </span>
           </Row>
         )}
         {pageTotal && pageCurrent != null && (
-          <Row label="Page">
+          <Row label={t("documentQueueStatus.page")}>
             <span className="tabular-nums">
-              {pageCurrent} of {pageTotal}
+              {t("documentQueueStatus.pageOf", {
+                current: pageCurrent,
+                total: pageTotal,
+              })}
             </span>
           </Row>
         )}
         {elapsed != null && (
-          <Row label="Elapsed">
+          <Row label={t("documentQueueStatus.elapsed")}>
             <span className="tabular-nums">{formatElapsed(elapsed)}</span>
           </Row>
         )}
@@ -206,21 +225,25 @@ function QueuedTooltipBody({
   providers: PipelineProviders | null;
   providerNames: PipelineProviders | null;
 }) {
+  const { t } = useTranslation();
+
   return (
     <div className="space-y-2">
       <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-        Waiting in queue
+        {t("documentQueueStatus.waitingInQueue")}
       </p>
       <div className="space-y-1 text-xs">
-        <Row label="Position">
+        <Row label={t("documentQueueStatus.position")}>
           <span className="tabular-nums">
-            {ahead === 0 ? "next up" : `${ahead} ahead`}
+            {ahead === 0
+              ? t("documentQueueStatus.nextUp")
+              : t("documentQueueStatus.ahead", { ahead })}
           </span>
         </Row>
         {aheadFilenames.length > 0 && (
           <div className="space-y-0.5">
             <p className="text-[10px] uppercase tracking-wide text-muted-foreground/70">
-              Ahead of this doc
+              {t("documentQueueStatus.aheadOfThisDoc")}
             </p>
             <ul className="space-y-0.5 text-foreground">
               {aheadFilenames.slice(0, 5).map((f, i) => (
@@ -231,7 +254,9 @@ function QueuedTooltipBody({
               ))}
               {aheadFilenames.length > 5 && (
                 <li className="text-muted-foreground">
-                  + {aheadFilenames.length - 5} more
+                  {t("documentQueueStatus.more", {
+                    v0: aheadFilenames.length - 5,
+                  })}
                 </li>
               )}
             </ul>
@@ -258,6 +283,8 @@ function ProvidersBlock({
   providerNames: PipelineProviders | null;
   active: string | null;
 }) {
+  const { t } = useTranslation();
+
   const entries: Array<{ family: string; id: string; label: string }> = [];
   if (providers.ocr) {
     entries.push({
@@ -284,7 +311,7 @@ function ProvidersBlock({
   return (
     <div className="space-y-1 border-t pt-2">
       <p className="text-[10px] uppercase tracking-wide text-muted-foreground/70">
-        Models
+        {t("documentQueueStatus.models")}
       </p>
       <div className="flex flex-wrap gap-1">
         {entries.map(({ family, id, label }) => {

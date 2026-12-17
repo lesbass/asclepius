@@ -26,6 +26,7 @@ import { useConfirm } from "@/contexts/ConfirmContext";
 // trees. ``config/`` at root, ``imaging-bundles/`` inside a patient.
 import { ROOT_HIDDEN_FOLDERS, PATIENT_HIDDEN_FOLDERS } from "@/lib/vaultHidden";
 
+import { useTranslation } from "react-i18next";
 interface TreeNode {
   name: string;
   type: "dir" | "file";
@@ -75,6 +76,8 @@ function TreeItem({
   onDelete: (path: string, name: string) => void;
   onMove: (path: string, name: string, isDir: boolean) => void;
 }) {
+  const { t } = useTranslation();
+
   const [expanded, setExpanded] = useState(depth < 1);
 
   // Filter: show if name matches or any child matches
@@ -107,11 +110,11 @@ function TreeItem({
             <FolderOpen className="h-4 w-4 text-warning flex-shrink-0" />
             <span className="font-medium truncate">{node.name}</span>
             <span className="ml-auto text-xs text-muted-foreground flex-shrink-0">
-              {node.children.length} item(s)
+              {t("fileBrowserPage.itemS", { count: node.children.length })}
             </span>
           </button>
           <IconButton
-            label="Move folder"
+            label={t("fileBrowserPage.moveFolder")}
             size="sm"
             className={`mr-1 ${HOVER_REVEAL}`}
             onClick={(e) => {
@@ -152,7 +155,7 @@ function TreeItem({
           {formatSize(node.size)}
         </span>
         <IconButton
-          label="Move file"
+          label={t("fileBrowserPage.moveFile")}
           size="sm"
           className={HOVER_REVEAL}
           onClick={(e) => {
@@ -163,7 +166,7 @@ function TreeItem({
           <Move className="h-3.5 w-3.5" />
         </IconButton>
         <IconButton
-          label="Delete file"
+          label={t("fileBrowserPage.deleteFile")}
           size="sm"
           className={`hover:text-destructive hover:bg-destructive-soft active:bg-destructive-soft ${HOVER_REVEAL}`}
           onClick={(e) => {
@@ -179,6 +182,8 @@ function TreeItem({
 }
 
 export default function FileBrowserPage() {
+  const { t } = useTranslation();
+
   const confirm = useConfirm();
   const [tree, setTree] = useState<TreeNode | null>(null);
   const [loading, setLoading] = useState(true);
@@ -206,7 +211,9 @@ export default function FileBrowserPage() {
         setBreadcrumb([]);
       }
     } catch (err: any) {
-      setError(getErrorMessage(err, "Failed to load vault tree"));
+      setError(
+        getErrorMessage(err, t("fileBrowserPage.failedToLoadVaultTree")),
+      );
     } finally {
       setLoading(false);
     }
@@ -218,9 +225,8 @@ export default function FileBrowserPage() {
 
   const handleDelete = async (path: string, name: string) => {
     const ok = await confirm({
-      title: `Delete ${name}?`,
-      description:
-        "This will also remove the associated document record if one exists. This cannot be undone.",
+      title: t("backupTab.delete", { name }),
+      description: t("fileBrowserPage.thisWillAlsoRemoveThe"),
       variant: "destructive",
     });
     if (!ok) return;
@@ -230,7 +236,7 @@ export default function FileBrowserPage() {
         breadcrumb.length > 0 ? breadcrumb.join("/") : undefined;
       fetchTree(currentPath);
     } catch (err: any) {
-      setError(getErrorMessage(err, "Failed to delete file"));
+      setError(getErrorMessage(err, t("fileBrowserPage.failedToDeleteFile")));
     }
   };
 
@@ -254,7 +260,7 @@ export default function FileBrowserPage() {
         breadcrumb.length > 0 ? breadcrumb.join("/") : undefined;
       fetchTree(currentPath);
     } catch (err: any) {
-      setError(getErrorMessage(err, "Move failed"));
+      setError(getErrorMessage(err, t("fileBrowserPage.moveFailed")));
     } finally {
       setMoving(false);
     }
@@ -277,7 +283,7 @@ export default function FileBrowserPage() {
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="text"
-            placeholder="Filter files..."
+            placeholder={t("fileBrowserPage.filterFiles")}
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             className="pl-10"
@@ -292,14 +298,14 @@ export default function FileBrowserPage() {
           }
         >
           <RefreshCw className="h-4 w-4" />
-          Refresh
+          {t("common.refresh")}
         </Button>
       </div>
 
       {/* Breadcrumb */}
       <div className="flex items-center gap-1 text-sm text-muted-foreground flex-wrap">
         <IconButton
-          label="Vault root"
+          label={t("fileBrowserPage.vaultRoot")}
           size="sm"
           onClick={() => navigateToBreadcrumb(-1)}
         >
@@ -323,19 +329,27 @@ export default function FileBrowserPage() {
         <div className="rounded-lg border bg-card p-4 space-y-3">
           <p className="text-sm font-medium flex items-center gap-2">
             <Move className="h-4 w-4" />
-            Move <span className="font-mono break-all">{moveDialog.name}</span>
+            {t("fileBrowserPage.move")}{" "}
+            <span className="font-mono break-all">{moveDialog.name}</span>
             {moveDialog.isDir ? " (folder)" : ""}
           </p>
           <p className="text-xs text-muted-foreground">
-            Edit the destination path. The matching document record (and any
-            child rows) will follow the file so existing references stay intact.
+            {t("fileBrowserPage.editTheDestinationPathThe")}
           </p>
           <div className="space-y-1">
-            <label className="text-xs text-muted-foreground">From</label>
-            <Input value={moveDialog.path} readOnly className="bg-muted/30 font-mono" />
+            <label className="text-xs text-muted-foreground">
+              {t("fileBrowserPage.from")}
+            </label>
+            <Input
+              value={moveDialog.path}
+              readOnly
+              className="bg-muted/30 font-mono"
+            />
           </div>
           <div className="space-y-1">
-            <label className="text-xs text-muted-foreground">To</label>
+            <label className="text-xs text-muted-foreground">
+              {t("fileBrowserPage.to")}
+            </label>
             <Input
               value={moveTarget}
               onChange={(e) => setMoveTarget(e.target.value)}
@@ -351,7 +365,7 @@ export default function FileBrowserPage() {
               loading={moving}
               disabled={!moveTarget || moveTarget === moveDialog.path}
             >
-              {moving ? "Moving..." : "Move"}
+              {moving ? t("fileBrowserPage.moving") : t("fileBrowserPage.move")}
             </Button>
             <Button
               variant="secondary"
@@ -361,7 +375,7 @@ export default function FileBrowserPage() {
                 setMoveTarget("");
               }}
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
           </div>
         </div>
@@ -400,8 +414,10 @@ export default function FileBrowserPage() {
                 {visibleChildren.length === 0 ? (
                   <EmptyState
                     icon={FolderOpen}
-                    title="No files found in vault"
-                    description="Uploaded documents are filed here automatically once they are processed."
+                    title={t("fileBrowserPage.noFilesFoundInVault")}
+                    description={t(
+                      "fileBrowserPage.uploadedDocumentsAreFiledHere",
+                    )}
                   />
                 ) : (
                   visibleChildren.map((child) => (

@@ -5,9 +5,15 @@ import { getErrorMessage } from "@/lib/errors";
 import { useConfirm } from "@/contexts/ConfirmContext";
 import { buildBulkConfirm, shouldConfirmBulk } from "@/lib/confirmBulk";
 import { useToast } from "@/contexts/ToastContext";
-import { DEFAULT_NORM, isNormType, type NormItem, type NormType } from "./types";
+import {
+  DEFAULT_NORM,
+  isNormType,
+  type NormItem,
+  type NormType,
+} from "./types";
 import { type AutoMergeProposal } from "./AutoMergePanel";
 
+import i18n from "@/i18n";
 /**
  * Owns the data/merge orchestration the NormalizationTab renders: the
  * canonical-entry list, the open-row detail, edit/alias/merge/batch-merge
@@ -114,7 +120,7 @@ export function useNormalization() {
     if (batchTargetId === -1) {
       if (!batchNewDisplay.trim()) {
         toast({
-          title: "Display name is required for a new target.",
+          title: i18n.t("useNormalization.displayNameIsRequiredFor"),
           variant: "warning",
         });
         return;
@@ -138,18 +144,20 @@ export function useNormalization() {
     }
 
     const ok = await confirm({
-      title: `Merge ${sources.length} entries?`,
-      description: `Aliases and references will be moved into ${label}, and the source rows will be deleted.`,
-      confirmText: "Merge",
+      title: i18n.t("useNormalization.mergeEntries", { count: sources.length }),
+      description: i18n.t("useNormalization.aliasesAndReferencesWillBe", {
+        label,
+      }),
+      confirmText: i18n.t("batchMergeBar.merge"),
       variant: "destructive",
     });
     if (!ok) return;
     try {
       await api.post(`/normalization/${normType}/merge-batch`, payload);
     } catch (err: any) {
-      const d = getErrorMessage(err, "Merge failed");
+      const d = getErrorMessage(err, i18n.t("useNormalization.mergeFailed"));
       toast({
-        title: "Merge failed",
+        title: i18n.t("useNormalization.mergeFailed"),
         description: typeof d === "string" ? d : JSON.stringify(d),
         variant: "error",
       });
@@ -193,7 +201,7 @@ export function useNormalization() {
       setDetail(res.data);
       loadList();
     } catch (err: any) {
-      const d = getErrorMessage(err, "Save failed");
+      const d = getErrorMessage(err, i18n.t("usersTab.saveFailed"));
       setSaveError(typeof d === "string" ? d : JSON.stringify(d));
     }
   };
@@ -229,9 +237,12 @@ export function useNormalization() {
         Array.isArray(res.data?.entries) ? res.data.entries : [],
       );
     } catch (err: any) {
-      const d = getErrorMessage(err, "Auto-merge request failed");
+      const d = getErrorMessage(
+        err,
+        i18n.t("useNormalization.autoMergeRequestFailed"),
+      );
       toast({
-        title: "Auto-merge failed",
+        title: i18n.t("useNormalization.autoMergeFailed"),
         description: typeof d === "string" ? d : JSON.stringify(d),
         variant: "error",
       });
@@ -242,18 +253,19 @@ export function useNormalization() {
 
   const handleDelete = async (id: number, name: string) => {
     const ok = await confirm({
-      title: `Delete "${name}"?`,
-      description:
-        "References from documents, encounters, imaging, and lab results will be cleared (the documents stay, they just lose this classification). Aliases will also be removed.",
+      title: i18n.t("useNormalization.delete", { name }),
+      description: i18n.t(
+        "useNormalization.referencesFromDocumentsEncountersImaging",
+      ),
       variant: "destructive",
     });
     if (!ok) return;
     try {
       await api.delete(`/normalization/${normType}/${id}`);
     } catch (err: any) {
-      const d = getErrorMessage(err, "Delete failed");
+      const d = getErrorMessage(err, i18n.t("backupTab.deleteFailed"));
       toast({
-        title: "Delete failed",
+        title: i18n.t("backupTab.deleteFailed"),
         description: typeof d === "string" ? d : JSON.stringify(d),
         variant: "error",
       });
@@ -284,9 +296,8 @@ export function useNormalization() {
           verb: "Merge",
           noun: "entry",
           targetLabel,
-          description:
-            "Aliases and references will be moved into the target and the source rows will be deleted.",
-          confirmText: "Merge",
+          description: i18n.t("useNormalization.aliasesAndReferencesWillBe2"),
+          confirmText: i18n.t("batchMergeBar.merge"),
           variant: "destructive",
         }),
       );
@@ -351,7 +362,7 @@ export function useNormalization() {
 
   const handleDeleteAlias = async (aliasId: number) => {
     const ok = await confirm({
-      title: "Delete this alias?",
+      title: i18n.t("useNormalization.deleteThisAlias"),
       variant: "destructive",
     });
     if (!ok) return;
@@ -378,7 +389,7 @@ export function useNormalization() {
     if (targetId === -1) {
       if (!rowNewDisplay.trim()) {
         toast({
-          title: "Display name is required for a new target.",
+          title: i18n.t("useNormalization.displayNameIsRequiredFor"),
           variant: "warning",
         });
         return;
@@ -396,18 +407,20 @@ export function useNormalization() {
       payload = { source_ids: [sourceId], target_id: targetId };
     }
     const ok = await confirm({
-      title: "Merge this entry?",
-      description: `All aliases and references will be moved into ${label}, and the source row will be deleted.`,
-      confirmText: "Merge",
+      title: i18n.t("useNormalization.mergeThisEntry"),
+      description: i18n.t("useNormalization.allAliasesAndReferencesWill", {
+        label,
+      }),
+      confirmText: i18n.t("batchMergeBar.merge"),
       variant: "destructive",
     });
     if (!ok) return;
     try {
       await api.post(`/normalization/${normType}/merge-batch`, payload);
     } catch (err: any) {
-      const d = getErrorMessage(err, "Merge failed");
+      const d = getErrorMessage(err, i18n.t("useNormalization.mergeFailed"));
       toast({
-        title: "Merge failed",
+        title: i18n.t("useNormalization.mergeFailed"),
         description: typeof d === "string" ? d : JSON.stringify(d),
         variant: "error",
       });
