@@ -506,7 +506,10 @@ export default function LabResultsEditor({
                     </div>
                     {lr.test_name_canonical &&
                       lr.test_name_original &&
-                      lr.test_name_canonical !== lr.test_name_original && (
+                      localizeCanonical(
+                        lr.test_name_canonical,
+                      )?.toLowerCase() !==
+                        lr.test_name_original.toLowerCase() && (
                         <div className="text-[11px] text-muted-foreground">
                           {lr.test_name_original}
                         </div>
@@ -603,7 +606,8 @@ export default function LabResultsEditor({
               </div>
               {lr.test_name_canonical &&
                 lr.test_name_original &&
-                lr.test_name_canonical !== lr.test_name_original && (
+                localizeCanonical(lr.test_name_canonical)?.toLowerCase() !==
+                  lr.test_name_original.toLowerCase() && (
                   <div className="text-[11px] text-muted-foreground">
                     {lr.test_name_original}
                   </div>
