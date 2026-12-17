@@ -1,3 +1,4 @@
+import { localizeCanonical } from "@/i18n/canonicalNames";
 import { useRef, useState } from "react";
 import api from "@/api/client";
 import { Pill, Trash2, Plus } from "lucide-react";
@@ -121,6 +122,7 @@ function MedicationRow({
           docId={med.id}
           apiPath={`/medications/${med.id}`}
           onSave={onUpdated}
+          formatDisplay={f.key === "form" ? localizeCanonical : undefined}
         />
       ))}
       {hidden.length > 0 && (

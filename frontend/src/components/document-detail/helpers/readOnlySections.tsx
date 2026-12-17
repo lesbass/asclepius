@@ -1,3 +1,4 @@
+import { localizeCanonical } from "@/i18n/canonicalNames";
 import { useState } from "react";
 import { ChevronRight, Eye, EyeOff, Pill, Syringe } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -244,7 +245,7 @@ export function MedFormBadge({ form }: { form?: string }) {
       className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${color}`}
     >
       <Icon className="h-3 w-3" />
-      {form}
+      {localizeCanonical(form)}
     </span>
   );
 }
