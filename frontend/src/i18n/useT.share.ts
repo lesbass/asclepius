@@ -1,11 +1,27 @@
 import type { TFunction } from "i18next";
 import { en } from "./locales/en";
+import { it } from "./locales/it";
 
-const dict: Record<string, string> = en;
-const plural = new Intl.PluralRules("en");
+// Fork only: the language saved in this browser (same key as the main app)
+// wins, then the browser language; per-key fallback to English. i18next stays
+// out of this bundle. localStorage can throw (private mode), hence the guard.
+function pickLanguage(): "it" | "en" {
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem("language");
+  } catch {
+    /* ignore */
+  }
+  return (saved ?? navigator.language ?? "").toLowerCase().startsWith("it")
+    ? "it"
+    : "en";
+}
+const lang = pickLanguage();
+const dict: Record<string, string> = lang === "it" ? { ...en, ...it } : en;
+const plural = new Intl.PluralRules(lang);
 
 /**
- * English-only stand-in for ``useT`` in the share bundle, which must not ship
+ * Stand-in for ``useT`` in the share bundle, which must not ship
  * i18next. Supports the same ``{{x}}`` interpolation and ``_one``/``_other`` plurals.
  */
 const t = ((key: string, opts?: Record<string, unknown>) => {
